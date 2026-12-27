@@ -7,7 +7,12 @@ import { rail } from './timber'
 import { birds, water, smoke, sails, LOOP } from './ambient'
 import { travelers, villager } from './villagers'
 
-function sprite(p: Pen, atlas: HTMLImageElement, { kind, at: [x, y], flip }: Prop, t: number) {
+function sprite(
+  p: Pen,
+  atlas: HTMLImageElement,
+  { kind, at: [x, y], flip }: Prop,
+  t: number | null,
+) {
   const [sx, sy, w, h] = frames[kind]
   if (flip) {
     p.save()
@@ -16,7 +21,7 @@ function sprite(p: Pen, atlas: HTMLImageElement, { kind, at: [x, y], flip }: Pro
   }
   p.drawImage(atlas, sx, sy, w, h, (flip ? 0 : x) - Math.floor(w / 2), (flip ? 0 : y) - h, w, h)
   if (flip) p.restore()
-  if (kind === 'mill') sails(p, [x - 6, y - 35], t)
+  if (kind === 'mill' && t !== null) sails(p, [x - 6, y - 35], t)
 }
 
 const trees = [
@@ -66,8 +71,9 @@ export function makeScene(world: World) {
   for (const prop of props) shadow(pen, prop)
   pen.globalCompositeOperation = 'source-over'
 
-  function draw(p: Pen, seconds: number) {
-    const t = seconds % LOOP
+  // A null clock draws the permanent landscape layer for an SVG.
+  function draw(p: Pen, seconds: number | null) {
+    const t = seconds === null ? null : seconds % LOOP
     p.save()
     p.imageSmoothingEnabled = false
     p.clearRect(0, 0, WIDTH, HEIGHT)
@@ -75,15 +81,15 @@ export function makeScene(world: World) {
       p.translate(WIDTH, 0)
       p.scale(-1, 1)
     }
-    birds(p, t)
+    if (t !== null) birds(p, t)
     p.drawImage(base, 0, 0)
-    water(p, world.land, t)
-    const people = travelers(world, t)
+    if (t !== null) water(p, world.land, t)
+    const people = t === null ? [] : travelers(world, t)
     let next = 0
     for (const prop of props) {
       while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
       sprite(p, atlas, prop, t)
-      smoke(p, prop, t)
+      if (t !== null) smoke(p, prop, t)
     }
     while (next < people.length) villager(p, people[next++])
     const [x, y] = world.land.bridge

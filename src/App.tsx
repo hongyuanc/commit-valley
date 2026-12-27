@@ -220,6 +220,7 @@ export default function App() {
           </div>
           <button
             className="action export"
+            disabled={busy}
             aria-haspopup="dialog"
             onClick={() => setModal('export')}
           >

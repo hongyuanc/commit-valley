@@ -6,6 +6,7 @@ import { frames, type Sprite } from '../art/atlas'
 import { box, oval, surface, type Pen } from './pixels'
 import { sheetFor } from './artwork'
 import { colorsFor } from './colors'
+import { shadow } from './shadows'
 import { drawBridge, frontRail } from './timber'
 
 const shale = ['#392c46', '#64415a', '#85464b', '#b35d44', '#d4824b', '#e8a958']
@@ -43,15 +44,15 @@ function slab(p: Pen, { at: [x, y], radius: r }: Islet, seed: number) {
   }
 }
 
-function prop(p: Pen, kind: Sprite, x: number, y: number) {
+function prop(p: Pen, mirrored: boolean, kind: Sprite, x: number, y: number) {
   const [sx, sy, w, h] = frames[kind]
-  oval(p, x + 4, y - 2, Math.round(w * 0.46), Math.round(w * 0.13), '#34434165')
+  shadow(p, { kind, at: [x, y] }, mirrored)
   p.drawImage(sheetFor(kind), sx, sy, w, h, x - Math.floor(w / 2), y - h, w, h)
 }
 
 /** Lower islands lie in front of the upper cliffs. Keep this inexpensive
  * static layer as a separate occluder for native SVG as well. */
-export function foreground({ outposts, region, land }: World) {
+export function foreground({ outposts, region, land, mirrored }: World) {
   if (!outposts.length) return
   const p = surface()
   for (const isle of outposts) {
@@ -64,9 +65,9 @@ export function foreground({ outposts, region, land }: World) {
     drawBridge(p, bridge)
     frontRail(p, bridge)
     if (purpose === 'grove') {
-      prop(p, 'fir', x - 12, y)
-      prop(p, 'blossom', x + 3, y + 5)
-      prop(p, 'rock', x + 10, y + 8)
+      prop(p, mirrored, 'fir', x - 12, y)
+      prop(p, mirrored, 'blossom', x + 3, y + 5)
+      prop(p, mirrored, 'rock', x + 10, y + 8)
       continue
     }
     if (purpose === 'harbor') {
@@ -74,10 +75,10 @@ export function foreground({ outposts, region, land }: World) {
       oval(p, x - 6, y + 8, 24, 8, '#fff493')
       oval(p, x - 6, y + 8, 23, 7, '#5ce0db')
       oval(p, x - 6, y + 8, 18, 6, '#258ec1')
-      prop(p, 'fir', x + 20, y - 3)
-      prop(p, 'shrub', x - 27, y + 1)
-      prop(p, 'harbor', x + 1, y + 8)
-      prop(p, 'rock', x + 21, y + 9)
+      prop(p, mirrored, 'fir', x + 20, y - 3)
+      prop(p, mirrored, 'shrub', x - 27, y + 1)
+      prop(p, mirrored, 'harbor', x + 1, y + 8)
+      prop(p, mirrored, 'rock', x + 21, y + 9)
     } else {
       const summit: Sprite =
         land.kind === 'forest'
@@ -91,11 +92,11 @@ export function foreground({ outposts, region, land }: World) {
                 : land.kind === 'islands'
                   ? 'chapel'
                   : 'blossom'
-      prop(p, summit, x + 2, y - 1)
-      prop(p, 'fir', x - 21, y)
-      prop(p, 'pine', x + 29, y - 1)
-      prop(p, 'boulder', x - 11, y + 5)
-      prop(p, 'shrub', x + 19, y + 6)
+      prop(p, mirrored, summit, x + 2, y - 1)
+      prop(p, mirrored, 'fir', x - 21, y)
+      prop(p, mirrored, 'pine', x + 29, y - 1)
+      prop(p, mirrored, 'boulder', x - 11, y + 5)
+      prop(p, mirrored, 'shrub', x + 19, y + 6)
       oval(p, x, y + 3, 12, 4, '#56dfd9')
       for (let j = 1; j <= 22; j++) {
         const d = Math.round(7 * Math.sin(j * 0.15))

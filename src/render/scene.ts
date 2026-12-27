@@ -11,7 +11,8 @@ import { waterwheel } from './waterwheel'
 import { ground } from './ground'
 import { localAtlas } from './colors'
 import { flags, pennants, standard } from './pennants'
-import { oval, type Pen } from './pixels'
+import type { Pen } from './pixels'
+import { shadow } from './shadows'
 import { frontRail } from './timber'
 import { birds, water, smoke, sails, LOOP } from './ambient'
 import { bunting } from './town'
@@ -48,42 +49,8 @@ function sprite(
   if (mask) p.globalCompositeOperation = 'source-over'
   if (flags[kind] && t !== null) pennants(p, flags[kind], x - Math.floor(w / 2), y - h, identity, t)
   if (flip) p.restore()
-  if (kind === 'watermill' && t !== null) waterwheel(p, x + 17, y - 7, t)
+  if (kind === 'watermill' && t !== null) waterwheel(p, x + 20, y - 7, t)
   if (kind === 'mill' && t !== null) sails(p, [x - 6, y - 35], t)
-}
-
-const trees = [
-  'oak',
-  'blossom',
-  'poplar',
-  'apple',
-  'ancient',
-  'fir',
-  'spruce',
-  'pine',
-  'sapling',
-  'shrub',
-]
-function shadow(p: Pen, { kind, at: [x, y] }: Prop) {
-  const [, , w, h] = frames[kind]
-  const tree = trees.includes(kind)
-  const r = Math.round(w * (tree ? 0.42 : 0.47))
-  oval(
-    p,
-    x + Math.round(h * 0.23),
-    y - (tree ? 1 : Math.round(w * 0.1)),
-    r,
-    Math.round(w * 0.2),
-    '#183e534d',
-  )
-  oval(
-    p,
-    x,
-    y - (tree ? 0 : Math.round(w * 0.1)),
-    Math.floor(r * 0.85),
-    Math.round(w * 0.14),
-    '#17403460',
-  )
 }
 
 export type Scene = ReturnType<typeof makeScene>
@@ -97,9 +64,7 @@ export function makeScene(world: World) {
   const dock = world.progress.earned.airship ? mooring(world) : null
   const pen = base.getContext('2d')!
   const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
-  pen.globalCompositeOperation = 'source-atop'
-  for (const prop of props) shadow(pen, prop)
-  pen.globalCompositeOperation = 'source-over'
+  for (const prop of props) shadow(pen, prop, world.mirrored)
 
   // Splitting the scene for SVG preserves the same draw order. In the motion
   // pass the landscape and buildings only mask the moving pixels behind them.

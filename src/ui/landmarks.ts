@@ -2,6 +2,14 @@ import type { Sprite } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 
 const names: Record<Sprite, string> = {
+  citadel: 'Imperial citadel',
+  forge: 'Grand forge',
+  worldTree: 'Ancient world tree',
+  airship: 'Royal airship',
+  camp: 'Campsite',
+  scaffold: 'Castle under construction',
+  dragon: 'Sky dragon',
+  harbor: 'Fortified harbor',
   keep: 'Hilltop castle',
   palaceOak: 'Royal oak',
   clockHall: 'Merchant clock hall',

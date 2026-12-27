@@ -1,4 +1,5 @@
-import { capitals, type Sprite } from '../art/atlas'
+import { capitals, rewards, type Sprite } from '../art/atlas'
+import rewardsUrl from '../art/rewards.png'
 import villageUrl from '../art/meadow.png'
 import capitalsUrl from '../art/landmarks.png'
 
@@ -10,14 +11,15 @@ function sheet(url: string) {
 
 export const atlas = sheet(villageUrl)
 const landmarks = sheet(capitalsUrl)
+const unlocks = sheet(rewardsUrl)
 
 export function sheetFor(kind: Sprite) {
-  return kind in capitals ? landmarks : atlas
+  return kind in rewards ? unlocks : kind in capitals ? landmarks : atlas
 }
 
 export async function loadArtwork(attempt = 0) {
   await Promise.all(
-    [atlas, landmarks].map((image) => {
+    [atlas, landmarks, unlocks].map((image) => {
       if (attempt > 0) {
         const source = new URL(image.src)
         source.searchParams.set('retry', String(attempt))

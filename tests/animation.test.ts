@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { village, capitals } from '../src/art/atlas'
+import { village, capitals, rewards } from '../src/art/atlas'
 import { examples, fixture } from '../src/data/examples'
 import { FPS, LOOP } from '../src/render/ambient'
 import { travelers } from '../src/render/villagers'
@@ -9,6 +9,7 @@ import { generate } from '../src/world/generate'
 it.each([
   ['meadow', village],
   ['landmarks', capitals],
+  ['rewards', rewards],
 ] as const)('keeps all %s rectangles separated and inside the real PNG', (name, frames) => {
   const sheet = readFileSync(new URL('../src/art/' + name + '.png', import.meta.url))
   const width = sheet.readUInt32BE(16)

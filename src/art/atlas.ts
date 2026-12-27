@@ -48,5 +48,16 @@ export const capitals = {
   watermill: [290, 0, 40, 42],
 } as const
 
-export const frames = { ...village, ...capitals } as const
+// Achievement sheet, rewards.png.
+export const rewards = {
+  citadel: [0, 0, 73, 94],
+  forge: [74, 0, 44, 50],
+  worldTree: [119, 0, 63, 64],
+  airship: [183, 0, 54, 47],
+  scaffold: [0, 95, 44, 56],
+  harbor: [45, 95, 51, 56],
+  camp: [97, 95, 46, 44],
+  dragon: [144, 95, 35, 26],
+} as const
+export const frames = { ...village, ...capitals, ...rewards } as const
 export type Sprite = keyof typeof frames

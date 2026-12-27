@@ -1,6 +1,4 @@
-import meadow from '../art/morning.png'
-import sakura from '../art/sakura/sky.png'
-import neon from '../art/neon/sky.png'
+import { skyFor } from '../render/skies'
 import { place } from '../world/discovery'
 import { FPS } from '../render/ambient'
 import { box, surface, type Pen } from '../render/pixels'
@@ -10,7 +8,6 @@ import { HEIGHT, WIDTH, type World } from '../world/model'
 import { cardArt, evolutionArt } from './frameArt'
 import { timeline } from './timeline'
 
-const skies = { meadow, sakura, neon }
 export const styles = {
   world: 'Pure World',
   card: 'Adventurer Card',
@@ -64,10 +61,8 @@ export async function film(scene: Scene, style: Style, owner: string, transparen
       draw: (p: Pen, frame: number) => scene.draw(p, frame / FPS),
     }
   }
-  const sky = new Image()
-  sky.src = skies[scene.world.theme]
-  await Promise.all([
-    sky.decode(),
+  const [sky] = await Promise.all([
+    skyFor(scene.world.theme),
     ...(style === 'world'
       ? []
       : [

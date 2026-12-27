@@ -1,6 +1,6 @@
 import { themeName } from '../world/themes'
 import { surface } from '../render/pixels'
-import { type Scene } from '../render/scene'
+import type { Scene } from '../render/scene'
 import { FPS, LOOP } from '../render/ambient'
 import { HEIGHT, WIDTH } from '../world/model'
 import { renderFrames, type Job } from './frames'

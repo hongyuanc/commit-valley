@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
+import { preferredTheme } from '../data/appearance'
 import App from '../App'
+import { prepareSkies } from '../render/skies'
 import { loadArtwork } from '../render/artwork'
 import { Pixel } from './icons'
 
 export function Startup() {
+  const [theme] = useState(() => preferredTheme(new URLSearchParams(location.search).get('theme')))
   const [state, setState] = useState<'loading' | 'failed' | 'ready'>('loading')
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
-    loadArtwork(attempt).then(
+    void prepareSkies()
+    loadArtwork().then(
       () => active && setState('ready'),
       () => active && setState('failed'),
     )
@@ -23,9 +27,9 @@ export function Startup() {
     setAttempt((n) => n + 1)
   }
 
-  if (state === 'ready') return <App />
+  if (state === 'ready') return <App initialTheme={theme} />
   return (
-    <main className="app welcome">
+    <main className="app welcome" data-theme={theme}>
       <div className="brand">
         <h1>Commit Valley</h1>
       </div>

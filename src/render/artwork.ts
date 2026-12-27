@@ -13,11 +13,13 @@ import neonLandmarks from '../art/neon/landmarks.png'
 import neonRewards from '../art/neon/rewards.png'
 import neonFlight from '../art/neon/flight.png'
 import type { Theme } from '../world/themes'
+import { picture } from './picture'
 
+const pages: ReturnType<typeof picture>[] = []
 function sheet(url: string) {
-  const image = new Image()
-  image.src = url
-  return image
+  const page = picture(url)
+  pages.push(page)
+  return page.image
 }
 
 function artwork(map: string, places: string, trophies: string, dragon: string) {
@@ -42,19 +44,6 @@ export function sheetFor(kind: Sprite, theme: Theme = 'meadow') {
   return kind in rewards ? set.rewards : kind in capitals ? set.landmarks : set.village
 }
 
-export async function loadArtwork(attempt = 0) {
-  await Promise.all(
-    Object.values(sheets)
-      .flatMap((set) => Object.values(set))
-      .map((image) => {
-        // Vite can inline a small sheet. Adding a search string to its
-        // data URL corrupts it, even if a different sheet failed to load.
-        if (attempt > 0 && image.naturalWidth === 0 && !image.src.startsWith('data:')) {
-          const source = new URL(image.src)
-          source.searchParams.set('retry', String(attempt))
-          image.src = source.href
-        }
-        return image.decode()
-      }),
-  )
+export async function loadArtwork() {
+  await Promise.all(pages.map((page) => page.load()))
 }

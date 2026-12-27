@@ -104,7 +104,7 @@ button svg,
   height: 100dvh;
   min-height: 540px;
   image-rendering: pixelated;
-  background: #bde5f6 url('./art/morning.png') center / 100% 100% no-repeat;
+  background: #bde5f6 var(--meadow-sky, none) center / 100% 100% no-repeat;
   overflow: hidden;
 }
 header {

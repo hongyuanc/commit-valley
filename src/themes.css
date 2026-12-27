@@ -237,7 +237,7 @@ header form {
   --active-edge: #e29296;
   color: var(--ink);
   background-color: #f6b1be;
-  background-image: url('./art/sakura/sky.png');
+  background-image: var(--sakura-sky, none);
 }
 .app[data-theme='neon'] {
   color-scheme: dark;
@@ -273,14 +273,14 @@ header form {
   --active-edge: #4cbbce;
   color: var(--ink);
   background-color: #1d1b5a;
-  background-image: url('./art/neon/sky.png');
+  background-image: var(--neon-sky, none);
 }
 @media (max-aspect-ratio: 4/5) {
   .app[data-theme='sakura'] {
-    background-image: url('./art/sakura/phone.png');
+    background-image: var(--sakura-phone, none);
   }
   .app[data-theme='neon'] {
-    background-image: url('./art/neon/phone.png');
+    background-image: var(--neon-phone, none);
   }
 }
 [data-theme='sakura'] .brand h1 {

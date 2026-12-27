@@ -242,6 +242,26 @@ async function embed(page, theme = 'meadow') {
 
 async function reducedEmbed(page) {
   await page.goto(base)
+  await page.waitForLoadState('networkidle')
+  const requests = []
+  const offline = (route) => {
+    requests.push(new URL(route.request().url()).pathname)
+    return route.abort()
+  }
+  await page.route('http*/**', offline)
+  const skies = new Set()
+  for (const theme of ['Neon', 'Sakura', 'Meadow']) {
+    await button(page, theme).click()
+    const sky = await page.locator('.app').evaluate((el) => getComputedStyle(el).backgroundImage)
+    assert.notEqual(sky, 'none')
+    skies.add(sky)
+    await page.locator('.chronicle-open').click()
+    await button(page, 'View all achievements').click()
+    assert.equal(await page.locator('.entry').count(), 22)
+    await page.keyboard.press('Escape')
+    await page.locator('dialog').waitFor({ state: 'hidden' })
+  }
+  assert.equal(skies.size, 3)
   await button(page, 'Export').click()
   await page.locator('.formats button').filter({ hasText: 'SVG' }).click()
   await page.getByRole('checkbox', { name: /Include a still/ }).check()
@@ -256,6 +276,9 @@ async function reducedEmbed(page) {
   const animation = 'commit-valley.svg'
   assert.deepEqual(Object.keys(files).sort(), [still, animation, 'embed.md'])
   assert.equal(new TextDecoder().decode(files['embed.md']).trim(), snippet.trim())
+
+  await page.unroute('http*/**', offline)
+  assert.deepEqual(requests, [])
 
   // Test the downloaded snippet as a reader would see it in a separate document.
   await page.route(base + 'reader/', (route) =>
@@ -506,6 +529,10 @@ for (const engine of [chromium, webkit]) {
         embed(page, theme),
       )
     }
-    await check('pick the correct image from the optional reduced motion ZIP', reducedEmbed, true)
+    await check(
+      'switch themes and build a reduced motion ZIP offline, then open both images',
+      reducedEmbed,
+      true,
+    )
   })
 }

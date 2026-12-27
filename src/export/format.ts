@@ -4,6 +4,12 @@ import type { Job } from './frames'
 import type { Film, Style } from './film'
 import { png } from './image'
 
+// Keep every encoder available after the app has loaded, including when
+// an imported calendar is reopened with the local server disconnected.
+import { gif } from './gif'
+import { svg } from './svg'
+import { zipSync } from 'fflate'
+
 export const formats = {
   gif: { label: 'GIF', info: 'A 12-second loop with the sky included.', size: '1280 × 720' },
   png: { label: 'PNG', info: 'A crisp still with a transparent background.', size: '1680 × 906' },
@@ -38,9 +44,9 @@ async function encode(scene: Scene, format: Format, job: Job, movie: Film) {
   if (!choices[movie.style].includes(format)) throw new Error('Unsupported image format')
   switch (format) {
     case 'gif':
-      return (await import('./gif')).gif(movie, job)
+      return gif(movie, job)
     case 'svg':
-      return (await import('./svg')).svg(scene, job)
+      return svg(scene, job)
     case 'png':
       return png(movie, movie.style === 'card' ? 2 : 3)
   }
@@ -91,11 +97,7 @@ export async function render(
   // The last checkpoint shows the complete village for Evolution. All
   // other films have a single checkpoint at frame zero.
   const still = png(movie, 2, movie.track.stops.at(-1)!)
-  const [{ zipSync }, animation, poster] = await Promise.all([
-    import('fflate'),
-    file.arrayBuffer(),
-    still.arrayBuffer(),
-  ])
+  const [animation, poster] = await Promise.all([file.arrayBuffer(), still.arrayBuffer()])
   job.signal.throwIfAborted()
   const zip = zipSync(
     {

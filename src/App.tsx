@@ -1,6 +1,6 @@
 import { Appearance } from './ui/Theme'
 import { ThemeSwitch } from './ui/ThemeSwitch'
-import { preferredTheme, rememberTheme } from './data/appearance'
+import { rememberTheme } from './data/appearance'
 import { themeName, type Theme } from './world/themes'
 import {
   useLayoutEffect,
@@ -68,8 +68,8 @@ function Stat({
   )
 }
 
-export default function App() {
-  const [theme, setTheme] = useState(() => preferredTheme(params.get('theme')))
+export default function App({ initialTheme }: { initialTheme: Theme }) {
+  const [theme, setTheme] = useState(initialTheme)
   const [selection, setSelection] = useState<WorldSelection>(() => sample(initial))
   const [username, setUsername] = useState(initialUser)
   const [modal, setModal] = useState<Dialog>(null)

@@ -10,6 +10,8 @@ import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
 import { campfire } from './hearth'
 import { waterwheel } from './waterwheel'
 import { ground } from './ground'
+import { plotsFor, type Plot } from './plots'
+import { footing, trim } from './footing'
 import { localAtlas } from './colors'
 import { flags, pennants, standard } from './pennants'
 import { box, type Pen } from './pixels'
@@ -24,11 +26,13 @@ import { travelers, villager, crossings } from './villagers'
 function sprite(
   p: Pen,
   sheet: HTMLCanvasElement,
-  { identity, theme }: World,
+  world: World,
   prop: Prop,
   t: number | null,
   mask: boolean,
+  lot?: Plot,
 ) {
+  const { identity, theme } = world
   const {
     kind,
     at: [x, y],
@@ -58,6 +62,7 @@ function sprite(
     w,
     h,
   )
+  if (lot) trim(p, world, lot)
   if (mask) p.globalCompositeOperation = 'source-over'
   if (theme === 'meadow' && flags[kind] && t !== null)
     pennants(p, flags[kind], x - Math.floor(w / 2), y - h, identity, t)
@@ -92,19 +97,23 @@ export function makeScene(world: World) {
   const { identity, theme } = world
   const sheet = localAtlas(sheets[theme].village, world.region, theme)
   const { lanterns } = season(world.stats)
-  const base = ground(world)
+  const plots = plotsFor(world)
+  const bySite = new Map<Prop, Plot>(plots.map((lot) => [lot.prop, lot]))
+  const base = ground(world, plots)
   const front = foreground(world)
   const dock = world.progress.earned.airship ? mooring(world) : null
   const pen = base.getContext('2d')!
-  for (const prop of world.props) shadow(pen, prop, world.mirrored, theme)
+  for (const prop of world.props) shadow(pen, prop, world.mirrored, theme, bySite.get(prop))
+  for (const lot of plots) footing(pen, world, lot)
   const rails = world.land.crossings.map((crossing) => {
     drawBridge(pen, crossing, theme)
     const depth = Math.max(crossing.from[1], crossing.to[1], deck(crossing, 0.5)[1]) + 8
     return { depth, crossing }
   })
-  const items = [...world.props.map((prop) => ({ depth: prop.at[1], prop })), ...rails].sort(
-    (a, b) => a.depth - b.depth,
-  )
+  const items = [
+    ...world.props.map((prop) => ({ depth: prop.at[1], prop, lot: bySite.get(prop) })),
+    ...rails,
+  ].sort((a, b) => a.depth - b.depth)
 
   // Splitting the scene for SVG preserves the same draw order. In the motion
   // pass the landscape and buildings only mask the moving pixels behind them.
@@ -142,7 +151,7 @@ export function makeScene(world: World) {
         continue
       }
       const { prop } = item
-      sprite(p, sheet, world, prop, t, mask)
+      sprite(p, sheet, world, prop, t, mask, item.lot)
       if (t !== null && prop === world.sites[0] && (theme !== 'meadow' || !flags[prop.kind])) {
         const [x, y] = prop.at
         standard(p, x - Math.floor(frames[prop.kind][2] / 2) + 2, y, identity, t, theme)

@@ -7,6 +7,8 @@ import { bank, onLand } from '../world/land'
 import { WIDTH, type Land, type World, type Point } from '../world/model'
 import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
+import type { Plot } from './plots'
+import { yard } from './footing'
 import { granite, terrace } from './terrace'
 import { drawFarm, pier, scarecrow } from './timber'
 
@@ -284,12 +286,13 @@ function lilies(p: Pen, land: Land) {
   }
 }
 
-export function ground(world: World) {
+export function ground(world: World, plots: Plot[]) {
   const p = surface()
   const grid = roads(world)
   meadow(p, world, grid)
   if (world.theme !== 'neon') scatter(p, world, grid)
   wildflowers(p, world, grid)
+  for (const lot of plots) yard(p, world, lot, grid)
   if (world.theme === 'neon') cables(p, world.land, world.region)
   else ivy(p, world.land, world.region)
   waterfalls(p, world)

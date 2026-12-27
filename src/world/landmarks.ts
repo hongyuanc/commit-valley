@@ -13,8 +13,8 @@ const regional: Partial<Record<Region, Sprite>> = {
 const homes = ['homestead', 'gables', 'cabin', 'thatch', 'inn', 'bakery'] as const
 const trees = ['blossom', 'ancient', 'spruce', 'apple', 'oak'] as const
 
-export function castleWork({ scores, earned }: Progress) {
-  return !earned.castle && scores.total >= 800 && scores.active >= 80
+export function castleWork(total: number, active: number) {
+  return total >= 800 && active >= 80 && (total < 1000 || active < 100) && total < 5000
 }
 
 /** Earned trades take precedence over extra cottages and woodland. The
@@ -37,7 +37,7 @@ export function landmarks(kind: Region, progress: Progress, spans: Chapter[], se
   }
   if (earned.citadel) add('citadel', 'citadel')
   else if (earned.castle) add('keep', 'castle')
-  else if (castleWork(progress)) add('scaffold')
+  else if (castleWork(scores.total, scores.active)) add('scaffold')
   else if (civic) add(civic)
   else if (earned.observatory) add('observatory', 'observatory')
   else if (earned.forge) add('forge', 'forge')

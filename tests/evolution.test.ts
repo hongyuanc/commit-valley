@@ -1,0 +1,84 @@
+import { expect, it } from 'vitest'
+import { examples, fixture } from '../src/data/examples'
+import { sample } from '../src/data/books'
+import { shiftDay } from '../src/data/calendar'
+import { timeline } from '../src/export/timeline'
+import { LOOP, FPS } from '../src/render/ambient'
+import { atMoment, evolution } from '../src/world/evolution'
+import { generate } from '../src/world/generate'
+import { territory } from '../src/world/progression'
+
+it.each(examples)(
+  'plays every actual expansion in $name without invented achievements',
+  ({ id }) => {
+    const { data } = sample(id)
+    const world = generate(data, data.history)
+    const moments = evolution(world)
+    let sum = 0
+    const levels = new Set<number>()
+    for (const d of data.history) {
+      sum += d.count
+      if (sum) levels.add(territory(sum).level)
+    }
+    expect(moments.length).toBeLessThanOrEqual(13)
+    expect(evolution(world)).toEqual(moments)
+    expect(new Set(moments.map((m) => m.level))).toEqual(levels)
+    expect(moments.flatMap((m) => m.rewards).sort()).toEqual(
+      Object.keys(world.progress.earned).sort(),
+    )
+    const clock = timeline(moments.length)
+    let previous = ''
+    for (const [i, moment] of moments.entries()) {
+      const frame = atMoment(world, moment)
+      expect(frame.history.at(-1)!.date).toBe(moment.date)
+      expect(frame.history.length).toBe(moment.index + 1)
+      expect(frame.progress.scores.total).toBe(moment.total)
+      expect(frame.progress.stage.level).toBe(moment.level)
+      expect(frame.identity).toEqual(world.identity)
+      expect(frame.periods.flatMap((p) => p.days)).toHaveLength(365)
+      expect(moment.date > previous).toBe(true)
+      previous = moment.date
+      expect(clock.at(clock.stops[i])).toBe(i)
+    }
+    expect(atMoment(world, moments.at(-1)!)).toBe(world)
+    expect(clock.at(FPS * (LOOP - 3))).toBe(moments.length - 1)
+    expect(clock.at(FPS * LOOP - 1)).toBe(moments.length - 1)
+  },
+)
+
+it('shows the scaffold while both castle requirements are within reach', () => {
+  const world = generate(fixture('steady'))
+  const stops = evolution(world).map((m) => atMoment(world, m).sites[0].kind)
+  expect(stops).toContain('scaffold')
+  expect(stops.indexOf('keep')).toBeGreaterThan(stops.indexOf('scaffold'))
+})
+
+it('retains one honest scene for an empty calendar or one final-day burst', () => {
+  for (const count of [0, 5010]) {
+    const { login, days } = fixture('steady')
+    const world = generate({
+      login,
+      days: days.map((d, i) => ({ ...d, count: i === 364 ? count : 0 })),
+    })
+    const stops = evolution(world)
+    expect(stops).toHaveLength(1)
+    expect(stops[0].total).toBe(count)
+    expect(atMoment(world, stops[0])).toBe(world)
+    expect(timeline(1).at(0)).toBe(0)
+    expect(timeline(1).at(143)).toBe(0)
+  }
+})
+
+it('keeps gaps out of the achievement history even when a seasonal frame crosses one', () => {
+  const { login, days } = fixture('steady')
+  const earlier = Array.from({ length: 6 }, (_, i) => ({
+    date: shiftDay('2024-12-22', i),
+    count: 1,
+  }))
+  const world = generate({ login, days }, [...earlier, ...days])
+  const january = evolution(world).find((m) => m.date.startsWith('2025-01'))!
+  const at = atMoment(world, january)
+  expect(at.history.some((d) => d.date === '2024-12-31')).toBe(false)
+  expect(at.periods.flatMap((p) => p.days).find((d) => d.date === '2024-12-31')!.count).toBe(0)
+  expect(at.progress.scores.best).toBe(6)
+})

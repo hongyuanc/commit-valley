@@ -1,0 +1,112 @@
+import { shiftDay, YEAR, type Day } from '../data/calendar'
+import { generate } from './generate'
+import { castleWork } from './landmarks'
+import type { World } from './model'
+import { catalog, territory, type Reward } from './progression'
+
+export interface Moment {
+  index: number
+  date: string
+  total: number
+  level: number
+  rewards: Reward[]
+}
+
+const important: Reward[] = [
+  'castle',
+  'citadel',
+  'dragon',
+  'ancient',
+  'airship',
+  'cottage',
+  'mill',
+  'observatory',
+  'bridge',
+  'stone',
+]
+
+/** Keep actual dates. Never spread a productive day across invented weeks.
+ * Preserve every expansion, even when several happen in the first month.
+ * Fill the remaining space with unlocks and well-spaced active dates. */
+export function evolution({ history, progress }: Pick<World, 'history' | 'progress'>): Moment[] {
+  const byDate = new Map<string, Reward[]>()
+  for (const { id } of catalog) {
+    const date = progress.earned[id]
+    if (!date) continue
+    const ids = byDate.get(date) ?? []
+    ids.push(id)
+    byDate.set(date, ids)
+  }
+  const last = history.length - 1
+  let total = 0,
+    active = 0,
+    works = false,
+    level = 0
+  const picked: Moment[] = []
+  const options: Moment[] = []
+  history.forEach(({ date, count }, index) => {
+    total += count
+    if (!count && index !== last) return
+    if (count) active++
+    const stage = territory(total)
+    const construction = castleWork(total, active)
+    const moment = { index, date, total, level: stage.level, rewards: byDate.get(date) ?? [] }
+    if (stage.level !== level || index === last || (construction && !works)) picked.push(moment)
+    else if (total !== progress.scores.total) options.push(moment)
+    works = construction
+    level = stage.level
+  })
+
+  // A long archive gets the same twelve-second reading time as one year.
+  // Blend elapsed days and volume so a decade of bursts remains readable.
+  const start = picked[0].index
+  const position = (m: Moment) =>
+    0.55 * Math.sqrt(m.total / (total || 1)) +
+    (0.45 * (m.index - start)) / Math.max(1, last - start)
+  while (picked.length < 13 && options.length) {
+    let best = 0
+    let choice = -1
+    const positions = picked.map(position)
+    for (let i = 0; i < options.length; i++) {
+      const m = options[i]
+      const x = position(m)
+      const gap = Math.min(...positions.map((v) => Math.abs(v - x)))
+      const priority = m.rewards.some((id) => important.includes(id))
+        ? 0.105
+        : m.rewards.length
+          ? 0.047
+          : 0
+      const score = gap + priority
+      if (score > best) {
+        best = score
+        choice = i
+      }
+    }
+    if (choice === -1 || best < 0.022) break
+    picked.push(...options.splice(choice, 1))
+  }
+  picked.sort((a, b) => a.index - b.index)
+  return picked.map((m, i) => ({
+    ...m,
+    rewards: catalog
+      .filter(({ id }) => {
+        const date = progress.earned[id]
+        return date && date <= m.date && (!i || date > picked[i - 1].date)
+      })
+      .map((g) => g.id),
+  }))
+}
+
+/** In an interim frame, unobserved calendar squares are empty. Only the
+ * real prefix feeds achievements. Reuse the original world at the finish
+ * since the most recent graph can differ from its historical high water. */
+export function atMoment(world: World, moment: Moment): World {
+  if (moment.index === world.history.length - 1) return world
+  const history = world.history.slice(0, moment.index + 1)
+  const recent = new Map(history.slice(-YEAR).map((d) => [d.date, d.count]))
+  const days: Day[] = Array.from({ length: YEAR }, (_, i) => {
+    const date = shiftDay(moment.date, i + 1 - YEAR)
+    return { date, count: recent.get(date) ?? 0 }
+  })
+  return generate({ login: world.login, days }, history)
+}

@@ -435,6 +435,20 @@ input::placeholder {
   opacity: 0;
   cursor: ew-resize;
   touch-action: none;
+  appearance: none;
+  padding: 0;
+  border: 0;
+}
+/* Touch drags use the native slider. Match its thumb to one day's width. */
+.day-strip input::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 28px;
+}
+.day-strip input::-moz-range-thumb {
+  width: 8px;
+  height: 28px;
+  border: 0;
 }
 .detail {
   font-size: 12.5px;

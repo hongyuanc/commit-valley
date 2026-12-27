@@ -46,11 +46,20 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 })
-export const span = (c: Chapter) =>
-  dateFormat.format(new Date(c.days[0].date)) +
-  ' – ' +
-  dateFormat.format(new Date(c.days.at(-1)!.date)) +
-  ', ' +
-  c.days.at(-1)!.date.slice(0, 4)
+export function span({ days }: Chapter) {
+  const start = days[0].date
+  const end = days.at(-1)!.date
+  const startYear = start.slice(0, 4)
+  const endYear = end.slice(0, 4)
+  const from = dateFormat.format(new Date(start)) + (startYear === endYear ? '' : ', ' + startYear)
+  return from + ' – ' + dateFormat.format(new Date(end)) + ', ' + endYear
+}
+
+/** Give each cell half the two-pixel gap on either side, including at the ends. */
+export function dayAt(x: number, width: number, length: number) {
+  const index = Math.floor(((x + 1) * length) / (width + 2))
+  return Math.min(length - 1, Math.max(0, index))
+}
+
 export const countLabel = (n: number, word = 'contribution') =>
   n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's')

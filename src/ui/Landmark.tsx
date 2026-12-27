@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { XIcon } from '@primer/octicons-react'
 import type { World } from '../world/model'
-import { countLabel, span, title } from './landmarks'
+import { countLabel, dayAt, span, title } from './landmarks'
 import { Mini } from './icons'
 
 const dayFormat = new Intl.DateTimeFormat('en-US', {
@@ -67,9 +67,8 @@ export function Landmark({
           onChange={(event) => setDay(event.currentTarget.valueAsNumber)}
           onPointerMove={(e) => {
             if (e.pointerType !== 'mouse' || e.buttons) return
-            const r = e.currentTarget.getBoundingClientRect()
-            const index = Math.floor(((e.clientX - r.left) * days.length) / r.width)
-            setDay(Math.min(days.length - 1, Math.max(0, index)))
+            const rect = e.currentTarget.getBoundingClientRect()
+            setDay(dayAt(e.clientX - rect.left, rect.width, days.length))
           }}
           onPointerLeave={(e) => {
             if (e.pointerType === 'mouse') setDay(null)

@@ -1,49 +1,48 @@
-import { encode } from 'fast-png'
 import { surface } from '../render/pixels'
 import { type Scene } from '../render/scene'
 import { FPS, LOOP } from '../render/ambient'
 import { HEIGHT, WIDTH } from '../world/model'
-import { changes, renderFrames, type Job } from './frames'
+import { renderFrames, type Job } from './frames'
+import { steps, path, trace, type Paths } from './paths'
 
-function image(data: ImageData, attributes = '') {
-  // The transparent overlays compress particularly well with unfiltered PNG scanlines.
-  const bytes = encode(data, { zlib: { level: 6 } })
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 16384) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 16384))
-  }
-  return `<image width="${WIDTH}" height="${HEIGHT}" ${attributes}href="data:image/png;base64,${btoa(binary)}"/>`
-}
+const still = (layer: Paths) => Array.from(layer, ([color, d]) => path(color, d)).join('')
 
-/** The permanent layer plus a single visible overlay always give a complete frame.
- * With styles disabled, only the first overlay is visible. No scripts, fonts or external URLs.
+/** Each moving color has one SVG path. Its d attribute is the fallback picture
+ * for readers that do not support native SVG animation. All geometry is local.
  */
 export async function svg(scene: Scene, job: Job) {
   const frame = surface(WIDTH, HEIGHT, true)
-  const read = () => frame.getImageData(0, 0, WIDTH, HEIGHT)
-  scene.draw(frame, null)
-  const landscape = read()
-  const base = new Uint32Array(landscape.data.buffer)
-  const step = (100 / (FPS * LOOP)).toFixed(8)
+  const read = () => trace(frame.getImageData(0, 0, WIDTH, HEIGHT))
+  scene.draw(frame, 0, 'landscape')
+  const landscape = still(read())
+  const timeline = new Map<number, string[]>()
+  let first = ''
+  await renderFrames(job, FPS, (i, t) => {
+    scene.draw(frame, t, 'motion')
+    const layer = read()
+    if (i === 0) first = still(layer)
+    for (const [color, d] of layer) {
+      let frames = timeline.get(color)
+      if (!frames) {
+        frames = new Array(FPS * LOOP).fill('M0 0')
+        timeline.set(color, frames)
+      }
+      frames[i] = d
+    }
+  })
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 2}" height="${HEIGHT * 2}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`,
     '<title>Commit Valley</title><desc>A pixel-art meadow grown from a year of GitHub contributions.</desc>',
-    `<style>
-      image { image-rendering:pixelated }
-      @media (prefers-reduced-motion:no-preference) {
-        .frame { animation:show ${LOOP}s steps(1,end) infinite }
-      }
-      @keyframes show { 0% { visibility:visible } ${step}%,100% { visibility:hidden } }
-    </style>`,
-    image(landscape),
+    '<style>@media (prefers-reduced-motion: reduce){.motion{display:none}.rest{display:inline}}</style>',
+    '<g transform="translate(0 .5)" fill="none" shape-rendering="crispEdges">',
+    landscape,
+    '<g class="rest" display="none">',
+    first,
+    '</g><g class="motion">',
   ]
-  await renderFrames(job, FPS, (i, t) => {
-    scene.draw(frame, t)
-    const stamp = read()
-    changes(new Uint32Array(stamp.data.buffer), base)
-    const visible = i === 0 ? 'visible' : 'hidden'
-    parts.push(image(stamp, `class="frame" visibility="${visible}" style="animation-delay:${t}s" `))
-  })
-  parts.push('</svg>')
+  for (const [color, frames] of timeline) {
+    parts.push(path(color, frames[0], steps(frames, FPS)))
+  }
+  parts.push('</g></g></svg>')
   return new Blob(parts, { type: 'image/svg+xml' })
 }

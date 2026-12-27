@@ -16,6 +16,7 @@ function sprite(
   dyes: string[],
   { kind, at: [x, y], flip }: Prop,
   t: number | null,
+  mask: boolean,
 ) {
   const [sx, sy, w, h] = frames[kind]
   if (flip) {
@@ -23,7 +24,9 @@ function sprite(
     p.translate(x, y)
     p.scale(-1, 1)
   }
+  if (mask) p.globalCompositeOperation = 'destination-out'
   p.drawImage(atlas, sx, sy, w, h, (flip ? 0 : x) - Math.floor(w / 2), (flip ? 0 : y) - h, w, h)
+  if (mask) p.globalCompositeOperation = 'source-over'
   if (flags[kind] && t !== null) pennants(p, flags[kind], x - Math.floor(w / 2), y - h, dyes, t)
   if (flip) p.restore()
   if (kind === 'mill' && t !== null) sails(p, [x - 6, y - 35], t)
@@ -78,9 +81,11 @@ export function makeScene(world: World) {
   for (const prop of props) shadow(pen, prop)
   pen.globalCompositeOperation = 'source-over'
 
-  // A null clock draws the permanent landscape layer for an SVG.
-  function draw(p: Pen, seconds: number | null) {
-    const t = seconds === null ? null : seconds % LOOP
+  // Splitting the scene for SVG preserves the same draw order. In the motion
+  // pass the landscape and buildings only mask the moving pixels behind them.
+  function draw(p: Pen, seconds: number, layer: 'world' | 'landscape' | 'motion' = 'world') {
+    const t = layer === 'landscape' ? null : seconds % LOOP
+    const mask = layer === 'motion'
     p.save()
     p.imageSmoothingEnabled = false
     p.clearRect(0, 0, WIDTH, HEIGHT)
@@ -89,7 +94,9 @@ export function makeScene(world: World) {
       p.scale(-1, 1)
     }
     if (t !== null) birds(p, t)
+    if (mask) p.globalCompositeOperation = 'destination-out'
     p.drawImage(base, 0, 0)
+    if (mask) p.globalCompositeOperation = 'source-over'
     if (t !== null) {
       water(p, world.land, t)
       grazing(p, world.flock, t)
@@ -98,10 +105,11 @@ export function makeScene(world: World) {
     let next = 0
     for (const prop of props) {
       while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
-      sprite(p, sheet, dyes, prop, t)
+      sprite(p, sheet, dyes, prop, t, mask)
       if (t !== null) smoke(p, prop, t)
     }
     while (next < people.length) villager(p, people[next++])
+    if (mask) p.globalCompositeOperation = 'destination-out'
     frontRail(p, world.land.bridge)
     p.restore()
   }

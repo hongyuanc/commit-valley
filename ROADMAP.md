@@ -7,7 +7,7 @@
 - [x] Deterministic landscapes for five offline calendars
 - [x] Ambient motion, exploration and reduced motion
 - [x] Public GitHub calendars, validation and caching
-- [ ] Downloadable snapshots and README embedding
+- [x] Downloadable GIF, PNG and native animated SVG with a working README example
 - [ ] Browser review, image checks and documented examples
 
 ## After hands-on feedback

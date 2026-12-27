@@ -8,6 +8,8 @@ import { box, oval, type Pen } from './pixels'
 export const LOOP = 12
 export const FPS = 12
 const tau = 2 * Math.PI
+// Keep translucent particles on a short alpha ramp, like the sprite palette.
+const fade = (alpha: number) => Math.round(alpha * 16) / 16
 
 // Inverse mapping keeps the ribs solid when the sails cross the diagonal.
 export function sails(p: Pen, [x, y]: Point, t: number) {
@@ -57,7 +59,7 @@ export function smoke(p: Pen, prop: Prop, t: number) {
       x + (prop.flip ? -offset : offset) + phase * phase * 10 + Math.sin(phase * 9 + x) * 1.3
     const v = y - h - Math.round(phase * 18)
     const r = 1 + Math.floor(phase * 3)
-    p.globalAlpha = (1 - phase) * 0.85
+    p.globalAlpha = fade((1 - phase) * 0.85)
     oval(p, u, v, r, r, '#fff6d7')
     box(p, u - 1, v - 1, 2, 2, '#fffcf2')
   }
@@ -137,7 +139,7 @@ export function water(p: Pen, land: Land, t: number) {
     const u = (t / 2 + i * 0.151) % 1
     const x = river[238] + (i % 2 ? 1 : -1) * (u * 18 + 4)
     const y = 284 - 14 * Math.sin(u * Math.PI) * grain(i, 2, 4)
-    p.globalAlpha = 1 - u
+    p.globalAlpha = fade(1 - u)
     oval(p, x, y, (i % 3) + 1, 1, '#faffff')
   }
   p.globalAlpha = 1

@@ -38,8 +38,8 @@ Choose PNG for a guaranteed still. It captures the full valley even when you are
 ![My Commit Valley](./commit-valley.svg)
 ```
 
-Open the [SVG file](./commit-valley.svg) directly in a modern browser to see the stepped animation. Its PNG layers are embedded in the file. It uses no scripts, network requests or fonts. The first frame is visible without animation support.
+Open the [SVG file](./commit-valley.svg) directly in a modern browser to see the stepped animation. The entire valley is drawn with native SVG paths. [Discrete animation](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/keyTimes) advances those paths through the loop. The first frame is visible without animation support. The file uses no scripts, fonts, bitmaps or network requests.
 
-GitHub documents limits on SVG animation in its [file viewer](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files). Markdown viewers can also treat SVG styles and embedded images differently. Use GIF when motion matters on GitHub.
+GitHub documents limits on SVG animation in its [file viewer](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files). Embedding software also varies in how it handles animation and motion preferences. Use GIF when motion matters on GitHub.
 
 </details>

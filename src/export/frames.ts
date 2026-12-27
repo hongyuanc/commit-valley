@@ -48,9 +48,3 @@ export function expand(
   }
   return result
 }
-
-export function changes(frame: Uint32Array, base: Uint32Array) {
-  for (let i = 0; i < frame.length; i++) {
-    if (frame[i] === base[i]) frame[i] = 0
-  }
-}

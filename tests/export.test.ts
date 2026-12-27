@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { FPS, LOOP } from '../src/render/ambient'
 import { embed } from '../src/export/format'
-import { changes, delay, expand, renderFrames } from '../src/export/frames'
+import { cycle, path, steps, trace } from '../src/export/paths'
+import { delay, expand, renderFrames } from '../src/export/frames'
 
 describe('image exports', () => {
   it.each(['gif', 'png', 'svg'] as const)(
@@ -36,12 +37,34 @@ describe('image exports', () => {
     expect(elapsed).toBe(LOOP * 1000)
   })
 
-  it('leaves the SVG landscape untouched and only stores differences in the overlay', () => {
-    const current = Uint32Array.of(0x8899aaff, 0x112233ff, 0, 0xffffff99)
-    const base = Uint32Array.of(0x8899aaff, 0x11223300, 0, 0)
-    changes(current, base)
-    expect([...current]).toEqual([0, 0x112233ff, 0, 0xffffff99])
-    expect(base[0]).toBe(0x8899aaff)
+  it('draws exact SVG runs, splitting at line breaks and skipping transparent pixels', () => {
+    const red = [224, 4, 2, 255],
+      blue = [11, 12, 180, 128],
+      clear = [0, 0, 0, 0]
+    const pixels = [red, red, clear, blue, blue, clear, clear, red]
+    const paths = trace({ width: 4, height: 2, data: new Uint8ClampedArray(pixels.flat()) })
+    expect(paths.size).toBe(2)
+    expect(paths.get(0xe00402ff)).toBe('M0 0h2M3 1h1')
+    expect(paths.get(0x0b0cb480)).toBe('M3 0h1M0 1h1')
+    expect(path(0x0b0cb480, 'M0 0h1')).toBe(
+      '<path stroke="#0b0cb4" stroke-opacity="0.502" d="M0 0h1"/>',
+    )
+  })
+
+  it('keeps the visible frame without requiring animation support', () => {
+    const d = 'M10 2h3'
+    const animation = steps([d, 'M0 0', d, 'M0 0'], 4)
+    expect(animation).toContain('dur="0.5s"')
+    expect(animation).toContain('calcMode="discrete"')
+    expect(path(0x112233ff, d, animation)).toContain('d="M10 2h3"><animate')
+    expect(steps([d, d, d], 3)).toBe('')
+    expect(cycle(['a', 'b', 'a'])).toEqual(['a', 'b', 'a'])
+  })
+  it('preserves the duration of held animation steps', () => {
+    const frames = Array.from({ length: 48 }, (_, i) => (i < 12 ? 'M0 0' : 'M240 12h3'))
+    const animation = steps(frames, 12)
+    expect(animation).toContain('keyTimes="0;0.25" values="M0 0;M240 12h3"')
+    expect(animation).toContain('dur="4s"')
   })
 
   it('stops rendering when the dialog closes', async () => {

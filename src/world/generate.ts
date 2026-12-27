@@ -1,6 +1,7 @@
 import { chapters, stats, type Calendar, type Day } from '../data/calendar'
 import { farms } from './crops'
 import { frontier, homestead } from './frontier'
+import { islets } from './islets'
 import { identity } from './identity'
 import type { World } from './model'
 import { progression } from './progression'
@@ -36,6 +37,8 @@ export function generate({ login, days }: Calendar, history: Day[] = days): Worl
   for (const bridge of land.crossings) {
     bridge.surface = earned.stone ? 'stone' : earned.bridge ? 'timber' : 'rock'
   }
+  const outposts = islets(land, progress, region)
+  land.landings = outposts.map((p) => p.landing)
   const buildings =
     level <= 2 ? homestead(land, progress, periods) : settle(land, progress, periods, region)
   const grid = roads(buildings)
@@ -55,6 +58,7 @@ export function generate({ login, days }: Calendar, history: Day[] = days): Worl
       seed,
       mirrored: random(region).next() < 0.5,
       fields,
+      outposts,
       sites: buildings.sites,
       props: buildings.props,
       paths: buildings.paths,

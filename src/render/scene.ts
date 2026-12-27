@@ -1,3 +1,5 @@
+import { mooring } from '../world/islets'
+import { airship, currents, foreground } from './islets'
 import { frames } from '../art/atlas'
 import { atlas, sheetFor } from './artwork'
 import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
@@ -87,6 +89,8 @@ export function makeScene(world: World) {
   const sheet = localAtlas(atlas, world.region)
   const { identity } = world
   const base = ground(world)
+  const front = foreground(world)
+  const dock = world.progress.earned.airship ? mooring(world) : null
   const pen = base.getContext('2d')!
   const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
   pen.globalCompositeOperation = 'source-atop'
@@ -105,7 +109,10 @@ export function makeScene(world: World) {
       p.translate(WIDTH, 0)
       p.scale(-1, 1)
     }
-    if (t !== null) birds(p, t)
+    if (t !== null) {
+      birds(p, t)
+      if (dock) airship(p, dock, t)
+    }
     if (mask) p.globalCompositeOperation = 'destination-out'
     p.drawImage(base, 0, 0)
     if (mask) p.globalCompositeOperation = 'source-over'
@@ -129,6 +136,11 @@ export function makeScene(world: World) {
     if (world.land.square && t !== null) bunting(p, world.land.square, t, identity.dyes)
     if (mask) p.globalCompositeOperation = 'destination-out'
     for (const crossing of world.land.crossings) frontRail(p, crossing)
+    if (front) {
+      p.drawImage(front, 0, 0)
+      if (mask) p.globalCompositeOperation = 'source-over'
+      if (t !== null) currents(p, world.outposts, t)
+    }
     p.restore()
   }
   return { world, draw }

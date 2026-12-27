@@ -27,6 +27,7 @@ export interface Terrain {
   kind: Region
   young?: 1 | 2 | 3
   fire?: Point
+  landings?: Point[]
   north: number[]
   south: number[]
   depth: number[]

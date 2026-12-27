@@ -1,3 +1,4 @@
+import type { Islet } from './islets'
 import type { Chapter, Day, Stats } from '../data/calendar'
 import type { Progress, Reward } from './progression'
 import type { Identity } from './identity'
@@ -40,6 +41,7 @@ export interface Meadow {
   land: Land
   paths: Path[]
   fields: Field[]
+  outposts: Islet[]
   flock: Point[]
   props: Prop[]
   mirrored: boolean

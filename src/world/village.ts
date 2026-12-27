@@ -1,6 +1,7 @@
 import { frames } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 import type { Progress } from './progression'
+import { approaches } from './islets'
 import { landmarks } from './landmarks'
 import { parcels } from './lots'
 import type { Point, Prop, World } from './model'
@@ -9,6 +10,7 @@ import type { Terrain } from './terrain'
 
 export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: number) {
   const paths = routes(land, seed, year.scores)
+  paths.push(...approaches(land, paths))
   const choices = landmarks(land.kind, year, spans, seed)
   const sites: World['sites'] = []
   const ridges: Prop[] = land.peaks.map((at, i) => ({

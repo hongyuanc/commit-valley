@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { fixture } from '../src/data/examples'
+import { examples, fixture } from '../src/data/examples'
 import { generate } from '../src/world/generate'
 import { remember } from '../src/data/history'
 import { shiftDay } from '../src/data/calendar'
@@ -103,6 +103,26 @@ it('keeps early sites, fields and approach roads on solid ground', () => {
           valid &&= dry(w.land, x - radius, y + v, 0) && dry(w.land, x + radius, y + v, 0)
         }
       expect(valid).toBe(true)
+    }
+  }
+})
+
+it('extends kingdoms with a harbor, then links a second shelf and sends up an airship', () => {
+  for (const { id } of examples) {
+    const user = fixture(id).login
+    const kingdom = generate(profile(1500, 120, user))
+    const empire = generate(profile(3000, 160, user))
+    expect(kingdom.outposts.map((d) => d.purpose)).toEqual(['harbor'])
+    expect(empire.outposts.map((d) => d.purpose)).toEqual(['harbor', 'cascade'])
+    expect(empire.progress.earned.airship).toBeDefined()
+    for (const post of empire.outposts) {
+      expect(dry(empire.land, ...post.landing, 0)).toBe(true)
+      expect(post.bridge.surface).toEqual('stone')
+      expect(
+        empire.paths.some((p) =>
+          p.points.some(([u, v]) => Math.hypot(u - post.landing[0], v - post.landing[1]) < 2),
+        ),
+      ).toBe(true)
     }
   }
 })

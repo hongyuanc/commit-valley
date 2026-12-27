@@ -1,0 +1,13 @@
+body {
+  background: #bde5f6;
+  color: #203944;
+  margin: 0;
+  text-align: center;
+}
+
+h1 {
+  font:
+    400 72px/1 'Jersey 10',
+    monospace;
+  margin: 0.5em 0 0;
+}

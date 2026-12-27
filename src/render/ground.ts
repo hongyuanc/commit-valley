@@ -1,0 +1,207 @@
+import { bank, onLand } from '../world/land'
+import { WIDTH, HEIGHT, type Land, type World, type Point } from '../world/model'
+import { grain, mix, noise, random } from '../world/random'
+import { box, oval, surface, type Pen } from './pixels'
+import { drawFarm, drawBridge } from './timber'
+
+const grass = ['#64ac50', '#78bb4a', '#90c948', '#a4d44c', '#b6dc56', '#cce369']
+const stone = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
+const stream = ['#8ee6c2', '#5ad9c5', '#38c7cc', '#24b1c9', '#228fc0']
+const dirt = ['#c58448', '#de9e52', '#f0b863', '#ffce7c', '#ffdc8f']
+
+function cliff(p: Pen, world: World, x: number) {
+  const {
+    seed,
+    land: { south, depth },
+  } = world
+  const y = south[x]
+  const angle = (south[x + 5] || y) - (south[x - 5] || y)
+  const light = angle > 1 ? 1 : 0
+  const column = Math.floor(noise(x / 5, 2, seed) * 3)
+  const turf = Math.floor(2 + noise(x / 4, 4, seed) * 4)
+  const length = depth[x]
+  for (let n = 1; n <= length; n++) {
+    const fault = grain(Math.floor(x / 3), Math.floor((y + n) / 6), seed)
+    const shadow = n / length
+    const level = Math.min(
+      6,
+      Math.max(0, Math.floor(3 + column + light - shadow * 3 + (fault - 0.5) * 1.6)),
+    )
+    let color = stone[level]
+    if (n === length) color = stone[0]
+    else if (n <= turf) color = n === 1 ? '#77b53d' : n <= turf - 2 ? '#599237' : '#376e43'
+    else if (n <= turf + 2) color = stone[2]
+    else if (n === turf + 3) color = stone[4 + light]
+    else if (n > length - 4 || x <= 16 || x >= 544) color = stone[1]
+    box(p, x, y + n, 1, 1, color)
+  }
+}
+
+function ivy(p: Pen, land: Land, seed: number) {
+  const rng = random(seed + 83)
+  for (let i = 0; i < 72; i++) {
+    const x = rng.int(22, 538),
+      y = land.south[x]
+    if (bank(land, x, y) < 2) continue
+    const length = rng.int(4, land.depth[x] - 3)
+    for (let a = -2; a <= 2; a++) {
+      const amount = length - rng.int(0, 6) - Math.abs(a) * 3
+      for (let n = 0; n < amount; n++) {
+        if (rng.next() < 0.13) continue
+        const tone =
+          n > amount - 3 ? '#2b6648' : rng.pick(['#508837', '#5c9239', '#407842', '#3e7839'])
+        box(p, x + a, y + n, 1, 2, tone)
+        if (rng.next() < 0.14) box(p, x + a - 1, y + n, 2, 1, '#99c843')
+      }
+    }
+  }
+}
+
+function riverColor(x: number, y: number, d: number, seed: number) {
+  const ripple = grain(Math.floor(x / 5), y, seed)
+  if (d > -1) return '#ca934b'
+  if (d > -2.4) return '#f4d78d'
+  if (d > -3) return '#edffcd'
+  if (ripple > 0.94) return '#acfff0'
+  const level = Math.floor(-d / 4 + noise(x / 12, y / 5, seed) - 0.6)
+  return stream[Math.min(4, Math.max(0, level))]
+}
+
+function waterfalls(p: Pen, { seed, land }: World) {
+  const rng = random(seed + 803)
+  const x0 = land.river[238]
+  for (let x = x0 - 24; x <= x0 + 24; x++) {
+    const y = land.south[x]
+    const distance = bank(land, x, y)
+    if (distance > -2) continue
+    const flow = grain(Math.floor(x / 2), 8, seed)
+    const end = 286 + rng.int(-9, 3) - Math.floor(Math.abs(x - x0) * 0.75)
+    const c =
+      distance > -3 ? '#e5ffff' : flow < 0.25 ? '#98f5ef' : flow < 0.68 ? '#57d8ee' : '#31b6dc'
+    box(p, x, y - 2, 1, end - y, c)
+    box(p, x, y - 3, 1, rng.int(2, 6), '#d3fff7')
+    for (let v = 0; v < 3; v++)
+      box(
+        p,
+        x,
+        rng.int(y + 6, end - 3),
+        1,
+        rng.int(1, 6),
+        rng.pick(['#e3fffa', '#9cf7fc', '#a3e8ff']),
+      )
+  }
+  for (let j = 0; j < 26; j++) {
+    const x = x0 + rng.int(-14, 14)
+    oval(p, x, rng.int(279, 289), rng.int(1, 5), rng.int(1, 3), j < 10 ? '#b2f0fc' : '#eeffff')
+  }
+}
+
+/** Curves are sampled into a distance map so the two sides of a road weather together. */
+function roads(world: World) {
+  const grid = new Float32Array(WIDTH * HEIGHT).fill(99)
+  for (const { points, width } of world.paths) {
+    for (let i = 1; i < points.length; i++) {
+      const [x1, y1] = points[i - 1],
+        [x2, y2] = points[i]
+      const length = Math.ceil(Math.hypot(x2 - x1, y2 - y1))
+      for (let j = 0; j <= length; j++) {
+        const x = Math.round(mix(x1, x2, j / length))
+        const y = Math.round(mix(y1, y2, j / length))
+        for (let v = -width; v <= width; v++)
+          for (let u = -width - 3; u <= width + 3; u++) {
+            const a = (y + v) * WIDTH + x + u
+            grid[a] = Math.min(grid[a], Math.hypot(u, v * 1.65) - width)
+          }
+      }
+    }
+  }
+  return grid
+}
+
+function meadow(p: Pen, world: World, paths: Float32Array) {
+  const { land, seed } = world
+  for (let x = 15; x <= 545; x++) {
+    cliff(p, world, x)
+    for (let y = land.north[x]; y <= land.south[x]; y++) {
+      const fine = grain(x, y, seed)
+      const shade =
+        noise(x / 23, y / 11, seed) * 0.64 + noise(x / 7, y / 4, seed) * 0.28 + fine * 0.08
+      const shore = bank(land, x, y)
+      const path = paths[y * WIDTH + x] + fine * 1.15 + noise(x / 5, y / 3, seed) * 2 - 1.25
+      let color = grass[Math.min(5, Math.floor(shade * 6))]
+      if (y === land.north[x]) color = '#4c9140'
+      if (y >= land.south[x] - 1) color = '#c2e554'
+      if (path < 0.8)
+        color = path > 0.1 ? '#caab53' : path > -0.65 ? dirt[1] : dirt[2 + Math.floor(shade * 3)]
+      if (shore < 2) color = shore > 0 ? '#629736' : riverColor(x, y, shore, seed)
+      box(p, x, y, 1, 1, color)
+    }
+  }
+}
+
+function scatter(p: Pen, world: World, paths: Float32Array) {
+  const { seed, land } = world
+  const rng = random(seed + 3)
+  const clear = (x: number, y: number) =>
+    onLand(land, x, y, 1) && bank(land, x, y) > 3 && paths[y * WIDTH + x] > 0
+  for (let j = 0; j < 2600; j++) {
+    const x = rng.int(18, 542),
+      y = rng.int(55, 243)
+    if (!onLand(land, x, y, 2)) continue
+    if (!clear(x, y)) {
+      if (bank(land, x, y) > 3 && paths[y * WIDTH + x] < -1 && rng.next() < 0.4)
+        box(p, x, y, 2, 1, rng.pick(['#e4a65f', '#ffe699']))
+      continue
+    }
+    if (j < 1600)
+      box(p, x, y, rng.int(1, 4), 1, rng.pick(['#c7e860', '#b3da45', '#84c043', '#72b543']))
+    else {
+      box(p, x, y, 3, 1, '#7bb03d')
+      box(p, x, y - 1, 1, 1, '#90c73c')
+      box(p, x + 2, y - 1, 1, 2, '#5ba34a')
+    }
+  }
+  for (let j = 0; j < 100; j++) {
+    const x = rng.int(25, 535),
+      y = rng.int(65, 233)
+    const petals = rng.pick(['#fff9e0', '#fff579', '#ff6873', '#fff9e0', '#ffae32', '#fda3c3'])
+    for (let k = 0; k < rng.int(3, 7); k++) {
+      const u = x + rng.int(-6, 6),
+        v = y + rng.int(-2, 3)
+      if (!clear(u, v)) continue
+      box(p, u - 1, v, 3, 1, '#66a439')
+      box(p, u, v - 1, 1, 2, '#418946')
+      box(p, u, v - 2, rng.int(1, 2), 1, petals)
+    }
+  }
+}
+
+function reeds(p: Pen, [x, y]: Point) {
+  for (const [a, b] of [
+    [-2, 4],
+    [0, 6],
+    [2, 3],
+  ]) {
+    box(p, x + a, y - b, 1, b, '#37785b')
+    box(p, x + a, y - b - 1, 1, 2, '#9b5e3e')
+    box(p, x + a - 1, y - b + 2, 1, b - 2, '#a3c93c')
+  }
+}
+
+export function ground(world: World) {
+  const p = surface()
+  const grid = roads(world)
+  meadow(p, world, grid)
+  scatter(p, world, grid)
+  ivy(p, world.land, world.seed)
+  waterfalls(p, world)
+  const {
+    pond: [x, y],
+    poolSize,
+  } = world.land
+  reeds(p, [x - poolSize + 6, y + 3])
+  reeds(p, [x + poolSize - 3, y - 4])
+  for (const field of world.fields) drawFarm(p, field)
+  drawBridge(p, world.land.bridge)
+  return p.canvas
+}

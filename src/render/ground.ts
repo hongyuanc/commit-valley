@@ -1,13 +1,15 @@
 import { bulkhead, cables, conduit, deckPlate } from './industry'
 import { season } from '../world/season'
+import { abutment } from './bridges'
 import { town } from './town'
 import { colorsFor } from './colors'
 import { streets } from './walks'
-import { bank, onLand } from '../world/land'
+import { bank, onLand, dry } from '../world/land'
 import { WIDTH, type Land, type World, type Point } from '../world/model'
 import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
 import type { Plot } from './plots'
+import { retain } from './retaining'
 import { yard } from './footing'
 import { clearing, garden } from './gardens'
 import { granite, terrace } from './terrace'
@@ -295,6 +297,7 @@ export function ground(world: World, plots: Plot[]) {
   wildflowers(p, world, grid)
   for (const lot of plots) yard(p, world, lot, grid)
   if (world.land.fire) clearing(p, world, world.land.fire)
+  retain(p, world, plots)
   if (world.theme === 'neon') cables(p, world.land, world.region)
   else ivy(p, world.land, world.region)
   waterfalls(p, world)
@@ -317,6 +320,12 @@ export function ground(world: World, plots: Plot[]) {
       p.restore()
     }
   }
+  const solid = (u: number, v: number) => dry(world.land, u, v, 1)
+  for (const crossing of world.land.crossings) {
+    abutment(p, crossing, world.theme, crossing.from, solid)
+    abutment(p, crossing, world.theme, crossing.to, solid)
+  }
+  for (const { bridge, landing } of world.outposts) abutment(p, bridge, world.theme, landing, solid)
   const { harvest } = season(world.stats)
   for (const field of world.fields) drawFarm(p, field, harvest, world.theme)
   if (world.theme !== 'neon' && world.fields.length && harvest) {

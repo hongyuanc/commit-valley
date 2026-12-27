@@ -1,4 +1,6 @@
 import type { Theme } from '../world/themes'
+import type { Point } from '../world/model'
+import type { Support } from './plots'
 import { deck, span } from '../world/bridges'
 import type { Crossing } from '../world/terrain'
 import { mix } from '../world/random'
@@ -144,6 +146,50 @@ function railing(p: Pen, bridge: Crossing, side: number, theme: Theme) {
   }
 }
 
+/** Fan the road out to both bridge posts. Work in ground coordinates
+ * so the verge meets even the slanted ends of the foreground spans. */
+export function abutment(p: Pen, bridge: Crossing, theme: Theme, end: Point, solid: Support) {
+  if (bridge.surface === 'rock') return
+  const [a, b] = end
+  const [u, v] = a === bridge.from[0] ? bridge.to : bridge.from
+  const length = Math.hypot(u - a, 2 * (v - b))
+  const dx = (u - a) / length,
+    dy = (2 * (v - b)) / length
+  const stone = bridge.surface === 'stone'
+  const colors = stone ? materials[theme].granite : materials[theme].timber
+  for (let i = -14; i <= 14; i++)
+    for (let j = -7; j <= 7; j++) {
+      const along = Math.round(i * dx + 2 * j * dy)
+      const side = Math.round(2 * j * dx - i * dy)
+      const rim = Math.abs(side) + Math.max(0, -along - 2)
+      if (along > 4 || along < -7 || rim > 12 || !solid(a + i, b + j)) continue
+      const cap = rim >= 10
+      const joint = stone
+        ? along === -4 || (side + (along > -4 ? 3 : 0)) % 7 === 0
+        : along % 3 === 0
+      const tone = cap ? (rim === 12 ? 1 : side < 0 ? 4 : 3) : joint ? 2 : stone ? 4 : 3
+      box(p, a + i, b + j, 1, 1, colors[tone])
+    }
+  // The front pier sinks into the bank. Turn the last few stones back
+  // along the shore so the vertical cut under the railing isn't exposed.
+  const { edge, length: run } = span(bridge)
+  const [x, y] = edge(a === bridge.from[0] ? 0 : run, 1)
+  const outward = Math.sign(a - u)
+  p.save()
+  p.globalCompositeOperation = 'source-atop'
+  for (let i = -4; i <= 6; i++) {
+    const q = x + outward * i
+    const base = y + (stone ? 6 : 4) - Math.floor(Math.max(0, i) / 2)
+    const h = Math.max(1, (stone ? 6 : 4) - Math.abs(i - 1))
+    box(p, q, base + 1, 1, 2, theme === 'neon' ? '#120e2cb0' : '#26284575')
+    box(p, q, base - h, 1, h + 1, colors[0])
+    box(p, q, base - h, 1, h, colors[i === 6 ? 1 : i >= 1 ? 3 : 2])
+    if (stone && h >= 4) box(p, q, base - 2, 1, 1, colors[1])
+    box(p, q, base - h, 1, 1, colors[5])
+  }
+  p.restore()
+}
+
 export function drawBridge(
   p: Pen,
   bridge: Crossing,
@@ -170,10 +216,14 @@ export function drawBridge(
     const u = x - x0 - skew
     if (u >= 0 && u <= length) {
       const arch = stone ? Math.round(9 * (1 - Math.sin((Math.PI * u) / length))) : 0
-      const depth = stone ? 3 + arch : 4
+      const depth = stone ? Math.min(3 + arch, 6 + Math.min(u, length - u)) : 4
       box(p, x, bottom, 1, depth, stone ? granite[1] : timber[1])
       box(p, x, bottom + depth, 1, 1, stone ? granite[0] : timber[0])
       if (stone) {
+        if (depth >= 6) {
+          box(p, x, bottom + 2, 1, depth - 4, granite[2])
+          box(p, x, bottom + depth - 3, 1, 1, granite[1])
+        }
         box(p, x, bottom + depth - 1, 1, 1, u % 7 === 0 ? granite[1] : granite[3])
         if (u % 7 === 0) box(p, x, bottom + 1, 1, depth - 2, granite[0])
       } else box(p, x, bottom + 1, 1, 1, timber[3])

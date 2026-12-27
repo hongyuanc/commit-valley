@@ -3,11 +3,14 @@ import type { Sprite } from '../src/art/atlas'
 import { footprints } from '../src/art/foundations'
 import { type Example, examples, exampleHistory, fixture } from '../src/data/examples'
 import { footing, trim, yard } from '../src/render/footing'
+import { jetty, landing } from '../src/render/landings'
 import type { Pen } from '../src/render/pixels'
 import { plot, plotsFor, type Support } from '../src/render/plots'
+import { retainingDepth } from '../src/render/retaining'
 import { approach, clearance, streets } from '../src/render/walks'
 import { generate } from '../src/world/generate'
-import { dry } from '../src/world/land'
+import { outpostDoor, shelf } from '../src/world/islets'
+import { bank, dry } from '../src/world/land'
 import { WIDTH } from '../src/world/model'
 import { roads, sampleRoute } from '../src/world/roads'
 import { themes } from '../src/world/themes'
@@ -144,4 +147,46 @@ it('honors a one-pixel channel even between two projected steps', () => {
   expect(approach(world, lot, grid, (u) => u !== x + 3)).toEqual([])
   const walk = approach(world, lot, grid, (u, v) => u !== x + 3 || v > y + 5)
   expect(walk.some(([, v]) => v > y + 5)).toBe(true)
+})
+
+it('carries the outer foundation into the cliff and stops before the waterfall', () => {
+  const world = valley('steady')
+  const wall = retainingDepth(world, plotsFor(world))
+  expect(wall.some((h) => h > 0)).toBe(true)
+  const { land } = world
+  expect(
+    wall.every((h, x) => h === 0 || (h <= land.depth[x] - 4 && bank(land, x, land.south[x]) >= 4)),
+  ).toBe(true)
+  const town = valley('market')
+  expect(retainingDepth(town, plotsFor(town)).every((h) => !h)).toBe(true)
+})
+
+it('ties the boathouse to the end of the bridge and the jetty on both shores', () => {
+  const sides = new Set<number>()
+  for (const id of ['legacy', 'steady', 'weekly', 'market'] as const) {
+    const world = valley(id)
+    for (const isle of world.outposts.filter((isle) => isle.purpose === 'harbor')) {
+      const {
+        bridge,
+        at: [x, y],
+      } = isle
+      const [u, v] = outpostDoor(isle)
+      const end = x > u ? bridge.from : bridge.to
+      sides.add(Math.sign(x - u))
+      const solid: Support = (a, b) => {
+        const { height, z } = shelf(isle, world.region, a)
+        return Math.abs(b - z) < height
+      }
+      for (const theme of themes) {
+        const lot = plot({ kind: 'harbor', at: [u, v] }, theme, solid)!
+        const { pen, painted } = trace(solid)
+        landing(pen, lot, end, theme)
+        jetty(pen, lot, isle.at, theme)
+        expect(painted(...end)).toBe(true)
+        expect(painted(...lot.landing)).toBe(true)
+        for (let i = lot.level(x) + lot.rise; i <= y + 14; i++) expect(painted(x, i)).toBe(true)
+      }
+    }
+  }
+  expect(sides.size).toBe(2)
 })

@@ -64,10 +64,8 @@ export function drawBridge(p: Pen, [x, y]: Point) {
     if (i % 3 === 1 || i % 3 === -2) box(p, x + i, b - 6, 1, 11, wood[4])
     box(p, x + i, b + 5, 1, 1, wood[1])
   }
-  for (const edge of [-5, 6]) {
-    rail(p, [x - 20, y - 5 + edge], [x, y - 4 + edge])
-    rail(p, [x, y - 4 + edge], [x + 20, y + 5 + edge])
-  }
+  rail(p, [x - 20, y - 10], [x, y - 9])
+  rail(p, [x, y - 9], [x + 20, y])
 }
 
 export function pier(p: Pen, [x, y]: Point, size: number) {

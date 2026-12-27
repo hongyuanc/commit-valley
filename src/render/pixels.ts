@@ -2,11 +2,11 @@ import { HEIGHT, WIDTH, type Point } from '../world/model'
 
 export type Pen = CanvasRenderingContext2D
 
-export function surface(width = WIDTH, height = HEIGHT): Pen {
+export function surface(width = WIDTH, height = HEIGHT, readback = false): Pen {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const pen = canvas.getContext('2d')!
+  const pen = canvas.getContext('2d', { willReadFrequently: readback })!
   pen.imageSmoothingEnabled = false
   return pen
 }

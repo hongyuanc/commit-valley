@@ -1,59 +1,10 @@
+import { title, rewardName } from './naming'
+import type { Theme } from '../world/themes'
+export { title } from './naming'
 import type { Moment } from '../world/evolution'
-import { findReward, units, type Metric } from '../world/progression'
-import type { Sprite } from '../art/atlas'
+import { units, type Metric } from '../world/progression'
 import type { Chapter } from '../data/calendar'
 
-const names: Record<Sprite, string> = {
-  library: 'Lakeside academy',
-  forge: 'Artisan forge',
-  worldTree: 'Ancient world tree',
-  airship: 'Valley airship',
-  camp: 'Campsite',
-  scaffold: 'Castle under construction',
-  dragon: 'Sky dragon',
-  harbor: 'Fishing village',
-  keep: 'Hilltop castle',
-  clockHall: 'Village clock tower',
-  lighthouse: 'Lighthouse',
-  tower: 'Watchtower',
-  chapel: 'Bell chapel',
-  hall: 'Guild hall',
-  mill: 'Windmill',
-  inn: 'Wayside inn',
-  bakery: 'Village bakery',
-  barn: 'Hay barn',
-  homestead: 'Homestead',
-  smithy: 'Blacksmith',
-  market: 'Market stall',
-  well: 'Wishing well',
-  cottage: 'First cottage',
-  gables: 'Ivy cottage',
-  watermill: 'Watermill',
-  thatch: 'Honey cottage',
-  cabin: 'Log cabin',
-  ruins: 'Old stone ruins',
-  treehouse: 'Oak treehouse',
-  observatory: 'Observatory',
-  tent: 'Traveler’s tent',
-  fountain: 'Village fountain',
-  wagon: 'Merchant cart',
-  oak: 'Meadow oak',
-  fir: 'Silver fir',
-  spruce: 'Blue spruce',
-  apple: 'Apple tree',
-  poplar: 'Poplar',
-  blossom: 'Blossom tree',
-  ancient: 'Ancient oak',
-  crag: 'Crag',
-  peak: 'Mountain',
-  sapling: 'Sapling',
-  pine: 'Pine',
-  boulder: 'Boulder',
-  bush: 'Flowering shrub',
-  shrub: 'Shrub',
-  rock: 'Rock',
-}
-export const title = (kind: Sprite) => names[kind]
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -90,7 +41,7 @@ export const requirement = ([key, n]: readonly [Metric, number]) =>
   (key === 'best' ? '-' : ' ') +
   (key === 'active' && n === 1 ? 'active day' : units[key])
 
-export function spotlight({ highlight }: Moment) {
+export function spotlight({ highlight }: Moment, theme: Theme = 'meadow') {
   if (!highlight) return ''
-  return highlight === 'scaffold' ? 'Castle under construction' : findReward(highlight).name
+  return highlight === 'scaffold' ? title('scaffold', theme) : rewardName(highlight, theme)
 }

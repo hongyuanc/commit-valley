@@ -1,10 +1,13 @@
-import { art, palette } from '../art/symbols'
+import type { Theme } from '../world/themes'
+import { useTheme } from './Theme'
+import { art, emblems, inks } from '../art/symbols'
 import { frames, type Sprite } from '../art/atlas'
 import { sheetFor } from '../render/artwork'
 
-export function Mini({ kind, size = 40 }: { kind: Sprite; size?: number }) {
+export function Mini({ kind, size = 40, skin }: { kind: Sprite; size?: number; skin?: Theme }) {
   const [x, y, width, height] = frames[kind]
-  const image = sheetFor(kind)
+  const theme = useTheme()
+  const image = sheetFor(kind, skin ?? theme)
   const side = Math.max(width, height)
   return (
     <svg
@@ -29,7 +32,9 @@ export function Mini({ kind, size = 40 }: { kind: Sprite; size?: number }) {
 }
 
 export function Pixel({ name, size = 24 }: { name: keyof typeof art; size?: number }) {
-  const rows = art[name]
+  const theme = useTheme()
+  const rows = name === 'leaf' && theme !== 'meadow' ? emblems[theme] : art[name]
+  const colors = inks[theme]
   const paths: Record<string, string> = {}
   rows.forEach((row, y) =>
     Array.from(row).forEach((c, x) => {
@@ -45,7 +50,7 @@ export function Pixel({ name, size = 24 }: { name: keyof typeof art; size?: numb
       shapeRendering="crispEdges"
     >
       {Object.entries(paths).map(([c, d]) => (
-        <path key={c} fill={palette[c]} d={d} />
+        <path key={c} fill={colors[c]} d={d} />
       ))}
     </svg>
   )

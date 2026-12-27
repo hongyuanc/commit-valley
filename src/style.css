@@ -6,6 +6,10 @@
 }
 :root {
   color-scheme: light;
+  --tint: #ebf3cf;
+  --accent: #255c44;
+  --active-edge: #9fc48a;
+  --hover: #f4eacf;
   --ink: #203b45;
   --shadow: #2e5261;
   --muted: #51646a;
@@ -64,7 +68,7 @@ button,
 button:focus-visible,
 a:focus-visible,
 .viewport:focus-visible {
-  outline: 3px solid #2356aa;
+  outline: 3px solid var(--focus-ring, #2356aa);
   outline-offset: 4px;
 }
 button svg,
@@ -215,7 +219,7 @@ form {
   position: relative;
 }
 .search {
-  background: #fffef6;
+  background: var(--well, #fffef6);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -255,7 +259,7 @@ input::placeholder {
   font-size: 14px;
   font-weight: 750;
   text-align: left;
-  color: #8e351c;
+  color: var(--warning, #8e351c);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -399,7 +403,7 @@ input::placeholder {
 .tool-group button:hover:not(:disabled),
 .selection:hover,
 .close:hover {
-  background: #f4eacf;
+  background: var(--hover, #f4eacf);
 }
 .tool-group button + button {
   border-top: 1px solid var(--line);
@@ -451,7 +455,7 @@ input::placeholder {
   border-radius: 6px;
 }
 .period .bare:hover {
-  background: #efe8cf;
+  background: var(--hover, #efe8cf);
 }
 .note-title {
   padding-right: 16px;
@@ -473,7 +477,7 @@ input::placeholder {
 }
 .note:focus-visible,
 .day-strip:has(input:focus-visible) {
-  outline: 3px solid #2356aa;
+  outline: 3px solid var(--focus-ring, #2356aa);
   outline-offset: 4px;
 }
 .day-strip {
@@ -485,7 +489,7 @@ input::placeholder {
 .day-strip i {
   flex: 1;
   height: 10px;
-  background: #e0e3cc;
+  background: var(--day0, #e0e3cc);
   border-radius: 1px;
 }
 .day-strip i.current {
@@ -521,16 +525,16 @@ input::placeholder {
   font-weight: 750;
 }
 .day-strip [data-level='1'] {
-  background: #a8d767;
+  background: var(--day1, #a8d767);
 }
 .day-strip [data-level='2'] {
-  background: #6cbe59;
+  background: var(--day2, #6cbe59);
 }
 .day-strip [data-level='3'] {
-  background: #339152;
+  background: var(--day3, #339152);
 }
 .day-strip [data-level='4'] {
-  background: #216d51;
+  background: var(--day4, #216d51);
 }
 footer {
   padding: 0 24px clamp(14px, 2.8vh, 40px);
@@ -729,11 +733,11 @@ footer {
   text-align: left;
 }
 .examples button:hover {
-  background: #f2ead0;
+  background: var(--hover, #f2ead0);
 }
 .examples button[aria-pressed='true'] {
-  border-color: #9fc48a;
-  background: #ebf3cf;
+  border-color: var(--active-edge, #9fc48a);
+  background: var(--tint, #ebf3cf);
 }
 .examples span + svg {
   margin-left: auto;
@@ -754,12 +758,12 @@ footer {
   font-size: 17px;
 }
 .formats button:hover:not(:disabled) {
-  background: #f2ead0;
+  background: var(--hover, #f2ead0);
 }
 .formats button[aria-pressed='true'] {
-  color: #255c44;
+  color: var(--accent, #255c44);
   border-color: var(--leaf);
-  background: #ebf3cf;
+  background: var(--tint, #ebf3cf);
 }
 .formats small {
   font-size: clamp(10px, 3vw, 12px);
@@ -776,7 +780,7 @@ footer {
   display: block;
   padding: 14px;
   border-radius: 9px;
-  background: #efe7d1;
+  background: var(--inset, #efe7d1);
   overflow-wrap: anywhere;
   user-select: all;
 }

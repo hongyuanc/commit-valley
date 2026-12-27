@@ -49,7 +49,7 @@
   cursor: pointer;
 }
 .include-still input:focus-visible {
-  outline: 3px solid #2356aa;
+  outline: 3px solid var(--focus-ring, #2356aa);
   outline-offset: 3px;
 }
 .export-dialog .snippet {
@@ -92,8 +92,13 @@
   border-radius: 0;
 }
 .playback .cutout {
-  background: conic-gradient(#e5e1d2 0 25%, #f1efe4 25% 50%, #e5e1d2 50% 75%, #f1efe4 75%) 0/24px
-    24px;
+  background: conic-gradient(
+      var(--check-dark, #e5e1d2) 0 25%,
+      var(--check-light, #f1efe4) 25% 50%,
+      var(--check-dark, #e5e1d2) 50% 75%,
+      var(--check-light, #f1efe4) 75%
+    )
+    0/24px 24px;
 }
 .scrub {
   display: flex;
@@ -112,7 +117,7 @@
   border-radius: 6px;
 }
 .scrub button:hover {
-  background: #efe8cd;
+  background: var(--hover, #efe8cd);
 }
 .scrub input {
   height: 30px;
@@ -120,7 +125,7 @@
   cursor: pointer;
 }
 .scrub input:focus-visible {
-  outline: 3px solid #2356aa;
+  outline: 3px solid var(--focus-ring, #2356aa);
   outline-offset: 2px;
   border-radius: 3px;
 }

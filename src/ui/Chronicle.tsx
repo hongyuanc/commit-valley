@@ -13,14 +13,15 @@ import {
   dailyBands,
   weekBonus,
   monthBonus,
-  findReward,
   nextStage,
   upcoming,
   upgrades,
   type Progress,
   type Unlock,
 } from '../world/progression'
-import { regionName } from '../world/regions'
+import { district, expansion, rewardName } from './naming'
+import { useTheme } from './Theme'
+import { themeName } from '../world/themes'
 import { Crest } from './Crest'
 import { RewardIcon } from './RewardIcon'
 import { Modal } from './Modal'
@@ -40,6 +41,8 @@ function Entry({
   progress: Progress
   visit?: () => void
 }) {
+  const theme = useTheme()
+  const label = rewardName(goal.id, theme)
   const date = progress.earned[goal.id]
   const successor = upgrades[goal.id]
   return (
@@ -53,16 +56,16 @@ function Entry({
             type="button"
             className="bare locate"
             onClick={visit}
-            aria-label={'Find ' + goal.name + ' on the map'}
+            aria-label={'Find ' + label + ' on the map'}
           >
-            <strong>{goal.name}</strong>
+            <strong>{label}</strong>
             <LocationIcon size={14} />
           </button>
         ) : (
-          <strong>{goal.name}</strong>
+          <strong>{label}</strong>
         )}
         {date && successor && progress.earned[successor] && (
-          <span>On map · {findReward(successor).name}</span>
+          <span>On map · {rewardName(successor, theme)}</span>
         )}
         {goal.needs.map(([key, n]) => {
           const met = progress.scores[key] >= n
@@ -104,11 +107,11 @@ function Territory({ world, source, name }: { world: World; source: string; name
           <Crest value={identity} scale={3} />
           <div>
             <small>
-              {source} · {name}
+              {source} · {name} · {themeName[world.theme]}
             </small>
             <h3>{identity.name}</h3>
             <div>
-              {stage.name} · {regionName[land.kind]}
+              {stage.name} · {district(land.kind, world.theme)}
             </div>
           </div>
         </div>
@@ -122,7 +125,7 @@ function Territory({ world, source, name }: { world: World; source: string; name
           </div>
           {next ? (
             <div>
-              {next.reward} in {countLabel(next.at - growth, 'point')}.
+              {expansion(next, world.theme)} in {countLabel(next.at - growth, 'point')}.
             </div>
           ) : (
             <div>Your valley is connected. Keep exploring its discoveries.</div>
@@ -278,8 +281,8 @@ export function Chronicle({
       ) : section === 'Collection' ? (
         <>
           <p className="journal-caption">
-            Each entry shows the first recorded day you met its requirements. Choose a pinned
-            landmark to find it on the map.
+            Your {themeName[world.theme]} collection shares its dates with every theme. Choose a pin
+            to find the reward in your valley.
           </p>
           {next.length > 0 && (
             <section>

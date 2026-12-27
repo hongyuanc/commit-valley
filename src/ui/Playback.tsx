@@ -73,7 +73,7 @@ export function Playback({ scene, movie, format, working }: Props) {
               moment
                 ? [
                     fullDate(moment.date),
-                    spotlight(moment),
+                    spotlight(moment, scene.world.theme),
                     countLabel(moment.growth, 'growth point'),
                     countLabel(moment.total),
                     time,

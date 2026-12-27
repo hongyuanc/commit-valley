@@ -1,3 +1,4 @@
+import { isTheme, type Theme } from '../world/themes'
 import { VERSION } from '../world/version'
 import { calendar, shiftDay, validateDay, type Calendar, type Day } from './calendar'
 
@@ -53,10 +54,11 @@ function unpack(runs: Run[]): Day[] {
   return result
 }
 
-export function serialize({ login, days, history }: RecordBook) {
+export function serialize({ login, days, history }: RecordBook, theme?: Theme) {
   return JSON.stringify({
     format: signature,
     generator: VERSION,
+    theme,
     login,
     calendar: pack(days),
     record: pack(history),
@@ -64,6 +66,10 @@ export function serialize({ login, days, history }: RecordBook) {
 }
 
 export function restore(json: string): RecordBook {
+  return readSnapshot(json).data
+}
+
+export function readSnapshot(json: string): { data: RecordBook; theme: Theme } {
   if (json.length > 1_000_000) throw new Error('File too large')
   const data = JSON.parse(json)
   if (data?.format !== signature) throw new Error('Unknown file format')
@@ -73,7 +79,10 @@ export function restore(json: string): RecordBook {
   const record = unpack(data.record)
   if (record.length && record.at(-1)!.date > present.at(-1)!.date)
     throw new Error('Record is newer than this calendar')
-  return { ...current, history: remember(record, present) }
+  return {
+    data: { ...current, history: remember(record, present) },
+    theme: isTheme(data.theme) ? data.theme : 'meadow',
+  }
 }
 
 /** Work backwards from the first gap, including across leap years. A

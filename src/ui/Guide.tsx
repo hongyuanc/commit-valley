@@ -1,12 +1,16 @@
+import { useTheme } from './Theme'
+import { rewardName } from './naming'
 import { Modal } from './Modal'
 import { Mini } from './icons'
 
 export function Guide({ close }: { close: () => void }) {
+  const theme = useTheme()
   return (
     <Modal title="How it works" close={close}>
       <p>
         Generate a valley with a GitHub username, or choose an offline example. Your first visit
-        brings in the last 365 days.
+        brings in the last 365 days. Switch between Meadow, Sakura and Neon to see the same valley
+        with different buildings and trophies.
       </p>
       <div className="guide-row">
         <Mini kind="camp" />
@@ -23,9 +27,10 @@ export function Guide({ close }: { close: () => void }) {
         <div>
           <strong>Open the Valley Chronicle</strong>
           <p>
-            Find your first cottage after five active days, then a bridge after three active weeks.
-            Forty active weeks in a year bring a flying visitor. Check your goals or add earlier
-            years in History.
+            Five active days unlock the {rewardName('cottage', theme).toLowerCase()}. Three active
+            weeks unlock the {rewardName('bridge', theme).toLowerCase()}. Earn the{' '}
+            {rewardName('dragon', theme).toLowerCase()} with 40 active weeks in any 52. Check your
+            goals or add earlier years in History.
           </p>
         </div>
       </div>

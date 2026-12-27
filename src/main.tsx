@@ -5,5 +5,6 @@ import './style.css'
 import './layout.css'
 import './chronicle.css'
 import './export.css'
+import './themes.css'
 
 createRoot(document.getElementById('root')!).render(<Startup />)

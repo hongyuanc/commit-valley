@@ -1,4 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { Appearance } from './ui/Theme'
+import { ThemeSwitch } from './ui/ThemeSwitch'
+import { preferredTheme, rememberTheme } from './data/appearance'
+import { themeName, type Theme } from './world/themes'
+import {
+  useLayoutEffect,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from 'react'
 import {
   ArrowUpRightIcon,
   BookIcon,
@@ -57,6 +69,7 @@ function Stat({
 }
 
 export default function App() {
+  const [theme, setTheme] = useState(() => preferredTheme(params.get('theme')))
   const [selection, setSelection] = useState<WorldSelection>(() => sample(initial))
   const [username, setUsername] = useState(initialUser)
   const [modal, setModal] = useState<Dialog>(null)
@@ -67,10 +80,21 @@ export default function App() {
   const map = useRef<MapControl>(null)
   const request = useRef<AbortController | null>(null)
   const input = useRef<HTMLInputElement>(null)
-  const scene = useMemo(
-    () => makeScene(generate(selection.data, selection.data.history)),
-    [selection],
-  )
+  // The calendar, milestones and hit targets stay identical during a
+  // theme change. Only the artwork needs to be prepared again.
+  const layout = useMemo(() => generate(selection.data, selection.data.history), [selection])
+  const scene = useMemo(() => makeScene({ ...layout, theme }), [layout, theme])
+  useLayoutEffect(() => {
+    const query = new URLSearchParams(location.search)
+    if (theme !== 'meadow' || query.has('theme') || query.has('example') || query.has('user')) {
+      query.set('theme', theme)
+      history.replaceState(null, '', '?' + query)
+    }
+  }, [selection, theme])
+  function switchTheme(next: Theme) {
+    rememberTheme(next)
+    setTheme(next)
+  }
   const { world } = scene
   const { scores: stats, stage } = world.progress
   const next = nextStage(world.progress)
@@ -87,7 +111,8 @@ export default function App() {
     }
   }
 
-  function choose(value: WorldSelection) {
+  function choose(value: WorldSelection, skin?: Theme) {
+    if (skin) setTheme(skin)
     request.current?.abort()
     setBusy(false)
     setError('')
@@ -145,192 +170,207 @@ export default function App() {
   }
 
   return (
-    <div className={'app' + (focus ? ' focus' : '')}>
-      <header hidden={focus}>
-        <div className="brand">
-          <h1>
-            Commit Valley
-            <span className="shoot">
-              <Pixel name="leaf" size={38} />
-            </span>
-          </h1>
-          <p>Grow a little world, one commit at a time.</p>
-        </div>
-        <div className="top-links">
-          <button className="top-link bare" onClick={openDialog('guide')} aria-label="How it works">
-            <BookIcon size={21} />
-            <span>How it works</span>
-          </button>
-          <a
-            href={source}
-            className="top-link"
-            aria-label="GitHub repository"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <MarkGithubIcon size={21} />
-            <span>GitHub</span>
-            <ArrowUpRightIcon size={15} />
-          </a>
-        </div>
-        <form onSubmit={submit} noValidate aria-label="Generate a valley">
-          <div className="search paper">
-            <label htmlFor="username" className="sr-only">
-              GitHub username
-            </label>
-            <MarkGithubIcon size={22} />
-            <input
-              id="username"
-              ref={input}
-              name="username"
-              type="text"
-              placeholder="GitHub username"
-              spellCheck={false}
-              autoComplete="off"
-              autoCapitalize="none"
-              value={username}
-              aria-invalid={!!error}
-              aria-describedby={error ? 'lookup-error' : undefined}
-              readOnly={busy}
-              onChange={(e) => {
-                setUsername(e.target.value)
-                setError('')
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setError('')
-              }}
-            />
-            <button type="submit" className="action green" disabled={busy}>
-              {busy ? <span className="loader" /> : <Pixel name="spark" size={18} />}
-              {busy ? 'Growing…' : 'Generate'}
-            </button>
+    <Appearance value={theme}>
+      <div data-theme={theme} className={'app' + (focus ? ' focus' : '')}>
+        <header hidden={focus}>
+          <div className="brand">
+            <h1>
+              Commit Valley
+              <span className="shoot">
+                <Pixel name="leaf" size={38} />
+              </span>
+            </h1>
+            <p>Grow a little world, one commit at a time.</p>
           </div>
-          {error && (
-            <div className="error paper" role="alert" id="lookup-error">
-              {error}
-              <button
-                type="button"
-                className="bare"
-                aria-label="Dismiss error"
-                onClick={() => setError('')}
-              >
-                <XIcon size={17} />
+          <div className="top-links">
+            <button
+              className="top-link bare"
+              title="How it works"
+              onClick={openDialog('guide')}
+              aria-label="How it works"
+            >
+              <BookIcon size={21} />
+              <span>How it works</span>
+            </button>
+            <a
+              href={source}
+              className="top-link"
+              aria-label="GitHub repository"
+              title="GitHub repository"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MarkGithubIcon size={21} />
+              <span>GitHub</span>
+              <ArrowUpRightIcon size={15} />
+            </a>
+          </div>
+          <form onSubmit={submit} noValidate aria-label="Generate a valley">
+            <div className="search paper">
+              <label htmlFor="username" className="sr-only">
+                GitHub username
+              </label>
+              <MarkGithubIcon size={22} />
+              <input
+                id="username"
+                ref={input}
+                name="username"
+                type="text"
+                placeholder="GitHub username"
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="none"
+                value={username}
+                aria-invalid={!!error}
+                aria-describedby={error ? 'lookup-error' : undefined}
+                readOnly={busy}
+                onChange={(e) => {
+                  setUsername(e.target.value)
+                  setError('')
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setError('')
+                }}
+              />
+              <button type="submit" className="action green" disabled={busy}>
+                {busy ? <span className="loader" /> : <Pixel name="spark" size={18} />}
+                {busy ? 'Growing…' : 'Generate'}
               </button>
             </div>
-          )}
-        </form>
-      </header>
-      <WorldView
-        ref={map}
-        covered={modal !== null}
-        scene={scene}
-        focus={focus}
-        onFocus={() => setFocus((v) => !v)}
-      />
-      <footer hidden={focus}>
-        <div className="dock paper">
-          <button
-            className="selection bare"
-            onClick={openDialog('examples')}
-            aria-haspopup="dialog"
-          >
-            <Mini kind={world.sites[0].kind} size={48} />
-            <span>
-              <small>{provenance[selection.source]}</small>
-              <strong title={name}>{name}</strong>
-              <span className="sr-only"> · Choose world</span>
-            </span>
-            <ChevronDownIcon size={18} />
-          </button>
-          <button
-            className="bare chronicle-open"
-            aria-label={
-              'Valley Chronicle · ' +
-              stage.name +
-              (discoveries.length ? ' · ' + discoveries.length + ' new' : '')
-            }
-            aria-haspopup="dialog"
-            onClick={openDialog('chronicle')}
-            disabled={busy}
-          >
-            {discoveries.length > 0 && (
-              <span className="news" role="status">
-                +{discoveries.length}
-                <span className="sr-only"> new achievements</span>
-              </span>
+            {error && (
+              <div className="error paper" role="alert" id="lookup-error">
+                {error}
+                <button
+                  type="button"
+                  className="bare"
+                  aria-label="Dismiss error"
+                  onClick={() => setError('')}
+                >
+                  <XIcon size={17} />
+                </button>
+              </div>
             )}
-            <Crest value={world.identity} />
-            <span>
-              <small>
-                Chronicle <ChevronRightIcon size={12} />
-              </small>
-              <strong className={stage.level === 5 ? 'long-stage' : undefined}>{stage.name}</strong>
-              <i>
-                <i style={{ width: (next ? (100 * stats.growth) / next.at : 100) + '%' }} />
-              </i>
-            </span>
-          </button>
-          <div className="stats" role="group" aria-label="All recorded activity">
-            <Stat icon="sprout" value={stats.total} label="Contributions" />
-            <Stat icon="sun" value={stats.active} label="Active days" />
-            <Stat icon="flame" value={stats.weeks} label="Active weeks" />
-          </div>
-          <button
-            className="action export"
-            aria-label="Export"
-            disabled={busy}
-            aria-haspopup="dialog"
-            onClick={openDialog('export')}
-          >
-            <DownloadIcon size={19} />
-            <span>Export</span>
-          </button>
-        </div>
-        <div className="hints" aria-hidden="true">
-          Drag to pan <i /> Scroll to zoom <i /> Select a landmark
-        </div>
-      </footer>
-      <p className="sr-only" aria-live="polite">
-        {busy
-          ? 'Fetching the contribution calendar'
-          : provenance[selection.source] +
-            ' ' +
-            name +
-            ', ' +
-            stats.total +
-            ' recorded contributions in the ' +
-            stage.name}
-      </p>
-      {modal === 'guide' && <Guide close={close} />}
-      {modal === 'examples' && <Examples current={selection} pick={choose} close={close} />}
-      {modal === 'chronicle' && (
-        <Chronicle
-          world={world}
-          selection={selection}
-          name={name}
-          close={() => {
-            celebrate([])
-            close()
-          }}
-          discoveries={discoveries}
-          update={setSelection}
-          onForget={() => choose(sample('steady'))}
-          watch={() => setModal('growth')}
-          visit={(site) => {
-            celebrate([])
-            close()
-            map.current?.visit(site)
-          }}
-        />
-      )}
-      {(modal === 'export' || modal === 'growth') && (
-        <Export
+          </form>
+          <ThemeSwitch pick={switchTheme} />
+        </header>
+        <WorldView
+          ref={map}
+          covered={modal !== null}
           scene={scene}
-          close={close}
-          initial={modal === 'export' ? 'world' : 'evolution'}
-          owner={name + (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')}
+          focus={focus}
+          onFocus={() => setFocus((v) => !v)}
         />
-      )}
-    </div>
+        <footer hidden={focus}>
+          <div className="dock paper">
+            <button
+              className="selection bare"
+              onClick={openDialog('examples')}
+              aria-haspopup="dialog"
+            >
+              <Mini kind={world.sites[0].kind} size={48} />
+              <span>
+                <small>{provenance[selection.source]}</small>
+                <strong title={name}>{name}</strong>
+                <span className="sr-only"> · Choose world</span>
+              </span>
+              <ChevronDownIcon size={18} />
+            </button>
+            <button
+              className="bare chronicle-open"
+              aria-label={
+                'Valley Chronicle · ' +
+                stage.name +
+                (discoveries.length ? ' · ' + discoveries.length + ' new' : '')
+              }
+              aria-haspopup="dialog"
+              onClick={openDialog('chronicle')}
+              disabled={busy}
+            >
+              {discoveries.length > 0 && (
+                <span className="news" role="status">
+                  +{discoveries.length}
+                  <span className="sr-only"> new achievements</span>
+                </span>
+              )}
+              <Crest value={world.identity} />
+              <span>
+                <small>
+                  Chronicle <ChevronRightIcon size={12} />
+                </small>
+                <strong className={stage.level === 5 ? 'long-stage' : undefined}>
+                  {stage.name}
+                </strong>
+                <i>
+                  <i style={{ width: (next ? (100 * stats.growth) / next.at : 100) + '%' }} />
+                </i>
+              </span>
+            </button>
+            <div className="stats" role="group" aria-label="All recorded activity">
+              <Stat icon="sprout" value={stats.total} label="Contributions" />
+              <Stat icon="sun" value={stats.active} label="Active days" />
+              <Stat icon="flame" value={stats.weeks} label="Active weeks" />
+            </div>
+            <button
+              className="action export"
+              aria-label="Export"
+              disabled={busy}
+              aria-haspopup="dialog"
+              onClick={openDialog('export')}
+            >
+              <DownloadIcon size={19} />
+              <span>Export</span>
+            </button>
+          </div>
+          <div className="hints" aria-hidden="true">
+            Drag to pan <i /> Scroll to zoom <i /> Select a landmark
+          </div>
+        </footer>
+        <p className="sr-only" aria-live="polite">
+          {busy
+            ? 'Fetching the contribution calendar'
+            : provenance[selection.source] +
+              ' ' +
+              name +
+              ', ' +
+              stats.total +
+              ' recorded contributions in the ' +
+              stage.name +
+              ' · ' +
+              themeName[theme]}
+        </p>
+        {modal === 'guide' && <Guide close={close} />}
+        {modal === 'examples' && <Examples current={selection} pick={choose} close={close} />}
+        {modal === 'chronicle' && (
+          <Chronicle
+            world={world}
+            selection={selection}
+            name={name}
+            close={() => {
+              celebrate([])
+              close()
+            }}
+            discoveries={discoveries}
+            update={setSelection}
+            onForget={() => choose(sample('steady'))}
+            watch={() => setModal('growth')}
+            visit={(site) => {
+              celebrate([])
+              close()
+              map.current?.visit(site)
+            }}
+          />
+        )}
+        {(modal === 'export' || modal === 'growth') && (
+          <Export
+            scene={scene}
+            close={close}
+            initial={modal === 'export' ? 'world' : 'evolution'}
+            owner={
+              name + (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')
+            }
+          />
+        )}
+      </div>
+    </Appearance>
   )
 }

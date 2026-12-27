@@ -31,6 +31,9 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
   const year = missingYear(data)
   const { weeks, months, years, best } = world.progress.scores
   const { average, lanterns } = season(world.stats)
+  const light = { meadow: 'Brass lanterns', sakura: 'Paper lanterns', neon: 'Neon signs' }[
+    world.theme
+  ]
   const request = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -63,7 +66,10 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
     }
   }
   function download() {
-    save(new Blob([serialize(data)], { type: 'application/json' }), login + '-valley.json')
+    save(
+      new Blob([serialize(data, world.theme)], { type: 'application/json' }),
+      login + '-valley' + (world.theme === 'meadow' ? '' : '-' + world.theme) + '.json',
+    )
   }
   function clear() {
     if (forget(login)) onForget()
@@ -118,7 +124,8 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
           {countLabel(world.stats.total)} · {countLabel(world.stats.active, 'active day')}
         </p>
         <p>
-          Flowers, crops and visitors follow this calendar.{' '}
+          {world.theme === 'neon' ? 'Hydroponic beds and visitors' : 'Flowers, crops and visitors'}{' '}
+          follow this calendar.{' '}
           {world.stats.active > 0 && (
             <>
               You averaged {average.toLocaleString('en-US', { maximumFractionDigits: 2 })} per
@@ -126,8 +133,12 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
             </>
           )}
           {lanterns
-            ? 'Brass lanterns light your doorways.'
-            : 'An average of ' + lanternThreshold + ' per active day lights the brass lanterns.'}
+            ? light + ' light your doorways.'
+            : 'An average of ' +
+              lanternThreshold +
+              ' per active day lights the ' +
+              light.toLowerCase() +
+              '.'}
         </p>
       </section>
       <div className="record-actions">
@@ -136,8 +147,8 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
           Save a copy
         </button>
         <p>
-          Includes the username, dates and counts. Open the JSON file in the world picker to play it
-          back offline.
+          Includes the username, theme, dates and counts. Open the JSON file in the world picker to
+          play it back offline.
         </p>
       </div>
       {saved &&

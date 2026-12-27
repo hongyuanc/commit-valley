@@ -197,7 +197,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
     pointers.current.clear()
     setCamera(home)
     select(null)
-  }, [scene, focus, size.width, size.height, size.density])
+  }, [world.sites, focus, size.width, size.height, size.density])
 
   useEffect(() => {
     const node = ref.current!
@@ -392,7 +392,11 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
           />
           {targets(world, w, h).map(({ site, x, y, width, height }) => {
             const label =
-              title(site.kind) + ', ' + span(site.chapter) + ', ' + countLabel(site.chapter.total)
+              title(site.kind, world.theme) +
+              ', ' +
+              span(site.chapter) +
+              ', ' +
+              countLabel(site.chapter.total)
             return (
               <button
                 key={site.chapter.index}

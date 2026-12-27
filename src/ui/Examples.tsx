@@ -1,8 +1,10 @@
+import type { Theme } from '../world/themes'
+import { useTheme } from './Theme'
 import { Fragment, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { CheckIcon, UploadIcon } from '@primer/octicons-react'
 import { examples, type Example } from '../data/examples'
 import { sample, savedHandles, stored, type WorldSelection } from '../data/books'
-import { restore } from '../data/history'
+import { readSnapshot } from '../data/history'
 import { generate } from '../world/generate'
 import { makeScene } from '../render/scene'
 import { surface } from '../render/pixels'
@@ -11,37 +13,38 @@ import { countLabel } from './landmarks'
 
 // Generate a thumbnail once per example. Keep only the small canvas, so
 // opening the picker doesn't retain every full scene.
-const previews = new Map<Example, { image: HTMLCanvasElement; stage: string; total: number }>()
-function preview(id: Example) {
-  const ready = previews.get(id)
+const previews = new Map<string, { image: HTMLCanvasElement; stage: string; total: number }>()
+function preview(id: Example, theme: Theme) {
+  const key = theme + ':' + id
+  const ready = previews.get(key)
   if (ready) return ready
   const { data } = sample(id)
-  const world = generate(data, data.history)
+  const world = generate(data, data.history, theme)
   const tile = surface()
   makeScene(world).draw(tile, 1.5)
   const p = surface(280, 151)
-  p.imageSmoothingEnabled = true
   p.drawImage(tile.canvas, 0, 0, 280, 151)
   const item = {
     image: p.canvas,
     stage: world.progress.stage.name,
     total: world.progress.scores.total,
   }
-  previews.set(id, item)
+  previews.set(key, item)
   return item
 }
 
 function Thumbnail({ id }: { id: Example }) {
+  const theme = useTheme()
   const ref = useRef<HTMLCanvasElement>(null)
   const [caption, setCaption] = useState('')
   useLayoutEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const { image, stage, total } = preview(id)
+      const { image, stage, total } = preview(id, theme)
       ref.current!.getContext('2d')!.drawImage(image, 0, 0)
       setCaption(stage + ' · ' + total.toLocaleString('en-US'))
     })
     return () => cancelAnimationFrame(frame)
-  }, [id])
+  }, [id, theme])
   return (
     <>
       <canvas aria-hidden="true" ref={ref} width={280} height={151}></canvas>
@@ -56,7 +59,7 @@ export function Examples({
   close,
 }: {
   current: WorldSelection
-  pick: (value: WorldSelection) => void
+  pick: (value: WorldSelection, theme?: Theme) => void
   close: () => void
 }) {
   const [error, setError] = useState('')
@@ -71,8 +74,8 @@ export function Examples({
   )
   function read(text: string) {
     try {
-      const data = restore(text.trim())
-      if (input.current) pick({ source: 'file', data, example: null })
+      const { data, theme } = readSnapshot(text.trim())
+      if (input.current) pick({ source: 'file', data, example: null }, theme)
     } catch {
       setError('Choose a valid Commit Valley JSON file saved from the Chronicle.')
     }

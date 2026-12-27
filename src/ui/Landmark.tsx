@@ -1,3 +1,4 @@
+import { rewardName } from './naming'
 import { findReward } from '../world/progression'
 import { useState } from 'react'
 import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react'
@@ -21,7 +22,7 @@ export function Landmark({
   close: () => void
 }) {
   const { kind, reward } = site
-  const name = kind ? title(kind) : findReward(reward).name
+  const name = kind ? title(kind, world.theme) : rewardName(reward, world.theme)
   const earned = reward && world.progress.earned[reward]
   const castleNeeds = findReward('castle').needs.flatMap(([key, target]) => {
     const left = target - world.progress.scores[key]
@@ -79,7 +80,7 @@ export function Landmark({
             ) : earned ? (
               'Earned ' + fullDate(earned)
             ) : kind === 'scaffold' ? (
-              'Hilltop castle'
+              rewardName('castle', world.theme)
             ) : (
               'Year in review'
             )}

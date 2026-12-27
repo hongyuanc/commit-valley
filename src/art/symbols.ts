@@ -1,3 +1,5 @@
+import type { Theme } from '../world/themes'
+
 export const art = {
   sprout: [
     '          dddddd',
@@ -91,4 +93,57 @@ export const palette: Record<string, string> = {
   a: '#b96622',
   r: '#e65525',
   h: '#ae3528',
+}
+
+export const inks: Record<Theme, Record<string, string>> = {
+  meadow: palette,
+  sakura: {
+    ...palette,
+    d: '#612f49',
+    l: '#ffdcd5',
+    g: '#ff9ab4',
+    s: '#ba5277',
+    h: '#a52b56',
+    r: '#e63b67',
+    o: '#ff7b81',
+  },
+  neon: {
+    ...palette,
+    d: '#160f35',
+    l: '#aeffff',
+    g: '#3ff2ff',
+    s: '#438fdd',
+    y: '#fff293',
+    a: '#f94b8b',
+    o: '#ff78ca',
+    r: '#fc3a9d',
+    h: '#9938b8',
+    w: '#bfffff',
+  },
+}
+export const emblems = {
+  sakura: [
+    '      dddd      ',
+    '     dlglld     ',
+    '  ddddlggldddd  ',
+    ' dlglggllglglld ',
+    ' dllgggyyggglgd ',
+    '  ddggyyyyggdd  ',
+    '   dlggyyggld   ',
+    '  dllgggggllld  ',
+    '  dlglgddgglgd  ',
+    '   dddd  dddd   ',
+  ],
+  neon: [
+    '            ddd ',
+    '           dlgd ',
+    '     ddd   dgd  ',
+    '     dgldddgd   ',
+    '      dggggd    ',
+    ' dddd dggd  ddd ',
+    ' dlggddgd  dlgd ',
+    ' dggggggdddggd  ',
+    '  ddddgsggggd   ',
+    '      dddddd    ',
+  ],
 }

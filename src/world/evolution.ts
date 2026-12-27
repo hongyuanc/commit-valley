@@ -127,5 +127,5 @@ export function atMoment(world: World, moment: Moment): World {
     const date = shiftDay(moment.date, i + 1 - YEAR)
     return { date, count: recent.get(date) ?? 0 }
   })
-  return generate({ login: world.login, days }, history)
+  return generate({ login: world.login, days }, history, world.theme)
 }

@@ -1,9 +1,10 @@
+import { themes } from '../src/world/themes'
 import { span } from '../src/world/bridges'
 import { islets, outpostDoor, shelf } from '../src/world/islets'
 import { progression } from '../src/world/progression'
 import { it, expect } from 'vitest'
 import { measure } from '../scripts/footprints'
-import { foundations } from '../src/art/foundations'
+import { foundations, footprints } from '../src/art/foundations'
 import { supported } from '../src/world/foundations'
 import { generate } from '../src/world/generate'
 import { fixture } from '../src/data/examples'
@@ -13,7 +14,7 @@ import { hash } from '../src/world/random'
 import { millDoor } from '../src/world/routes'
 
 it('uses hard-edged sprite sheets and measures every contact at the actual scale', () => {
-  expect(measure()).toEqual(foundations)
+  for (const theme of themes) expect(measure(theme)).toEqual(footprints[theme])
 })
 
 it('rejects a dry doorway when a single corner projects over the cliff', () => {
@@ -39,21 +40,23 @@ it('reserves the castle plot during and after construction and keeps the mill on
   expect(bad).toEqual([])
 })
 
-it('grounds the whole footprint of every fixed and surveyed building, including the smallest shelves', () => {
-  const days = fixture('busy').days
-  const older = Array.from({ length: 9 }, (_, i) => ({ date: 2016 + i + '-01-01', count: 1 }))
-  for (let i = 0; i < 60; i++) {
-    const login = 'ripple-' + i
-    const count = [7, 14, 24, 50, 145, 705, 1220, 5666][i % 8]
-    const year = days.map(({ date }, j) => ({
-      date,
-      count: Math.floor(count / 365) + Number(j < count % 365),
-    }))
-    const w = generate({ days: year, login }, i % 4 === 0 ? [...older, ...year] : year)
-    for (const { kind, at } of w.sites)
-      expect(supported(w.land, kind, ...at), login + ' ' + kind).toBe(true)
-  }
-})
+it.each([7, 14, 24, 50, 145, 705, 1220, 5666])(
+  'supports every skin on fixed and surveyed plots at %i contributions',
+  (count) => {
+    const days = fixture('busy').days
+    const older = Array.from({ length: 9 }, (_, i) => ({ date: 2016 + i + '-01-01', count: 1 }))
+    for (let i = 0; i < 9; i++) {
+      const login = 'ripple-' + (i * 8 + count)
+      const year = days.map(({ date }, j) => ({
+        date,
+        count: Math.floor(count / 365) + Number(j < count % 365),
+      }))
+      const w = generate({ days: year, login }, i % 4 === 0 ? [...older, ...year] : year)
+      for (const { kind, at } of w.sites)
+        expect(supported(w.land, kind, ...at), login + ' ' + kind).toBe(true)
+    }
+  },
+)
 
 it('sets each end of a diagonal bridge on the correct island and supports the boathouse', () => {
   const grand = progression([
@@ -77,8 +80,11 @@ it('sets each end of a diagonal bridge on the correct island and supports the bo
       }
       if (isle.purpose === 'harbor' || isle.purpose === 'campus') {
         const [u, v] = outpostDoor(isle)
-        const [offset, ...feet] = foundations[isle.purpose === 'campus' ? 'library' : 'harbor']!
-        if (!feet.every((h, i) => fits(u + offset + i, v - h - 1))) errors.push(seed)
+        for (const theme of themes) {
+          const [offset, ...feet] =
+            footprints[theme][isle.purpose === 'campus' ? 'library' : 'harbor']!
+          if (!feet.every((h, i) => fits(u + offset + i, v - h - 1))) errors.push(seed)
+        }
       }
     }
   }

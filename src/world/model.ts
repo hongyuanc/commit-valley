@@ -1,3 +1,4 @@
+import type { Theme } from './themes'
 import type { Islet } from './islets'
 import type { Chapter, Day, Stats } from '../data/calendar'
 import type { Progress, Reward } from './progression'
@@ -33,7 +34,7 @@ export interface Prop {
   reward?: Reward
 }
 
-export interface Meadow {
+interface Landscape {
   /** The calendar fingerprint changes daily. The region stays with the handle. */
   seed: number
   region: number
@@ -47,12 +48,12 @@ export interface Meadow {
   mirrored: boolean
 }
 
-export interface World extends Meadow {
+export interface World extends Landscape {
   progress: Progress
   history: Day[]
   periods: Chapter[]
   version: number
-  theme: 'meadow'
+  theme: Theme
   login: string
   stats: Stats
   sites: (Prop & { chapter: Chapter })[]

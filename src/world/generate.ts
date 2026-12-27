@@ -1,3 +1,4 @@
+import type { Theme } from './themes'
 import { chapters, stats, type Calendar, type Day } from '../data/calendar'
 import { farms } from './crops'
 import { frontier, homestead } from './frontier'
@@ -13,15 +14,18 @@ import { populate } from './woodland'
 
 import { VERSION } from './version'
 export { VERSION }
-const theme = 'meadow'
 // Geographic identity was established in Meadow 2. Advancing the simulation
 // version shouldn't move a returning resident to a different region.
 const GEOGRAPHY = 2
 
 /** Days belong to the current season. The record already includes those
  * dates and can span multiple years with gaps. Both inputs are immutable. */
-export function generate({ login, days }: Calendar, history: Day[] = days): World {
-  const region = hash([theme, GEOGRAPHY, login.toLowerCase()].join(':'))
+export function generate(
+  { login, days }: Calendar,
+  history: Day[] = days,
+  theme: Theme = 'meadow',
+): World {
+  const region = hash(['meadow', GEOGRAPHY, login.toLowerCase()].join(':'))
   const fingerprint = (d: Day) => d.date + '=' + d.count
   const seed = hash(
     [VERSION, region, ...history.map(fingerprint), 'year', ...days.map(fingerprint)].join('/'),

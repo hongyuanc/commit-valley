@@ -1,4 +1,4 @@
-// Native sprite rectangles in meadow.png.
+// Shared native slots for meadow.png and the two themed village sheets.
 export const village = {
   library: [0, 0, 42, 42],
   chapel: [63, 0, 43, 59],
@@ -42,7 +42,7 @@ export const village = {
 
 // Native sprite rectangles in landmarks.png.
 export const capitals = {
-  lighthouse: [0, 0, 29, 58],
+  lighthouse: [0, 0, 29, 57],
   clockHall: [30, 0, 35, 54],
   watermill: [66, 0, 40, 42],
 } as const

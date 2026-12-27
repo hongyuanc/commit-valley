@@ -44,6 +44,56 @@ async function visitSites(page) {
   }
 }
 
+// Compare the actual composited screen with each opaque native pixel. At
+// 3× density the 2× artwork occupies 373 1/3 CSS pixels, a rounding trap.
+async function pixels(page) {
+  await page.goto(base)
+  await page.locator('.map canvas').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  async function compare(scale) {
+    await page.mouse.move(1, 1)
+    const shot = await page.screenshot({ scale: 'device' })
+    const errors = await page.evaluate(
+      async ({ src, scale }) => {
+        const canvas = document.querySelector('.map canvas')
+        const { x, y } = canvas.getBoundingClientRect()
+        const img = new Image()
+        img.src = src
+        await img.decode()
+        const visible = document.createElement('canvas')
+        visible.width = canvas.width * scale
+        visible.height = canvas.height * scale
+        const ctx = visible.getContext('2d')
+        ctx.drawImage(img, -Math.round(x * devicePixelRatio), -Math.round(y * devicePixelRatio))
+        const actual = ctx.getImageData(0, 0, visible.width, visible.height).data
+        const native = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+        let mismatches = 0
+        for (let i = 0; i < visible.height; i++)
+          for (let j = 0; j < visible.width; j++) {
+            const p = (Math.floor(i / scale) * canvas.width + Math.floor(j / scale)) * 4
+            const q = (i * visible.width + j) * 4
+            if (
+              native[p + 3] === 255 &&
+              (native[p] !== actual[q] ||
+                native[p + 1] !== actual[q + 1] ||
+                native[p + 2] !== actual[q + 2])
+            )
+              mismatches++
+          }
+        return mismatches
+      },
+      { scale, src: 'data:image/png;base64,' + shot.toString('base64') },
+    )
+    assert.equal(errors, 0)
+  }
+  await compare(2)
+  await button(page, 'Native pixels').click()
+  await compare(1)
+  await page.locator('.viewport').focus()
+  await page.keyboard.press('+')
+  await compare(2)
+}
+
 async function keyboard(page) {
   await page.goto(base)
   await page.locator('.site').first().click()
@@ -173,12 +223,18 @@ for (const engine of [chromium, webkit]) {
   test(engine.name(), async (t) => {
     const browser = await engine.launch()
     t.after(() => browser.close())
-    async function check(title, action, phone = false) {
+    async function check(title, action, phone = false, density = 1) {
       await t.test(title, async (t) => {
         const page = await browser.newPage({
           reducedMotion: 'reduce',
           hasTouch: phone,
-          viewport: phone ? { width: 320, height: 568 } : { width: 1360, height: 840 },
+          deviceScaleFactor: density,
+          viewport:
+            density === 3
+              ? { width: 390, height: 844 }
+              : phone
+                ? { width: 320, height: 568 }
+                : { width: 1360, height: 840 },
         })
         t.after(() => page.close())
         page.setDefaultTimeout(8000)
@@ -191,6 +247,7 @@ for (const engine of [chromium, webkit]) {
     }
     await check('retry after two missing atlas responses', recover, true)
     await check('tap all landmarks at minimum zoom', visitSites, true)
+    await check('match every opaque pixel on a high-density phone at fit and 1:1', pixels, true, 3)
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)

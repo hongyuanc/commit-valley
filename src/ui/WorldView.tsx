@@ -22,7 +22,7 @@ import { type Scene } from '../render/scene'
 import { FPS } from '../render/ambient'
 import { Landmark } from './Landmark'
 import { targets, screenX } from './targets'
-import { clamp, home, maxZoom, minZoom, move, zoomAt, type Size } from './Camera'
+import { align, clamp, home, move, pixelView, step, zoomAt, type Camera } from './Camera'
 import { countLabel, span, title } from './landmarks'
 import { place } from '../world/discovery'
 import type { Pin, Visit } from './visits'
@@ -30,14 +30,33 @@ type Position = { x: number; y: number }
 
 function useSize() {
   const ref = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 })
+  const [size, setSize] = useState({
+    width: 0,
+    height: 0,
+    left: 0,
+    top: 0,
+    density: window.devicePixelRatio,
+  })
   useLayoutEffect(() => {
     const node = ref.current!
-    const read = () => setSize({ width: node.clientWidth, height: node.clientHeight })
+    let resolution: MediaQueryList
+    function read() {
+      const { width, height, left, top } = node.getBoundingClientRect()
+      const density = window.devicePixelRatio
+      setSize({ width, height, left, top, density })
+      resolution?.removeEventListener('change', read)
+      resolution = matchMedia('(resolution: ' + density + 'dppx)')
+      resolution.addEventListener('change', read)
+    }
     read()
     const observer = new ResizeObserver(read)
     observer.observe(node)
-    return () => observer.disconnect()
+    window.addEventListener('resize', read)
+    return () => {
+      observer.disconnect()
+      resolution.removeEventListener('change', read)
+      window.removeEventListener('resize', read)
+    }
   }, [])
   return { ref, size }
 }
@@ -55,7 +74,17 @@ function useMotion() {
   return { playing, toggle: () => setPlaying((value) => !value) }
 }
 
-function Drawing({ scene, playing, pin }: { scene: Scene; playing: boolean; pin?: Pin }) {
+function Drawing({
+  scene,
+  playing,
+  pin,
+  scale,
+}: {
+  scene: Scene
+  playing: boolean
+  pin?: Pin
+  scale: [number, number]
+}) {
   const arrow = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef(0)
@@ -90,7 +119,13 @@ function Drawing({ scene, playing, pin }: { scene: Scene; playing: boolean; pin?
   }, [playing, scene, pin])
   return (
     <>
-      <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" />
+      <canvas
+        ref={canvas}
+        style={{ transform: 'scale(' + scale.join(',') + ')' }}
+        width={WIDTH}
+        height={HEIGHT}
+        aria-hidden="true"
+      />
       {pin && <i className="pin" ref={arrow} aria-hidden="true" />}
     </>
   )
@@ -135,8 +170,8 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   }
   const start = useRef<Position>({ x: 0, y: 0 })
   const world = scene.world
-  // Fit the whole silhouette and reserve space for desktop controls. Prefer
-  // integer device pixels where a small adjustment suffices.
+  const pinch = useRef<{ camera: Camera; origin: Position; span: number } | null>(null)
+  // Keep the silhouette clear of the tools on either side.
   const landscape = window.innerWidth > window.innerHeight
   const compact =
     window.innerWidth >= 540 && window.innerHeight < (window.innerWidth <= 800 ? 700 : 600)
@@ -150,32 +185,38 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   const closeUp = stage === 1 ? (world.land.crossings.length ? 1.48 : 1.84) : stage === 2 ? 1.33 : 1
   const framing = size.width <= 660 && size.height > size.width * 0.55 ? closeUp : 1
   const limit = Math.min((available * framing) / WIDTH, size.height / (framing > 1 ? 217 : HEIGHT))
-  const nearest = Math.floor(limit * devicePixelRatio) / devicePixelRatio
-  const fit = nearest > limit * 0.91 ? nearest : limit
-  const image = { width: Math.round(WIDTH * fit), height: Math.round(HEIGHT * fit) }
+  const image = pixelView(limit || 1, size.density)
   const { x, y, zoom } = camera
-  const w = Math.round(image.width * zoom)
-  const h = Math.round(image.height * zoom)
-  const left = Math.round((size.width - w) / 2 + x)
-  const top = Math.round((size.height - h) / 2 + y)
+  const w = Math.round(image.width * zoom * size.density) / size.density
+  const h = Math.round(image.height * zoom * size.density) / size.density
+  const left = align((size.width - w) / 2 + x, size.left, size.density)
+  const top = align((size.height - h) / 2 + y, size.top, size.density)
 
   useLayoutEffect(() => {
+    pinch.current = null
+    pointers.current.clear()
     setCamera(home)
     select(null)
-  }, [scene, focus, size.width, size.height])
+  }, [scene, focus, size.width, size.height, size.density])
 
   useEffect(() => {
     const node = ref.current!
+    let scroll = 0
+    let last = 0
     function wheel(e: WheelEvent) {
       if (Math.abs(e.deltaY) < 0.5) return
       e.preventDefault()
       const rect = node.getBoundingClientRect()
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1)
-      const scale = Math.exp(clamp(-delta * (e.ctrlKey ? 0.009 : 0.002), -0.35, 0.35))
+      if (e.timeStamp - last > 180 || scroll * delta < 0) scroll = 0
+      last = e.timeStamp
+      scroll += delta
+      if (Math.abs(scroll) < (e.ctrlKey ? 12 : 64)) return
+      scroll = 0
       setCamera((c) =>
         zoomAt(
           c,
-          scale,
+          step(image.stops, c.zoom, delta < 0 ? 1 : -1) / c.zoom,
           image,
           e.clientX - rect.left - rect.width / 2,
           e.clientY - rect.top - rect.height / 2,
@@ -185,7 +226,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
     }
     node.addEventListener('wheel', wheel, { passive: false })
     return () => node.removeEventListener('wheel', wheel)
-  }, [ref, image.width, image.height])
+  }, [ref, image.width, image.height, size.density])
 
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
@@ -213,6 +254,20 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
       dragged.current = false
     }
     pointers.current.set(e.pointerId, current)
+    if (pointers.current.size === 2) {
+      const [a, b] = Array.from(pointers.current.values())
+      pinch.current = {
+        camera,
+        origin: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+        span: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      }
+      dragged.current = true
+    }
+  }
+
+  function release(e: PointerEvent<HTMLDivElement>) {
+    pointers.current.delete(e.pointerId)
+    pinch.current = null
   }
 
   function drag(e: PointerEvent<HTMLDivElement>) {
@@ -232,22 +287,31 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
     const other = Array.from(pointers.current).find(([id]) => id !== e.pointerId)?.[1]
     if (!other) {
       setCamera((c) => move(c, x - prev.x, y - prev.y, image))
-    } else {
+    } else if (pinch.current) {
+      const initial = pinch.current
       const rect = e.currentTarget.getBoundingClientRect()
-      const ratio =
-        Math.hypot(x - other.x, y - other.y) /
-        Math.max(1, Math.hypot(prev.x - other.x, prev.y - other.y))
-      const mx = (prev.x + other.x) / 2 - rect.left - rect.width / 2
-      const my = (prev.y + other.y) / 2 - rect.top - rect.height / 2
-      setCamera((c) =>
-        move(zoomAt(c, ratio, image, mx, my), (x - prev.x) / 2, (y - prev.y) / 2, image),
+      const ratio = Math.hypot(x - other.x, y - other.y) / initial.span
+      const mx = initial.origin.x - rect.left - rect.width / 2
+      const my = initial.origin.y - rect.top - rect.height / 2
+      const closer = zoomAt(initial.camera, ratio, image, mx, my)
+      setCamera(
+        move(
+          closer,
+          (x + other.x) / 2 - initial.origin.x,
+          (y + other.y) / 2 - initial.origin.y,
+          image,
+        ),
       )
     }
   }
 
-  const zoomBy = (factor: number) => {
+  const zoomBy = (direction: 1 | -1) => {
     select(null)
-    setCamera((c) => zoomAt(c, factor, image))
+    setCamera((c) => zoomAt(c, step(image.stops, c.zoom, direction) / c.zoom, image))
+  }
+  const native = () => {
+    select(null)
+    setCamera({ ...home, zoom: image.native })
   }
   const reset = () => {
     setCamera(home)
@@ -255,8 +319,9 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   }
   const key = (key: string) => {
     const step = 42
-    if (key === '+' || key === '=') zoomBy(1.3)
-    else if (key === '-') zoomBy(1 / 1.3)
+    if (key === '+' || key === '=') zoomBy(1)
+    else if (key === '-') zoomBy(-1)
+    else if (key === '1') native()
     else if (key === 'Home' || key === '0') reset()
     else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) {
       select(null)
@@ -306,12 +371,13 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
         aria-describedby="explore-help"
         tabIndex={0}
         onKeyDown={(event) => {
-          if (key(event.key)) event.preventDefault()
+          if (!event.metaKey && !event.ctrlKey && !event.altKey && key(event.key))
+            event.preventDefault()
         }}
         onPointerDown={down}
         onPointerMove={drag}
-        onPointerUp={(e) => pointers.current.delete(e.pointerId)}
-        onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
+        onPointerUp={release}
+        onPointerCancel={release}
         onClick={(e) => {
           if (!(e.target as Element).closest('button')) select(null)
         }}
@@ -321,6 +387,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
             key={world.seed}
             scene={scene}
             playing={playing && !covered}
+            scale={[w / WIDTH, h / HEIGHT]}
             pin={selected?.kind === null ? selected : undefined}
           />
           {targets(world, w, h).map(({ site, x, y, width, height }) => {
@@ -350,8 +417,8 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
           })}
         </div>
         <p className="sr-only" id="explore-help">
-          Drag or use arrow keys to pan. Scroll or use plus and minus to zoom. Press zero to reset.
-          Select a landmark to explore its contribution history.
+          Drag or use arrow keys to pan. Scroll or use plus and minus to zoom. Press 1 for native
+          pixels or 0 to reset. Select a landmark to explore its contribution history.
         </p>
       </div>
       {selected && (
@@ -373,16 +440,16 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
           <button
             aria-label="Zoom in"
             title="Zoom in (+)"
-            disabled={zoom >= maxZoom}
-            onClick={() => zoomBy(1.35)}
+            disabled={zoom >= image.stops.at(-1)!}
+            onClick={() => zoomBy(1)}
           >
             <PlusIcon size={21} />
           </button>
           <button
             aria-label="Zoom out"
             title="Zoom out (−)"
-            disabled={zoom <= minZoom}
-            onClick={() => zoomBy(1 / 1.35)}
+            disabled={zoom <= image.stops[0]}
+            onClick={() => zoomBy(-1)}
           >
             <DashIcon size={21} />
           </button>
@@ -391,6 +458,14 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
           </button>
         </div>
         <div className="tool-group paper">
+          <button
+            className="native"
+            aria-label="Native pixels"
+            title="One screen pixel per artwork pixel (1)"
+            onClick={native}
+          >
+            1:1
+          </button>
           <button
             aria-label={playing ? 'Pause animation' : 'Play animation'}
             title={playing ? 'Pause animation' : 'Play animation'}

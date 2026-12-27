@@ -40,7 +40,8 @@ export function Guide({ close }: { close: () => void }) {
       </div>
       <p className="soft">
         Pick a landmark to explore the latest 365 days. Drag to pan, scroll or pinch to zoom. With
-        the map focused, use the arrow keys, +, − and 0 to reset.
+        the map focused, use the arrow keys to pan, + and − to zoom, 1 for native pixels and 0 to
+        reset.
       </p>
       <button className="action green" onClick={close}>
         Explore the valley

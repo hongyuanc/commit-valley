@@ -146,7 +146,7 @@ export function mooring({
       } of props) {
         const [, , w, h] = frames[kind]
         if (Math.abs(u - x) < (kind === 'mill' ? 32 : w / 2) + reach + 3)
-          ceiling = Math.min(ceiling, v - (kind === 'mill' ? 61 : h))
+          ceiling = Math.min(ceiling, v - (kind === 'mill' ? 70 : h))
       }
       const clearance = ceiling - sky - lift
       const score = Math.min(clearance, 24) + Math.min(1, gap / 185) * 12 + grain(x, 2, region) * 6

@@ -10,7 +10,7 @@ import { generate } from '../src/world/generate'
 import { fixture } from '../src/data/examples'
 import { bank, dry } from '../src/world/land'
 import { terrain } from '../src/world/terrain'
-import { hash } from '../src/world/random'
+import { hash, random } from '../src/world/random'
 import { millDoor } from '../src/world/routes'
 
 it('uses hard-edged sprite sheets and measures every contact at the actual scale', () => {
@@ -28,12 +28,12 @@ it('rejects a dry doorway when a single corner projects over the cliff', () => {
 
 it('reserves the castle plot during and after construction and keeps the mill on land with paddles in the river', () => {
   const bad: number[] = []
-  for (const i of [...Array.from({ length: 180 }, (_, i) => i), 199, 216, 1562]) {
+  for (const i of [...Array.from({ length: 180 }, (_, i) => i), 199, 216, 1562, 3389]) {
     const land = terrain(hash('meadow:2:ripple-' + i), i % 364)
     for (const id of ['keep', 'scaffold'] as const)
       if (!supported(land, id, ...land.seat)) bad.push(i)
     if (land.river) {
-      const [x, y] = millDoor(land.river)
+      const [x, y] = millDoor(land)
       if (!supported(land, 'watermill', x, y) || bank(land, x + 26, y + 3) >= 0) bad.push(i)
     }
   }
@@ -57,6 +57,15 @@ it.each([7, 14, 24, 50, 145, 705, 1220, 5666])(
     }
   },
 )
+
+it('slides the wider turbine building inland on the tight river bend', () => {
+  const seed = hash('meadow:2:ripple-3389')
+  const land = terrain(seed, random(seed + 516).int(0, 160))
+  const [x, y] = millDoor(land)
+  expect(supported(land, 'watermill', x + 1, y)).toBe(false)
+  expect(supported(land, 'watermill', x, y)).toBe(true)
+  expect(bank(land, x + 26, y + 3)).toBeLessThan(0)
+})
 
 it('sets each end of a diagonal bridge on the correct island and supports the boathouse', () => {
   const grand = progression([

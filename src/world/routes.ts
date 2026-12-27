@@ -1,3 +1,5 @@
+import { supported } from './foundations'
+import { bank } from './land'
 import { frontierRoads } from './frontier'
 import type { Stats } from '../data/calendar'
 import type { Path, Point } from './model'
@@ -11,9 +13,20 @@ export function stairFoot([x, y]: Point): Point {
 
 // On the downstream shoulder the bank curves away from the mill's back
 // corner. Leave the stone foundation ashore and the paddles in the race.
-export function millDoor({ bend: [, bend], center, radius }: NonNullable<Terrain['river']>): Point {
-  const y = bend + 5
-  return [center[y] - radius[y] - 23, y]
+export function millDoor(land: Terrain): Point {
+  const {
+    bend: [, bend],
+    center,
+    radius,
+  } = land.river!
+  // Start with the original plot and move inland a pixel at a time.
+  // If the bank turns too sharply try the next section downstream.
+  for (let y = bend + 5; y <= bend + 12; y++) {
+    for (let x = center[y] - radius[y] - 23; bank(land, x + 26, y + 3) < 0; x--) {
+      if (supported(land, 'watermill', x, y)) return [x, y]
+    }
+  }
+  throw new Error('No riverbank for the watermill')
 }
 
 /** Towns grow along the roads. Choose junctions from the surrounding terrain
@@ -164,7 +177,7 @@ export function routes(land: Terrain, seed: number, year: Pick<Stats, 'active'>)
       }
       case 'river': {
         const [upper, lower] = crossings
-        const [mx, my] = millDoor(land.river!)
+        const [mx, my] = millDoor(land)
         const bend: Point = [rng.int(91, 120), rng.int(146, 161)]
         const junction: Point = [rng.int(323, 351), rng.int(149, 162)]
         const fork: Point = [rng.int(410, 441), rng.int(142, 158)]

@@ -89,7 +89,7 @@ it('leaves room for a full dragon orbit, balloon drift and turning sails', () =>
     } of world.props) {
       const [, , w, h] = frames[kind]
       if (Math.abs(u - x) < (kind === 'mill' ? 32 : w / 2) + reach)
-        expect(y + lift, kind + ' on ' + world.login).toBeLessThan(v - (kind === 'mill' ? 61 : h))
+        expect(y + lift, kind + ' on ' + world.login).toBeLessThan(v - (kind === 'mill' ? 70 : h))
     }
   }
 })

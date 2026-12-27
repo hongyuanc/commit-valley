@@ -22,7 +22,7 @@ export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: nu
     sites[rank] = { ...choices[rank], at }
   }
   assign(0, land.seat)
-  if (land.river && !land.young) assign(1, millDoor(land.river))
+  if (land.river && !land.young) assign(1, millDoor(land))
   if (land.square) {
     const [x, y] = land.square
     assign(1, [x, y + 2])

@@ -20,6 +20,7 @@ export function random(seed: number) {
   }
 }
 
+export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 // Position-dependent noise keeps details stable even if we add another tree.

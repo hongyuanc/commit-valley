@@ -1,5 +1,6 @@
 import type { Chapter, Stats } from '../data/calendar'
 import type { Sprite } from '../art/atlas'
+import type { Crossing } from './terrain'
 
 export const WIDTH = 560
 export const HEIGHT = 302
@@ -18,6 +19,7 @@ export interface Land {
 }
 
 export interface Path {
+  crossing?: Crossing
   points: Point[]
   width: number
 }

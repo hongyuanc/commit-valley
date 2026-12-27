@@ -1,6 +1,6 @@
 import { deck } from './bridges'
 import { frames, type Sprite } from '../art/atlas'
-import { mooring, type Mooring } from './islets'
+import { outpostDoor, mooring, type Mooring } from './islets'
 import type { Point, World } from './model'
 import type { Reward } from './progression'
 
@@ -59,7 +59,7 @@ export function place(world: World, id: Highlight, t = 0): Place | undefined {
   if (id === 'sheep' && world.flock.length) return { at: world.flock[0], width: 14, height: 10 }
   if (id === 'harbor') {
     const dock = world.outposts.find((o) => o.purpose === 'harbor')
-    if (dock) return sprite('harbor', [dock.at[0] + 1, dock.at[1] + 8])
+    if (dock) return sprite('harbor', outpostDoor(dock))
   }
   if (id === 'airship') {
     const dock = mooring(world)

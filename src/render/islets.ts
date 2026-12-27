@@ -1,9 +1,9 @@
 import { airshipPosition } from '../world/discovery'
-import type { Islet, Mooring } from '../world/islets'
+import { outpostDoor, shelf, type Islet, type Mooring } from '../world/islets'
 import type { World } from '../world/model'
 import { grain, noise } from '../world/random'
 import { frames, type Sprite } from '../art/atlas'
-import { box, oval, surface, type Pen } from './pixels'
+import { box, oval, line, surface, type Pen } from './pixels'
 import { sheetFor } from './artwork'
 import { colorsFor } from './colors'
 import { shadow } from './shadows'
@@ -11,16 +11,15 @@ import { drawBridge, frontRail } from './bridges'
 
 const shale = ['#392c46', '#64415a', '#85464b', '#b35d44', '#d4824b', '#e8a958']
 
-function slab(p: Pen, { at: [x, y], radius: r }: Islet, seed: number) {
+function slab(p: Pen, isle: Islet, seed: number) {
+  const {
+    at: [x],
+    radius: r,
+  } = isle
   const { grass } = colorsFor(seed)
   for (let i = -r; i <= r; i++) {
     const u = x + i
-    const height = Math.round(
-      (r - Math.abs(i)) * 0.41 +
-        Math.min(1, (r - Math.abs(i)) / 9) * (3 + 6 * noise(u / 13, 4, seed)),
-    )
-    const rise = Math.round(5 * noise(u / 7, 0, seed) + 3 * noise(u / 3, 19, seed) - 4)
-    const z = y + rise
+    const { height, z } = shelf(isle, seed, u)
     const edge = z + height
     const depth = Math.min(
       296 - edge,
@@ -50,6 +49,21 @@ function prop(p: Pen, mirrored: boolean, kind: Sprite, x: number, y: number) {
   p.drawImage(sheetFor(kind), sx, sy, w, h, x - Math.floor(w / 2), y - h, w, h)
 }
 
+function quay(p: Pen, x: number, y: number) {
+  // A short timber landing over the sheltered inlet.
+  for (let j = 0; j <= 11; j++) {
+    const u = x - 6 - Math.floor(j * 0.65)
+    box(p, u, y + j, 13, 3, '#522d36')
+    box(p, u + 1, y + j, 11, 1, j % 3 === 0 ? '#86412a' : j % 3 === 1 ? '#ffbd56' : '#e88636')
+    if (j === 3 || j === 11)
+      for (const dx of [0, 11]) {
+        box(p, u + dx, y + j - 2, 3, 5, '#52303c')
+        box(p, u + dx, y + j - 2, 2, 3, '#a65330')
+        box(p, u + dx, y + j - 2, 2, 1, '#ffd47d')
+      }
+  }
+}
+
 /** Lower islands lie in front of the upper cliffs. Keep this inexpensive
  * static layer as a separate occluder for native SVG as well. */
 export function foreground({ outposts, region, land, mirrored }: World) {
@@ -61,24 +75,31 @@ export function foreground({ outposts, region, land, mirrored }: World) {
       purpose,
       bridge,
     } = isle
+    const [u, v] = outpostDoor(isle)
+    const direction = Math.sign(x - u)
+    const [a, b] = direction === 1 ? bridge.from : bridge.to
     slab(p, isle, region)
+    for (let j = -2; j <= 2; j++)
+      line(p, [a, b + j], [u, v + j + 2], Math.abs(j) === 2 ? '#d99d52' : '#ffcf89')
     drawBridge(p, bridge, true)
     frontRail(p, bridge)
     if (purpose === 'grove') {
-      prop(p, mirrored, 'fir', x - 12, y)
-      prop(p, mirrored, 'blossom', x + 3, y + 5)
-      prop(p, mirrored, 'rock', x + 10, y + 8)
+      prop(p, mirrored, 'fir', x, y - 7)
+      prop(p, mirrored, 'blossom', u, v + 4)
+      prop(p, mirrored, 'rock', x + direction * 6, y + 8)
       continue
     }
     if (purpose === 'harbor') {
-      oval(p, x - 6, y + 7, 25, 9, '#c88b46')
-      oval(p, x - 6, y + 8, 24, 8, '#fff493')
-      oval(p, x - 6, y + 8, 23, 7, '#5ce0db')
-      oval(p, x - 6, y + 8, 18, 6, '#258ec1')
-      prop(p, mirrored, 'fir', x + 20, y - 3)
-      prop(p, mirrored, 'shrub', x - 27, y + 1)
-      prop(p, mirrored, 'harbor', x + 1, y + 8)
-      prop(p, mirrored, 'rock', x + 21, y + 9)
+      oval(p, x, y + 11, 23, 8, '#c88b46')
+      oval(p, x, y + 11, 22, 7, '#fff493')
+      oval(p, x, y + 11, 21, 6, '#5ce0db')
+      oval(p, x, y + 11, 18, 5, '#258ec1')
+      prop(p, mirrored, 'fir', x - direction * 27, y - 1)
+      prop(p, mirrored, 'pine', x - direction * 34, y + 1)
+      quay(p, u, v)
+      prop(p, mirrored, 'harbor', u, v)
+      prop(p, mirrored, 'rock', x - direction * 24, y + 8)
+      prop(p, mirrored, 'shrub', x + direction * 16, y + 7)
     } else {
       const summit: Sprite =
         land.kind === 'forest'
@@ -92,13 +113,13 @@ export function foreground({ outposts, region, land, mirrored }: World) {
                 : land.kind === 'islands'
                   ? 'chapel'
                   : 'blossom'
-      prop(p, mirrored, summit, x + 2, y - 1)
-      prop(p, mirrored, 'fir', x - 21, y)
-      prop(p, mirrored, 'pine', x + 29, y - 1)
-      prop(p, mirrored, 'boulder', x - 11, y + 5)
-      prop(p, mirrored, 'shrub', x + 19, y + 6)
-      oval(p, x, y + 3, 12, 4, '#56dfd9')
-      for (let j = 1; j <= 22; j++) {
+      prop(p, mirrored, 'fir', x - direction * 28, y - 2)
+      prop(p, mirrored, summit, u, v)
+      prop(p, mirrored, 'pine', x - direction * 33, y + 2)
+      prop(p, mirrored, 'boulder', x - direction * 20, y + 8)
+      prop(p, mirrored, 'shrub', x + direction * 18, y + 8)
+      oval(p, x, y + 6, 10, 3, '#56dfd9')
+      for (let j = 5; j <= 22; j++) {
         const d = Math.round(7 * Math.sin(j * 0.15))
         box(p, x + d - 10, y + j, 18, 1, '#fee6a5')
         box(p, x + d - 9, y + j, 16, 1, '#56dfd9')
@@ -121,8 +142,8 @@ export function currents(p: Pen, posts: Islet[], t: number) {
   } of posts) {
     if (purpose === 'grove') continue
     if (purpose === 'harbor') {
-      for (let i = 0; i < 4; i++)
-        box(p, x - 19 + i * 5 + Math.sin(t * Math.PI + i) * 2, y + 11 + (i % 3), 3, 1, '#e3fffb')
+      for (let i = 0; i < 3; i++)
+        box(p, x + 6 + i * 4 + Math.sin(t * Math.PI + i) * 2, y + 12 + (i % 2), 3, 1, '#e3fffb')
     } else {
       for (let i = 0; i < 13; i++) {
         const dx = ((i * 7) % 16) - 9

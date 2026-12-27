@@ -51,11 +51,11 @@ export const capitals = {
 export const rewards = {
   worldTree: [0, 0, 63, 64],
   scaffold: [64, 0, 44, 56],
-  harbor: [109, 0, 51, 56],
-  forge: [161, 0, 44, 50],
-  airship: [0, 65, 54, 47],
-  camp: [55, 65, 46, 44],
-  dragon: [102, 65, 35, 26],
+  airship: [109, 0, 54, 47],
+  camp: [164, 0, 46, 44],
+  forge: [0, 65, 44, 42],
+  harbor: [45, 65, 42, 36],
+  dragon: [88, 65, 35, 26],
 } as const
 
 export const frames = { ...village, ...capitals, ...rewards } as const

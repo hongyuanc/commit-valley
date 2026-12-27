@@ -4,7 +4,7 @@ import { sampleRoute } from './roads'
 import type { Path, Point, World } from './model'
 import type { Progress } from './progression'
 import type { Terrain, Crossing } from './terrain'
-import { clamp, grain } from './random'
+import { clamp, grain, noise } from './random'
 
 export interface Islet {
   at: Point
@@ -12,6 +12,40 @@ export interface Islet {
   purpose: 'grove' | 'harbor' | 'cascade'
   radius: number
   bridge: Crossing
+}
+
+/** Choose a patch wide enough for both ends of a slanted crossbeam,
+ * including the outer post, without running it into the river delta. */
+function quay(land: Terrain, goal: number): Point {
+  for (let i = 0; i <= 48; i++) {
+    const x = goal + (i % 2 === 0 ? i / 2 : -(i + 1) / 2)
+    const y = Math.min(...land.south.slice(x - 11, x + 12)) - (land.square ? 11 : 7)
+    let clear = true
+    for (let u = x - 11; u <= x + 11; u++) {
+      if (!dry(land, u, y - 5, 2) || !dry(land, u, y + 5, 1)) {
+        clear = false
+        break
+      }
+    }
+    if (clear) return [x, y]
+  }
+  return [goal, land.south[goal] - 8]
+}
+
+/** Leave a walking lane between each bridgehead and its building. */
+export function outpostDoor({ at: [x, y], landing }: Islet): Point {
+  return [x + Math.sign(x - landing[0]) * 8, y + 1]
+}
+
+/** Height of the grass at each x on a foreground island. */
+export function shelf({ at: [x, y], radius: r }: Islet, seed: number, u: number) {
+  const d = r - Math.abs(u - x)
+  const height = Math.max(
+    Math.min(16, Math.ceil(d * 1.24)),
+    Math.round(d * 0.41 + Math.min(1, d / 9) * (3 + 6 * noise(u / 13, 4, seed))),
+  )
+  const z = y + Math.round(4 * noise(u / 7, 0, seed) + 2 * noise(u / 3, 19, seed) - 3)
+  return { z, height }
 }
 
 /** Additional shelves in the foreground have their own vertical profiles.
@@ -28,8 +62,9 @@ export function islets(land: Terrain, progress: Progress, region: number): Islet
     const y = chain ? 247 : small ? 234 : 245
     const inv = (west ? 1 : -1) * (chain ? -1 : 1)
     const u = x + inv * (chain ? 84 : small ? 76 : 89)
-    const bank: Point = [u, land.south[u] - (land.square ? 11 : 6)]
-    const edge: Point = [x + inv * Math.round(radius * 0.52), y - 6]
+    const bank = quay(land, u)
+    const at: Point = [x, y + Math.round(3 * grain(x, y, region))]
+    const edge: Point = [x + inv * Math.round(radius * (small ? 0.43 : 0.52)), at[1] - 2]
     const bridge: Crossing = {
       from: inv === 1 ? edge : bank,
       to: inv === 1 ? bank : edge,
@@ -38,7 +73,7 @@ export function islets(land: Terrain, progress: Progress, region: number): Islet
     }
     return {
       landing: bank,
-      at: [x, y + Math.round(3 * grain(x, y, region))],
+      at,
       radius,
       purpose,
       bridge,

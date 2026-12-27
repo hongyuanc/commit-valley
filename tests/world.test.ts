@@ -70,9 +70,11 @@ describe('Meadow', () => {
     expect(bounds.every(([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0)).toBe(true)
   })
 
-  it('keeps props on land and the 13 sites visible across a range of seeds', () => {
+  it.each([0, 25, 50, 75])('keeps props on land and sites visible from seed %i', (start) => {
     const issues: string[] = []
-    for (const i of [...Array.from({ length: 100 }, (_, i) => i), 2353]) {
+    const seeds = Array.from({ length: 25 }, (_, i) => start + i)
+    if (start === 75) seeds.push(2353)
+    for (const i of seeds) {
       const w = generate({ ...fixture(examples[i % examples.length].id), login: 'valley-' + i })
       for (const [x, y] of w.flock) {
         if (!onLand(w.land, x, y, 6) || bank(w.land, x, y) < 9) issues.push(i + ': sheep in water')

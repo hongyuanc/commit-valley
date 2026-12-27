@@ -48,14 +48,14 @@ const stack: Partial<Record<Sprite, number>> = {
   thatch: 5,
   gables: 7,
   watermill: 8,
-  forge: 6,
+  forge: 8,
   cabin: -6,
 }
 export function smoke(p: Pen, prop: Prop, t: number) {
   const [x, y] = prop.at
   const offset = stack[prop.kind]
   if (offset === undefined || (prop.kind !== 'cabin' && x % 4 === 0)) return
-  const h = frames[prop.kind][3]
+  const h = frames[prop.kind][3] - (prop.kind === 'forge' ? 2 : 0)
   for (let i = 0; i < 4; i++) {
     const phase = (t / 4 + i / 4 + x * 0.36) % 1
     const u =

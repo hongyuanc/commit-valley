@@ -1,3 +1,6 @@
+import { span } from '../src/world/bridges'
+import { islets, outpostDoor, shelf } from '../src/world/islets'
+import { progression } from '../src/world/progression'
 import { it, expect } from 'vitest'
 import { measure } from '../scripts/footprints'
 import { foundations } from '../src/art/foundations'
@@ -50,4 +53,31 @@ it('grounds the whole footprint of every fixed and surveyed building, including 
     for (const { kind, at } of w.sites)
       expect(supported(w.land, kind, ...at), login + ' ' + kind).toBe(true)
   }
+})
+
+it('sets each end of a diagonal bridge on the correct island and supports the boathouse', () => {
+  const empire = progression(fixture('busy').days)
+  const errors: number[] = []
+  for (let seed = 0; seed < 256; seed++) {
+    const land = terrain(seed, seed)
+    for (const isle of islets(land, empire, seed)) {
+      const { bridge, landing } = isle
+      const { edge, length } = span(bridge)
+      const start = landing === bridge.from
+      const fits = (x: number, y: number) => {
+        const { z, height } = shelf(isle, seed, x)
+        return Math.abs(y - z) <= height
+      }
+      for (const side of [-1, 0, 1]) {
+        if (!dry(land, ...edge(start ? 0 : length, side), 0)) errors.push(seed)
+        if (!fits(...edge(start ? length : 0, side))) errors.push(seed)
+      }
+      if (isle.purpose === 'harbor') {
+        const [u, v] = outpostDoor(isle)
+        const [offset, ...feet] = foundations.harbor!
+        if (!feet.every((h, i) => fits(u + offset + i, v - h - 1))) errors.push(seed)
+      }
+    }
+  }
+  expect(errors).toEqual([])
 })

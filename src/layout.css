@@ -261,7 +261,13 @@
     padding-inline: 14px;
   }
   .modal-inner {
-    padding: 23px 20px 26px;
+    padding: 0 20px 26px;
+  }
+  .modal-heading {
+    padding-top: 23px;
+  }
+  .modal-heading .close {
+    right: -6px;
   }
 }
 @media (max-width: 599px) {

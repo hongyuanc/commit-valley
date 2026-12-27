@@ -3,12 +3,25 @@ import {
   ArrowUpRightIcon,
   BookIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   DownloadIcon,
   MarkGithubIcon,
   XIcon,
 } from '@primer/octicons-react'
-import { calendar, validLogin, type Calendar } from './data/calendar'
-import { examples, fixture, type Example } from './data/examples'
+import { validLogin } from './data/calendar'
+import { examples } from './data/examples'
+import {
+  fromGitHub,
+  keep,
+  provenance,
+  retrieve,
+  sample,
+  stored,
+  type WorldSelection,
+} from './data/books'
+import { Chronicle } from './ui/Chronicle'
+import { Crest } from './ui/Crest'
+import { nextStage, progression, catalog, type Unlock } from './world/progression'
 import { generate } from './world/generate'
 import { makeScene } from './render/scene'
 import { Pixel, Mini } from './ui/icons'
@@ -21,8 +34,7 @@ const params = new URLSearchParams(location.search)
 const initial = examples.find((e) => e.id === params.get('example'))?.id ?? 'steady'
 const initialUser = params.get('user') ?? ''
 const source = 'https://github.com/hongyuanc/commit-valley'
-type Dialog = 'examples' | 'guide' | 'export' | null
-type Selection = { example: Example | null; data: Calendar }
+type Dialog = 'examples' | 'guide' | 'export' | 'chronicle' | null
 
 function Stat({
   icon,
@@ -45,31 +57,34 @@ function Stat({
 }
 
 export default function App() {
-  const [selection, setSelection] = useState<Selection>(() => ({
-    example: initial,
-    data: fixture(initial),
-  }))
+  const [selection, setSelection] = useState<WorldSelection>(() => sample(initial))
   const [username, setUsername] = useState(initialUser)
   const [modal, setModal] = useState<Dialog>(null)
   const [busy, setBusy] = useState(false)
+  const [discoveries, celebrate] = useState<Unlock[]>([])
   const [error, setError] = useState('')
   const [focus, setFocus] = useState(false)
   const request = useRef<AbortController | null>(null)
   const input = useRef<HTMLInputElement>(null)
-  const scene = useMemo(() => makeScene(generate(selection.data)), [selection])
+  const scene = useMemo(
+    () => makeScene(generate(selection.data, selection.data.history)),
+    [selection],
+  )
   const { world } = scene
-  const { stats } = world
+  const { scores: stats, stage } = world.progress
+  const next = nextStage(world.progress)
   const example = examples.find((e) => e.id === selection.example)
   const name = example?.name ?? '@' + world.login
   const close = () => setModal(null)
 
-  function showExample(id: Example) {
+  function choose(value: WorldSelection) {
     request.current?.abort()
     setBusy(false)
     setError('')
-    setUsername('')
-    setSelection({ data: fixture(id), example: id })
-    history.replaceState(null, '', '?example=' + id)
+    setUsername(value.example ? '' : value.data.login)
+    setSelection(value)
+    celebrate([])
+    history.replaceState(null, '', value.example ? '?example=' + value.example : location.pathname)
     close()
   }
 
@@ -86,23 +101,25 @@ export default function App() {
     setError('')
     setBusy(true)
     try {
-      const res = await fetch('/api/calendar?username=' + encodeURIComponent(login), {
-        signal: controller.signal,
-      })
-      const body = await res.json()
+      const snapshot = await retrieve(login, controller.signal)
+      const previous = stored(snapshot.login)
+      const data = fromGitHub(snapshot, previous)
       if (controller.signal.aborted) return
-      if (!res.ok) {
-        setError(body.error ?? 'GitHub is unavailable. Please try again.')
-        return
-      }
-      const data = calendar(body.login, body.days)
-      setSelection({ example: null, data })
+      if (previous) {
+        const before = progression(previous.history)
+        const now = progression(data.history)
+        celebrate(catalog.filter((g) => now.earned[g.id] && !before.earned[g.id]))
+      } else celebrate([])
+      keep(data)
+      setSelection({ source: 'github', example: null, data })
       setUsername(data.login)
       history.replaceState(null, '', '?user=' + data.login)
       input.current?.blur()
-    } catch {
+    } catch (err) {
       if (!controller.signal.aborted)
-        setError('Could not reach GitHub. Check your connection or try an example.')
+        setError(
+          err instanceof Error ? err.message : 'Could not read this calendar. Please try again.',
+        )
     } finally {
       if (!controller.signal.aborted) setBusy(false)
     }
@@ -205,27 +222,56 @@ export default function App() {
             onClick={() => setModal('examples')}
             aria-haspopup="dialog"
           >
-            <Mini kind={example?.icon ?? world.sites[0].kind} size={48} />
+            <Mini kind={world.sites[0].kind} size={48} />
             <span>
-              <small>{example ? 'Example world' : 'GitHub world'}</small>
+              <small>{provenance[selection.source]}</small>
               <strong title={name}>{name}</strong>
-              <span className="sr-only"> · Choose example world</span>
+              <span className="sr-only"> · Choose world</span>
             </span>
             <ChevronDownIcon size={18} />
           </button>
-          <div className="stats">
+          <button
+            className="bare chronicle-open"
+            aria-label={
+              'Valley Chronicle · ' +
+              stage.name +
+              (discoveries.length ? ' · ' + discoveries.length + ' new' : '')
+            }
+            aria-haspopup="dialog"
+            onClick={() => setModal('chronicle')}
+            disabled={busy}
+          >
+            {discoveries.length > 0 && (
+              <span className="news" role="status">
+                +{discoveries.length}
+                <span className="sr-only"> new achievements</span>
+              </span>
+            )}
+            <Crest value={world.identity} />
+            <span>
+              <small>
+                Chronicle <ChevronRightIcon size={12} />
+              </small>
+              <strong>{stage.name}</strong>
+              <i>
+                <i style={{ width: (next ? (100 * stats.total) / next.at : 100) + '%' }} />
+              </i>
+            </span>
+          </button>
+          <div className="stats" role="group" aria-label="All recorded activity">
             <Stat icon="sprout" value={stats.total} label="Contributions" />
             <Stat icon="sun" value={stats.active} label="Active days" />
             <Stat icon="flame" value={stats.best} label="Longest streak" />
           </div>
           <button
             className="action export"
+            aria-label="Export"
             disabled={busy}
             aria-haspopup="dialog"
             onClick={() => setModal('export')}
           >
             <DownloadIcon size={19} />
-            Export
+            <span>Export</span>
           </button>
         </div>
         <div className="hints" aria-hidden="true">
@@ -235,15 +281,29 @@ export default function App() {
       <p className="sr-only" aria-live="polite">
         {busy
           ? 'Fetching the contribution calendar'
-          : (example ? 'Example world ' : 'GitHub world ') +
+          : provenance[selection.source] +
+            ' ' +
             name +
             ', ' +
             stats.total +
-            ' contributions'}
+            ' recorded contributions in the ' +
+            stage.name}
       </p>
       {modal === 'guide' && <Guide close={close} />}
-      {modal === 'examples' && (
-        <Examples current={selection.example} pick={showExample} close={close} />
+      {modal === 'examples' && <Examples current={selection} pick={choose} close={close} />}
+      {modal === 'chronicle' && (
+        <Chronicle
+          world={world}
+          selection={selection}
+          name={name}
+          close={() => {
+            celebrate([])
+            close()
+          }}
+          discoveries={discoveries}
+          update={setSelection}
+          onForget={() => choose(sample('steady'))}
+        />
       )}
       {modal === 'export' && <Export scene={scene} close={close} />}
     </div>

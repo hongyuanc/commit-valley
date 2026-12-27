@@ -604,6 +604,7 @@ footer {
   position: fixed;
   inset: 0;
   padding: 0;
+  scroll-padding-top: 98px;
   max-height: calc(100dvh - 60px);
   width: min(calc(100vw - 36px), 458px);
   color: var(--ink);
@@ -630,9 +631,31 @@ footer {
 .modal-inner {
   display: flex;
   flex-direction: column;
-  padding: 28px 28px 32px;
+  padding: 0 28px 32px;
   gap: 18px;
   font-size: 15px;
+}
+.modal-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 28px 0 10px;
+  margin-bottom: -10px;
+  background: var(--paper);
+}
+.modal-heading .close {
+  right: -14px;
+}
+.modal-heading .sections {
+  margin-top: 16px;
+}
+.modal.chronicle {
+  scroll-padding-top: 140px;
+}
+@media (max-height: 440px) {
+  .modal-heading {
+    position: relative;
+  }
 }
 .modal h2 {
   font-size: 42px;
@@ -673,19 +696,10 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
-.examples {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
 .examples button {
   border: 2px solid transparent;
-  background: none;
   border-radius: 12px;
-  justify-content: flex-start;
-  gap: 16px;
   text-align: left;
-  padding: 9px 15px;
 }
 .examples button:hover {
   background: #f2ead0;

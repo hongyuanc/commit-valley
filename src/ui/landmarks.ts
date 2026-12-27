@@ -59,7 +59,15 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 })
-export function span({ days }: Chapter) {
+const withYear = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+export const fullDate = (date: string) => withYear.format(new Date(date))
+
+export function span({ days }: Pick<Chapter, 'days'>) {
   const start = days[0].date
   const end = days.at(-1)!.date
   const startYear = start.slice(0, 4)

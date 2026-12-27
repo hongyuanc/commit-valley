@@ -5,42 +5,42 @@ export function Guide({ close }: { close: () => void }) {
   return (
     <Modal title="How it works" close={close}>
       <p>
-        Enter a public GitHub username to grow a valley from the last 365 days of contributions. You
-        can also explore six offline examples.
+        Generate a valley with a GitHub username, or choose an offline example. Your first visit
+        brings in the last 365 days.
       </p>
       <div className="guide-row">
-        <Mini kind="blossom" />
+        <Mini kind="camp" />
         <div>
-          <strong>Every day leaves a mark</strong>
+          <strong>From campsite to empire</strong>
           <p>
-            Quiet days grow grass. Active days add flowers. Longer breaks make room for woodland and
-            more water along the shore.
-          </p>
-        </div>
-      </div>
-      <div className="guide-row">
-        <Mini kind="mill" />
-        <div>
-          <strong>Four weeks at a time</strong>
-          <p>
-            Select a landmark and slide across its green strip to inspect each day. Busy stretches
-            bring workshops and longer streaks widen the roads.
+            Contributions expand your land. Seven active days plant wheat, a seven-day streak builds
+            a bridge, and a single day with 50 contributions reveals an observatory.
           </p>
         </div>
       </div>
       <div className="guide-row">
         <Mini kind="keep" />
         <div>
-          <strong>Your hilltop tells the story</strong>
+          <strong>Open the Valley Chronicle</strong>
           <p>
-            A new valley starts with a treehouse. Big bursts can reveal an observatory. Reach 1,000
-            contributions over at least 110 active days to unlock your region’s grand landmark.
+            Check your next milestone or add earlier years in History. At 1,000 contributions and
+            100 active days you’ll earn a castle.
+          </p>
+        </div>
+      </div>
+      <div className="guide-row">
+        <Mini kind="blossom" />
+        <div>
+          <strong>Come back in any season</strong>
+          <p>
+            Generate again to refresh the valley. This browser remembers each handle’s best daily
+            counts. Save a copy or forget a world in History.
           </p>
         </div>
       </div>
       <p className="soft">
-        Drag to pan, scroll or pinch to zoom. With the map focused, use the arrow keys, +, − and 0
-        to reset.
+        Pick a landmark to explore the latest 365 days. Drag to pan, scroll or pinch to zoom. With
+        the map focused, use the arrow keys, +, − and 0 to reset.
       </p>
       <button className="action green" onClick={close}>
         Explore the valley

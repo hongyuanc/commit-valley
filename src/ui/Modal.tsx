@@ -3,10 +3,14 @@ import { XIcon } from '@primer/octicons-react'
 
 export function Modal({
   title,
+  variant = '',
   children,
+  tabs,
   close,
 }: {
   title: string
+  variant?: string
+  tabs?: ReactNode
   children: ReactNode
   close: () => void
 }) {
@@ -24,7 +28,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className="paper modal"
+      className={'paper modal ' + variant}
       aria-labelledby="dialog-title"
       onCancel={close}
       onClick={(event) => {
@@ -32,10 +36,13 @@ export function Modal({
       }}
     >
       <div className="modal-inner">
-        <button className="bare close" aria-label="Close" onClick={close}>
-          <XIcon size={22} />
-        </button>
-        <h2 id="dialog-title">{title}</h2>
+        <div className="modal-heading">
+          <button className="bare close" aria-label="Close" onClick={close}>
+            <XIcon size={22} />
+          </button>
+          <h2 id="dialog-title">{title}</h2>
+          {tabs}
+        </div>
         {children}
       </div>
     </dialog>

@@ -3,5 +3,6 @@ import '@fontsource/jersey-10/latin.css'
 import { Startup } from './ui/Startup'
 import './style.css'
 import './layout.css'
+import './chronicle.css'
 
 createRoot(document.getElementById('root')!).render(<Startup />)

@@ -1,15 +1,8 @@
 import { useState } from 'react'
 import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react'
 import type { World } from '../world/model'
-import { countLabel, dayAt, span, title } from './landmarks'
+import { countLabel, dayAt, fullDate, span, title } from './landmarks'
 import { Mini } from './icons'
-
-const dayFormat = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
 
 type Site = World['sites'][number]
 
@@ -41,7 +34,7 @@ export function Landmark({
   const day = hovered ?? selected
   function describe(index: number) {
     const { date, count } = days[index]
-    return dayFormat.format(new Date(date)) + ' · ' + countLabel(count)
+    return fullDate(date) + ' · ' + countLabel(count)
   }
   const summary = countLabel(chapter.total) + ' · ' + countLabel(chapter.active, 'active day')
   return (
@@ -59,7 +52,7 @@ export function Landmark({
           <strong>{title(kind)}</strong>
           <small>
             {earned
-              ? 'Earned ' + dayFormat.format(new Date(earned))
+              ? 'Earned ' + fullDate(earned)
               : kind === 'scaffold'
                 ? '100 active days + 1,000'
                 : 'Year in review'}

@@ -341,23 +341,24 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
     const foot = top + (h * site.at[1]) / HEIGHT
     const crown = foot - (h * (site.kind ? frames[site.kind][3] : site.height)) / HEIGHT
     const room = (size.width < 600 ? 157 : 174) + (site.reward || site.kind === 'scaffold' ? 30 : 0)
-    if (
-      size.width >= 540 &&
-      (compact || (size.height < room * 2 && foot + room > size.height && crown < room))
-    ) {
+    // Leave the entire pin visible above the roof. When neither side fits,
+    // dock the chapter at the opposite edge instead of clamping it over the site.
+    const above = crown - room - 20
+    const below = foot + 8
+    if (size.width >= 540 && (compact || (above < 9 && below + room > size.height))) {
       const pad = compact ? 9 : Math.min(85, (size.width - 510) / 2)
       return {
         x: center < size.width / 2 ? size.width - 252 - pad : pad,
         y: Math.max(9, (size.height - room) / 2),
       }
     }
-    let y = crown > room + 20 ? crown - room - 15 : foot + 8
+    let y = above >= 9 ? above : below
     // On a phone, use the open sky opposite the selected landmark.
     if (size.width < 600 && size.height - h > 130) {
       y = foot < size.height / 2 ? top + h + 3 : top - room
     }
     return {
-      x: clamp(center - 126, 8, size.width - 260),
+      x: center - 126,
       y: clamp(y, 9, size.height - room),
     }
   }

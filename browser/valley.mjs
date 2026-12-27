@@ -42,6 +42,8 @@ async function visitSites(page, native = false) {
     await page.touchscreen.tap(x + width / 2, y + height / 2)
     assert.equal(await page.locator('.note-title strong').innerText(), title)
     assert.equal(await site.getAttribute('aria-pressed'), 'true')
+    const note = await page.locator('#landmark').boundingBox()
+    assert.ok(note.y > y + height, 'The open chapter leaves the selected building visible')
     await button(page, 'Close landmark details').click()
   }
 }
@@ -281,6 +283,17 @@ async function reducedEmbed(page) {
   }
 }
 
+async function shortWindow(page) {
+  await page.setViewportSize({ width: 960, height: 600 })
+  await page.goto(base + '?example=legacy&theme=sakura')
+  await page.locator('.chronicle-open').click()
+  await button(page, 'View all achievements').click()
+  await button(page, 'Find Scroll archive on the map').click()
+  const archive = await page.locator('.pin').boundingBox()
+  const note = await page.locator('#landmark').boundingBox()
+  assert.ok(note.x + note.width < archive.x, 'The note moves away from the small island')
+}
+
 async function picker(page) {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(base + '?example=legacy&theme=neon')
@@ -296,6 +309,13 @@ async function picker(page) {
   const dock = await page.locator('.dock').boundingBox()
   assert.ok(bounds.y >= header.y + header.height + 3)
   assert.ok(dock.y >= bounds.y + bounds.height)
+  await page.locator('.chronicle-open').click()
+  await button(page, 'View all achievements').click()
+  await button(page, 'Find Data archive on the map').click()
+  const note = await page.locator('#landmark').boundingBox()
+  const tools = await page.locator('.tools').boundingBox()
+  assert.ok(note.x + note.width + 10 <= tools.x, 'The note clears the zoom controls')
+  await page.keyboard.press('Escape')
   const picker = page.locator('.selection')
   await picker.click()
   const option = (name) => page.locator('.examples button').filter({ hasText: name })
@@ -468,6 +488,7 @@ for (const engine of [chromium, webkit]) {
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
+    await check('keep landmark notes clear of small islands in short windows', shortWindow)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check(
       'fit 2× on a laptop and compare a single burst with every Friday in the picker',

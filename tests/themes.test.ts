@@ -7,7 +7,7 @@ import { art, inks, emblems } from '../src/art/symbols'
 import { frames, type Sprite } from '../src/art/atlas'
 import { preferredTheme, rememberTheme } from '../src/data/appearance'
 import { readSnapshot, serialize } from '../src/data/history'
-import { rewardName, title, district, expansion } from '../src/ui/naming'
+import { rewardName, title, district, expansion, motifs, paintedIcon } from '../src/ui/naming'
 import { catalog, stages } from '../src/world/progression'
 import { regions } from '../src/world/regions'
 import { themes } from '../src/world/themes'
@@ -71,6 +71,11 @@ it('provides a distinct crest and a complete set of local names and colors for e
   for (const theme of themes) {
     const names = catalog.map((item) => rewardName(item.id, theme))
     expect(new Set(names).size).toBe(catalog.length)
+    for (const { id } of catalog) {
+      // Painted rewards and an orchard pin represent a group or plot.
+      if (!paintedIcon(id) && id !== 'orchard')
+        expect(title(motifs[id], theme)).toBe(rewardName(id, theme))
+    }
     for (const label of [
       ...names,
       ...stages.map((stage) => expansion(stage, theme)),

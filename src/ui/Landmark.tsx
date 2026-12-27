@@ -1,6 +1,6 @@
 import { rewardName } from './naming'
 import { findReward } from '../world/progression'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react'
 import type { World } from '../world/model'
 import { countLabel, dayAt, fullDate, requirement, span, title } from './landmarks'
@@ -52,7 +52,7 @@ export function Landmark({
       role="group"
       aria-label={name + ' · ' + summary}
       className="note paper"
-      style={{ left: x, top: y }}
+      style={{ '--chapter-x': x + 'px', top: y } as CSSProperties}
     >
       <div className="note-title">
         {kind ? (

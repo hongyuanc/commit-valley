@@ -14,6 +14,7 @@ import { HEIGHT, WIDTH, type World } from '../world/model'
 import { type Scene } from '../render/scene'
 import { FPS } from '../render/ambient'
 import { Mini } from './icons'
+import { targets, screenX } from './targets'
 import { clamp, home, maxZoom, minZoom, move, zoomAt, type Size } from './Camera'
 import { countLabel, span, title } from './landmarks'
 
@@ -117,9 +118,13 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
   const world = scene.world
   // Fit the whole silhouette and reserve space for desktop controls. Prefer
   // integer device pixels where a small adjustment suffices.
-  const reserve =
-    size.width > 800 && window.innerWidth > window.innerHeight
-      ? Math.max(118, 118 + Math.max(0, size.width - 1175) * 0.14)
+  const landscape = window.innerWidth > window.innerHeight
+  const compact =
+    window.innerWidth >= 540 && window.innerHeight < (window.innerWidth <= 800 ? 700 : 600)
+  const reserve = compact
+    ? 116
+    : size.width > 800 && landscape
+      ? 118 + Math.max(0, size.width - 1175) * 0.14
       : 0
   const available = size.width - reserve
   const limit = Math.min(available / WIDTH, size.height / HEIGHT)
@@ -131,7 +136,6 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
   const h = Math.round(image.height * zoom)
   const left = Math.round((size.width - w) / 2 + x)
   const top = Math.round((size.height - h) / 2 + y)
-  const sx = (site: Site) => (world.mirrored ? WIDTH - site.at[0] : site.at[0])
 
   useLayoutEffect(() => {
     setCamera(home)
@@ -163,7 +167,12 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
 
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      if (
+        e.key !== 'Escape' ||
+        e.target instanceof HTMLInputElement ||
+        document.querySelector('dialog[open]')
+      )
+        return
       if (selected) select(null)
       else if (focus) onFocus()
       else setCamera(home)
@@ -263,8 +272,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
       >
         <div className="map" style={{ left, top, width: w, height: h }}>
           <Drawing key={world.seed} scene={scene} playing={playing} />
-          {world.sites.map((site) => {
-            const [, , sw, sh] = frames[site.kind]
+          {targets(world, w, h).map(({ site, x, y, width, height }) => {
             const label =
               title(site.kind) + ', ' + span(site.chapter) + ', ' + countLabel(site.chapter.total)
             return (
@@ -273,12 +281,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
                 className="site"
                 aria-label={label}
                 aria-pressed={selected === site}
-                style={{
-                  left: (sx(site) / WIDTH) * 100 + '%',
-                  top: (site.at[1] / HEIGHT) * 100 + '%',
-                  width: (sw / WIDTH) * 100 + '%',
-                  height: (sh / HEIGHT) * 100 + '%',
-                }}
+                style={{ left: x, top: y, width, height }}
                 onClick={(e) => {
                   if (e.detail === 0 || !dragged.current) select(selected === site ? null : site)
                 }}
@@ -297,7 +300,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
       {selected && (
         <Note
           site={selected}
-          x={clamp(left + (w * sx(selected)) / WIDTH - 126, 8, size.width - 260)}
+          x={clamp(left + (w * screenX(world, selected.at[0])) / WIDTH - 126, 8, size.width - 260)}
           y={clamp(
             anchor > 132 ? anchor - 126 : top + (h * selected.at[1]) / HEIGHT + 6,
             8,
@@ -306,7 +309,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
           close={() => select(null)}
         />
       )}
-      {!focus && zoom === 1 && !selected && (
+      {!focus && zoom === 1 && !selected && size.height - h > 92 && (
         <div className="touch-help" aria-hidden="true">
           Tap a landmark · Pinch to zoom
         </div>

@@ -202,14 +202,14 @@ export default function App() {
         <div className="dock paper">
           <button
             className="selection bare"
-            aria-label={name + ' · Choose example world'}
             onClick={() => setModal('examples')}
             aria-haspopup="dialog"
           >
             <Mini kind={example?.icon ?? world.sites[0].kind} size={48} />
             <span>
               <small>{example ? 'Example world' : 'GitHub world'}</small>
-              <strong>{name}</strong>
+              <strong title={name}>{name}</strong>
+              <span className="sr-only"> · Choose example world</span>
             </span>
             <ChevronDownIcon size={18} />
           </button>

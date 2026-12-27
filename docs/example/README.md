@@ -1,6 +1,6 @@
 # A valley in a README
 
-These are the six unmodified downloads of **Steady builder**, a fictional calendar. The replay below uses the **Evolution** ZIP option. A browser with reduced motion enabled can show the finished village immediately.
+The six Meadow examples below are unmodified downloads of **Steady builder**, a fictional calendar. The replay below uses the **Evolution** ZIP option. A browser with reduced motion enabled can show the finished village immediately.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png">
@@ -74,5 +74,7 @@ The [1120 × 604 SVG](./commit-valley.svg) uses colored paths and discrete anima
 ```markdown
 ![My Commit Valley adventurer card](./commit-valley-card.png)
 ```
+
+Try the same calendar as a [Sakura card](./commit-valley-sakura-card.png) or [Neon card](./commit-valley-neon-card.png). Their 19 discovery dates and 2,469 growth points match Meadow. The theme in the filename keeps the three downloads separate.
 
 The card includes the handle, world name and statistics. Check them before posting. The replay at the top of this page is [1280 × 768](./commit-valley-evolution.gif). The [finished village](./commit-valley-evolution-still.png) has the same dimensions.

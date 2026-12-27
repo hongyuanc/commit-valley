@@ -6,11 +6,11 @@ Start with a path, a patch of grass and a place to put the door. From above, a p
 
 ## The size of a village
 
-The mill has turning sails, the forge a single warm opening and the inn a red roof. The hilltop keep has a gate, a low tower and one flag. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse.
+The mill has turning sails, the forge a single warm opening and the inn a red roof. The hilltop keep has a gate, a low tower and one flag. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse. [Sakura and Neon](./theme-art.md) share the same ground plan.
 
-| A lakeside village                                                          | An island colony                                                          |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| ![The path follows the water around a fishing village](./images/casual.png) | ![Rope bridges link three hills and a little harbor](./images/bursts.png) |
+| A lakeside village                                           | An island colony                                                           |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| ![A path and market flank a small lake](./images/casual.png) | ![Two bridges connect the hills of the island colony](./images/bursts.png) |
 
 ![A small keep and a stone bridge below a mountain ridge](./images/busy.png)
 
@@ -20,7 +20,7 @@ The editable raster masters live in [meadow.png](../src/art/meadow.png), [landma
 
 1. Draw on the native grid with fully opaque or transparent sprite pixels. Keep the highlight on the upper left, chromatic outlines and cooler shadows. Use 2:1 diagonals on the ground. Check the silhouette against both grass and sky.
 2. Update the atlas rectangle and any sockets for flags, turning wheels, lights or smoke. A new building also needs a wall height in [the measurement script](../scripts/footprints.ts). Exclude eaves and antennae from the wall base.
-3. Run `npm run art:measure`. This checks alpha on all four sheets and rewrites [the foundation contours](../src/art/foundations.ts). Commit those contours alongside any changed artwork. Run `npm test` and check the production preview.
+3. Run `npm run art:measure`. This checks alpha on four sheets per theme and rewrites [the foundation contours](../src/art/foundations.ts). Commit those contours alongside any changed artwork. Run `npm test` and check the production preview.
 4. Inspect both orientations and the edge of the narrowest island at **1:1** and at a larger zoom. A roof may project over water or sky. The entire wall base needs turf beneath it. Check a busy and a quiet example. Use the Export slider to inspect individual frames, then play the loop at normal speed.
 
 ## Where the pixels meet
@@ -31,6 +31,8 @@ The [renderer](../src/render/scene.ts) composites the world at **560 × 302**. E
 
 [Bridge geometry](../src/world/bridges.ts) projects a perpendicular in ground space. Both rails, the deck, walking feet and the Chronicle pin follow a single curve. Fill every column between the rails and finish the deck on solid ground at both ends. [Rails](../src/render/bridges.ts) pass in front of a walker's feet and behind nearer rooftops.
 
+Decorated exports place a 640 × 360 sky at its native resolution. The Adventurer Card and Evolution frames use the same [themed trim](../src/export/mount.ts) and [crest](../src/art/crest.ts) as their previews.
+
 The [camera](../src/ui/Camera.ts) chooses whole device-pixel scales for the artwork whenever it fits. **1:1** displays each grid cell on one device pixel. The smallest overview can discard samples when a screen is narrower than the scene. Use the native control for inspection. Other image viewers can resize a downloaded picture independently.
 
 ## Motion and export
@@ -39,7 +41,7 @@ The loop has 144 poses over 12 seconds. The windmill sails are drawn on the grid
 
 ## Art provenance
 
-The early source drawings were made for this project with the built-in OpenAI image generator. It did not expose a model ID or a price estimate. The initial drawings were cropped, sampled to game resolution, mapped onto a coordinated palette and given darkened edges. The current keep, citadel, observatory, lighthouse, clock hall, forge and boathouse were drawn directly on the native grid during a later simplification pass. Terrain, roads, crops, bridges, shading and much of the motion are drawn in code.
+The early source drawings were made for this project with the built-in OpenAI image generator. It did not expose a model ID or a price estimate. The initial drawings were cropped, sampled to game resolution, mapped onto a coordinated palette and given darkened edges. The current keep, academy, observatory, lighthouse, clock hall, forge and boathouse were drawn directly on the native grid during a later simplification pass. Terrain, roads, crops, bridges, shading and much of the motion are drawn in code.
 
 The source prompts below document the exploration, including discarded large palaces. Use the checked-in village and the proportions above as the reference for future work. No image service is involved at runtime.
 

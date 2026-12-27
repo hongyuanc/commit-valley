@@ -19,4 +19,4 @@ Meadow is a warm morning in a small medieval valley. Use an elevated isometric c
 
 Frame one focal landmark with smaller neighborhoods. Compose farm edges, clusters of woodland, water and winding paths around it. Leave room to walk between buildings. Place shadows at the foot of objects and sort by ground contact. Avoid visible contribution grids, identical rows, uniform noise, anonymous cubes or borrowed game assets.
 
-Review changes in a running browser at phone and desktop sizes. Compare examples across activity levels, zoom in for seams, inspect overlaps and check a full animation loop. Test reduced motion, keyboard navigation and a downloaded image in an actual image element. Keep other themes on the roadmap until Meadow stands on its own.
+Review changes in a running browser at phone and desktop sizes. Compare examples across activity levels, zoom in for seams, inspect overlaps and check a full animation loop. Test reduced motion, keyboard navigation and a downloaded image in an actual image element. Check Meadow, Sakura and Neon with the same calendar. A skin change must keep all sites, growth, trophy dates and selected chapters intact.

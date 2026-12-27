@@ -1,10 +1,10 @@
-# Working on Meadow
+# Working on Commit Valley
 
 ## Run the app
 
 Use Node.js 22.13 or later. Keep both Vite servers bound to loopback. A fresh checkout needs `npm ci`. Start the development server with `npm run dev`. Its default address is [127.0.0.1:5173](http://127.0.0.1:5173/).
 
-The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. Links refer to the local instance. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
+The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. Combine either with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. Links refer to the local instance. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
 
 ## Follow a calendar
 
@@ -43,24 +43,52 @@ With `COMMIT_VALLEY_GITHUB_TOKEN` set in an ignored `.env.local`, the Vite serve
 
 The record can span disjoint years. Merging by maximum makes refreshing idempotent and preserves rewards if a date leaves the rolling window. A missing date breaks a streak. The record can include work later removed from a public calendar. The History tab shows both totals and offers removal. When storage is blocked, the current tab keeps a temporary record and offers a file backup.
 
-A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar` and `record`. Each sequence consists of runs of the form `[firstDate, counts]`. Keep runs chronological and start a new run after a gap. The loader checks the handle, bounds, year length and chronology, then merges the current calendar into the archive. The file preserves the inputs. The installed renderer interprets them, so keep an exported image to preserve a specific revision of the artwork. Importing a file cannot change a live GitHub record.
+A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `record` and an optional `theme`. Old files and unknown themes open in Meadow. Each sequence consists of runs of the form `[firstDate, counts]`. Keep runs chronological and start a new run after a gap. The loader checks the handle, bounds, year length and chronology, then merges the current calendar into the archive. The file preserves the inputs. The installed renderer interprets them, so keep an exported image to preserve a specific revision of the artwork. Importing a file cannot change a live GitHub record.
 
 ### Generation and rewards
 
-Meadow uses [generator version 4](../src/world/version.ts). The geographic seed is a hash of `meadow:2:` and the lowercase handle. The second-generation geography stays stable across later revisions. The complete fingerprint also includes generation version, recorded dates, recent dates and counts. Keep calendar processing and world generation independent of the camera, locale, global randomness and frame duration.
+All three skins use [generator version 5](../src/world/version.ts). The geography comes from a hash of `meadow:2:` and the lowercase handle. This preserves the regional identity of old records. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
 
-At 0, 25, 100, 500, 1,000 and 2,500 contributions, the territory becomes a Homestead, Settlement, Village, Town, Kingdom and Empire respectively. The following requirements are evaluated against the record. Dates mark first attainment.
+The [growth rules](../src/world/progression.ts) run in chronological order. Each active day earns 5, 6, 7, 8, 9 or 10 points at 1, 2, 4, 8, 16 or 31 contributions respectively. Add 10 for every distinct active week after the first and 20 for every distinct active month after the first. Weeks start at midnight on Monday UTC. A break never costs points. The first date that meets every requirement becomes the discovery date.
 
-| Activity            | Rewards                                                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Total contributions | 1 campsite, 10 cottage, 25 kitchen garden, 100 market stall, 250 blacksmith, 500 town fountain, 1,000 fortified harbor, 2,500 royal airship, 5,000 imperial citadel                |
-| Active days         | 7 wheat farm, 30 sheep pasture, 50 windmill                                                                                                                                        |
-| Longest streak      | 7 wooden bridge, 14 watchtower, 30 grand stone bridge, 100 sky dragon                                                                                                              |
-| Concentrated work   | 50 in a day for an observatory. 250 total and ten days with at least ten each for the grand forge.                                                                                 |
-| Sustained work      | Six Monday-based UTC weeks with at least three active days each for an apple orchard. Six active months for a guild quarter. Ten active calendar years for the ancient world tree. |
-| Hilltop castle      | 1,000 total and 100 active days. Scaffolding appears from 800 total and 80 active days while the goal is unfinished, unless a citadel already stands.                              |
+The six stages are Homestead at 0, Hamlet at 75, Village at 300, Township at 700, Flourishing Valley at 1,400 and Grand Valley at 2,600 growth points. The 22 rewards have shared IDs and [themed names](../src/ui/naming.ts).
 
-Upgrades keep earlier achievement dates. The collection directs a player to the current visible form when a pin is available. Thirteen recent chapters of 28 days, with one extra day in the last chapter, supply the date strips. Earned dates and pins connect the long record to these recent landmarks. [Seasonal details](../src/world/season.ts) include the harvest at seven active days and brass lanterns at an average of eight contributions per active day.
+| Requirement                                 | Meadow             | Sakura           | Neon                 |
+| ------------------------------------------- | ------------------ | ---------------- | -------------------- |
+| 1 active day                                | Campsite           | Thatch shelter   | Landing dome         |
+| 5 active days                               | First cottage      | First cedar home | First capsule home   |
+| 3 active weeks                              | Wooden bridge      | Cedar bridge     | Steel catwalk        |
+| Best streak of 5 days                       | Watchtower         | Cedar lookout    | Sensor tower         |
+| 7 active days                               | Wheat farm         | Rice paddy       | Solar array          |
+| 75 points                                   | Kitchen garden     | Tea garden       | Hydroponic garden    |
+| 10 active weeks                             | Apple orchard      | Persimmon grove  | Lantern grove        |
+| 18 active days                              | Sheep pasture      | Spotted deer     | Service robots       |
+| 300 points                                  | Market stall       | Fruit stall      | Ramen cart           |
+| 30 active days                              | Windmill           | Rice mill        | Wind turbine         |
+| 4 active months and 300 points              | Observatory        | Star pavilion    | Radio telescope      |
+| 18 active weeks                             | Blacksmith         | Charcoal smithy  | Repair shop          |
+| 20 active weeks                             | Guild quarter      | Bell shrine      | Mech workshop        |
+| 26 active weeks                             | Stone bridge       | Vermilion bridge | Light bridge         |
+| 8 active months and 18 active weeks         | Artisan forge      | Blade workshop   | Plasma foundry       |
+| 700 points                                  | Town fountain      | Bamboo fountain  | Hologram fountain    |
+| 7 active months and 900 points              | Fishing village    | Fishing hamlet   | Freight harbor       |
+| 1,400 points and 80 active days             | Hilltop castle     | Mountain keep    | Command station      |
+| 40 active weeks in any 52 consecutive weeks | Sky dragon         | Jade dragon      | Mecha dragon         |
+| 2,600 points                                | Valley airship     | Lantern airship  | Cargo zeppelin       |
+| 24 active months and 1,400 points           | Lakeside academy   | Scroll archive   | Data archive         |
+| 10 active calendar years                    | Ancient world tree | Ancient cherry   | Ancient network tree |
+
+A construction site appears at 1,120 growth points and 64 active days, until the hilltop landmark is complete. The first home remains on the map. The archive occupies an island of its own. Upgrades retain the original achievement dates. Pins point to the currently visible form.
+
+Thirteen chapters of 28 days, with an extra day in the last chapter, supply the date strips. Trophies earned within the last 365 days can jump straight to their day. [Seasonal details](../src/world/season.ts) include a harvest after seven active days and lamps at an average of eight contributions per active day.
+
+### Changing themes
+
+The [theme switcher](../src/ui/ThemeSwitch.tsx) updates the scene in place. It preserves the live record, active day, focus targets and animation phase. An explicit choice saves `commit-valley/theme` independently of calendar storage. A valid URL theme takes priority for that view. Importing a file selects its own theme without changing the saved preference.
+
+[The scene](../src/render/scene.ts) uses the selected atlas, shadows, fields, lights and actors for both preview and export. Each replay checkpoint passes the same theme into the generator. Keep terrain, chapter order, placements and reward logic independent of presentation. See the [theme art guide](./theme-art.md) for sheet layouts and provenance.
+
+The loader keeps each [picture](../src/render/picture.ts) in memory for the lifetime of the page. The map, SVG thumbnails and trophy notes reuse the same image. The six [skies](../src/render/skies.ts) load independently so an unavailable backdrop can be retried without disabling transparent exports. All image encoders ship with the page. After the artwork and fonts load, the open tab can change skins, import a record and export every format with the server disconnected.
 
 ## Review a change
 
@@ -76,12 +104,12 @@ npm run preview
 
 The browser suite uses the built bundle, an ephemeral loopback port, local art and simulated API responses. Rebuild after editing the source. The last command starts a separate server for checking the production bundle with live calendar requests.
 
-1. **Start offline.** Open Newcomer, Weekend maker, Power coder and Old timer. Compare Garden keeper and Stargazer at exactly 1,500 contributions. Check that their different streaks affect the bridges.
-2. **Trace a date.** Pick the hilltop castle in Steady builder. The chapter containing September 24, 2025 runs from September 10 to October 7. Check hover, keyboard selection, Home, End, Escape, dialog focus restoration and touch. Follow a bridge pin from the collection.
+1. **Start offline.** Open Newcomer, Weekend maker, Power coder and Old timer. Compare Garden keeper and Stargazer at exactly 1,500 contributions. Compare 20,000 contributions on one day with 52 Fridays. Switch themes at the same position. Compare the names, trophies and dates.
+2. **Trace a date.** Pick the hilltop castle in Steady builder. The chapter containing July 29, 2025 runs from July 16 to August 12. Check hover, keyboard selection, Home, End, Escape, dialog focus restoration and touch. Follow a bridge pin from the collection.
 3. **Walk the map.** Try `1` at native pixels, `0` to reset, both bridge directions, minimum zoom on a small phone, a drag and a pinch. Review an entire 12-second loop, especially the bridge feet, turning sails, contact shadows, flags and flying rewards. See the [art guide](./art.md) before changing sprite geometry.
 4. **Check failure and recovery.** Block a sprite sheet twice and retry. A failed sky image should leave transparent cutouts available. Check malformed input, a missing public handle, offline lookup and keyboard return to the last good village.
 5. **Go online.** Load a public handle and check its source label. Add a previous year, including a leap year. Verify the distinct-date total, save JSON, load it through the picker without the network and compare the pixels. Only forget a test record.
-6. **Try the downloads.** Preview all six files in an image element with external requests blocked. Check 144 frames at 12 fps, the loop boundary, the first SVG frame with animation stripped and the last completed Evolution checkpoint. The optional ZIP should choose its still under reduced motion. Try the [README example](./example/README.md).
+6. **Try the downloads.** Preview all six files per theme in an image element with external requests blocked. Check 144 frames at 12 fps, the loop boundary, the first SVG frame with animation stripped and the last completed Evolution checkpoint. The optional ZIP should choose its still under reduced motion. Try the [README example](./example/README.md).
 
 ### Verification boundaries
 

@@ -6,6 +6,14 @@ The loose art began as original transparent sheets from the built-in image gener
 
 Run `npm run art:measure` after a sprite change. It checks hard edges and records column-by-column ground contact. The generator checks all three shapes when choosing a plot. The renderer paints the shadow of the actual building on that plot.
 
+## Making the three skins fit
+
+Sakura draws on premodern Japanese mountain villages. Look for cedar homes, a scroll archive, lanterns, cherry petals and deer. Neon trades the grassy banks for industrial platforms. It has rooftop signals, cargo craft, service robots and a light bridge. Both use the same 2:1 projection as [Meadow](./art.md).
+
+Keep the [bridge curve](../src/world/bridges.ts), traveler feet and trophy pin together. Align lights, mill rotors and water wheels at native resolution. A lamp belongs on an eave and a cast shadow begins at the lowest opaque wall pixel. Keep building scale modest even in Grand Valley. Use more neighborhoods to show age.
+
+The [reward table](./development.md#generation-and-rewards) lists all 22 shared thresholds. Compare the original downloads of [Sakura](./example/commit-valley-sakura-card.png) and [Neon](./example/commit-valley-neon-card.png). The card and in-app crest share their paint code.
+
 ## Sakura homes and town buildings
 
 ```text

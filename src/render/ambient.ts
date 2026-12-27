@@ -1,6 +1,7 @@
 import { frames, type Sprite } from '../art/atlas'
-import { bank } from '../world/land'
-import type { Land, Point, Prop } from '../world/model'
+import { bank, onLand } from '../world/land'
+import { boat, angler } from './harbor'
+import type { World, Point, Prop } from '../world/model'
 import { grain } from '../world/random'
 import { box, oval, type Pen } from './pixels'
 
@@ -46,13 +47,15 @@ const stack: Partial<Record<Sprite, number>> = {
   smithy: -6,
   thatch: 5,
   gables: 7,
+  watermill: 8,
+  lighthouse: 10,
   cabin: -6,
 }
 export function smoke(p: Pen, prop: Prop, t: number) {
   const [x, y] = prop.at
   const offset = stack[prop.kind]
   if (offset === undefined || (prop.kind !== 'cabin' && x % 4 === 0)) return
-  const h = frames[prop.kind][3]
+  const h = prop.kind === 'lighthouse' ? 48 : frames[prop.kind][3]
   for (let i = 0; i < 4; i++) {
     const phase = (t / 4 + i / 4 + x * 0.36) % 1
     const u =
@@ -105,31 +108,36 @@ function ducks(p: Pen, px: number, py: number, phase: number) {
   }
 }
 
-export function water(p: Pen, land: Land, t: number) {
-  const [px, py] = land.pond
+export function water(p: Pen, { land, identity }: World, t: number) {
+  const { south, river, pool, crossings } = land
+  if (!pool && !river) return
   const phase = (t * tau) / LOOP
-  for (let i = 0; i < 38; i++) {
-    const pond = i < 17
-    const y = pond
-      ? py - 12 + Math.floor(grain(i, 1, 0) * 23)
-      : 100 + Math.floor(grain(i, 2, 3) * 120)
+  const count = pool ? (pool.rx > 70 ? 70 : 22) : 42
+  for (let i = 0; i < count; i++) {
+    const y = pool
+      ? pool.at[1] + Math.round((grain(i, 1, 0) - 0.5) * pool.ry * 1.96)
+      : 97 + Math.floor(grain(i, 2, 3) * 128)
     const x =
-      (pond ? px : land.river[y]) +
-      Math.round((grain(i, 5, 4) - 0.5) * (pond ? 46 : 18) + Math.sin(phase * 2 + i) * 2)
+      (pool ? pool.at[0] : river!.center[y]) +
+      Math.round(
+        (grain(i, 5, 4) - 0.5) * (pool ? pool.rx * 1.88 : 19) + Math.sin(phase * 2 + i) * 2,
+      )
     const light = Math.sin(phase * 3 + i * 13)
-    if (
-      bank(land, x, y) > -6 ||
-      light < 0 ||
-      (!pond && Math.abs(y - land.bridge[1]) < 10) ||
-      (pond && x > px + land.poolSize - 21)
-    )
-      continue
+    if (light < 0 || !onLand(land, x, y) || bank(land, x, y) > -6) continue
+    if (crossings.some((c) => Math.abs(y - (c.from[1] + c.to[1]) / 2) < 11)) continue
+    if (pool && Math.abs(x - pool.at[0]) > pool.rx - 30 && Math.abs(y - pool.at[1]) < 11) continue
     box(p, x - 2, y, Math.ceil(light * 5), 1, light < 0.5 ? '#69dded' : '#c9ffff')
     if (light > 0.96 && i % 3 === 0) box(p, x, y - 1, 1, 3, '#fcfff8')
   }
-  const { south, river } = land
+  if (pool)
+    ducks(p, pool.at[0] - (pool.rx > 70 ? 42 : 0), pool.at[1] + (pool.rx > 70 ? 13 : 0), phase)
+  if (pool && land.kind === 'lake') {
+    angler(p, pool.at, pool.rx, phase)
+    boat(p, pool.at, identity, phase)
+  }
+  if (!river) return
   for (let i = 0; i < 26; i++) {
-    const x = river[238] + Math.round((grain(i, 1, 21) - 0.5) * 17)
+    const x = river.falls + Math.round((grain(i, 1, 21) - 0.5) * 17)
     const y = south[x]
     if (bank(land, x, y) > -3) continue
     const u = (t * 1.5 + i * 0.167) % 1
@@ -137,11 +145,11 @@ export function water(p: Pen, land: Land, t: number) {
   }
   for (let i = 0; i < 15; i++) {
     const u = (t / 2 + i * 0.151) % 1
-    const x = river[238] + (i % 2 ? 1 : -1) * (u * 18 + 4)
+    const x = river.falls + (i % 2 ? 1 : -1) * (u * 18 + 4)
     const y = 284 - 14 * Math.sin(u * Math.PI) * grain(i, 2, 4)
     p.globalAlpha = fade(1 - u)
     oval(p, x, y, (i % 3) + 1, 1, '#faffff')
   }
   p.globalAlpha = 1
-  ducks(p, px, py, phase)
+  ducks(p, river.bend[0], river.bend[1], phase)
 }

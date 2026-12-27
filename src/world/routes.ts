@@ -112,7 +112,13 @@ export function routes(land: Terrain, seed: number, year: Stats) {
       )
       street(lane, west, top, east)
       street(lane, top, [x + 4, y - 39], seat)
-      street(lane, front, [x - 7, y + 39], [x - 26, y + 43])
+      street(
+        lane,
+        front,
+        [x - 7, y + 39],
+        [x - 24, land.south[x - 24] - 14],
+        [x - 26, land.south[x - 26] - 8],
+      )
       street(lane, left, [x - 105, 113], [x - 61, 111], top)
       if (year.active > 20) {
         street(lane, left, [141, 186], [x - 94, 201], front)
@@ -160,13 +166,13 @@ export function routes(land: Terrain, seed: number, year: Stats) {
       const [upper, lower] = crossings
       const [mx, my] = millDoor(land.river!)
       const bend: Point = [rng.int(91, 120), rng.int(146, 161)]
-      const junction: Point = [rng.int(309, 344), rng.int(149, 162)]
+      const junction: Point = [rng.int(323, 351), rng.int(149, 162)]
       const fork: Point = [rng.int(410, 441), rng.int(142, 158)]
       street(main, upper.to, [279, 120], junction, [hx + 26, 163], fork, [478, 136], [510, 158])
       street(lane, lower.to, [291, 191], [junction[0] - 13, 176], junction)
       street(lane, junction, [hx - 6, 128], seat)
       street(main, upper.from, bend, [119, 174], [lower.from[0] - 29, 181], lower.from)
-      street(3, [45, 153], bend, [mx - 35, my + 1], [mx - 15, my + 12], [mx, my + 3])
+      street(3, [45, 153], bend, [mx - 35, my + 1], [mx - 17, my + 6], [mx, my + 3])
       if (year.active > 17) street(lane, [291, 191], [347, 208], [394, 185], fork)
       break
     }

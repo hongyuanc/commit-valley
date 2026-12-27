@@ -1,6 +1,6 @@
 import { frames } from '../art/atlas'
 import type { Stats } from '../data/calendar'
-import { dry, reserved } from './lots'
+import { dry, reserved } from './land'
 import { WIDTH, type Field, type Prop } from './model'
 import { random } from './random'
 import type { Terrain } from './terrain'
@@ -21,6 +21,7 @@ export function farms(land: Terrain, grid: Float32Array, props: Prop[], year: St
   }
   function fits(x: number, y: number, r: number) {
     if (!free(x, y)) return false
+    if (land.square && Math.abs(x - land.square[0]) < 132) return false
     if (
       fields.some(
         ({ at: [u, v], size }) => Math.abs(u - x) + 2 * Math.abs(v - y) < 2 * (size + r) + 4,

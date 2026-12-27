@@ -3,11 +3,19 @@ import type { Chapter, Stats } from '../data/calendar'
 import type { Region } from './regions'
 import { random } from './random'
 
-function seat(year: Stats): Sprite {
+export const capitalsByRegion: Record<Region, Sprite> = {
+  river: 'keep',
+  mountain: 'keep',
+  town: 'clockHall',
+  lake: 'lighthouse',
+  islands: 'skyPalace',
+  forest: 'palaceOak',
+}
+function seat(region: Region, year: Stats): Sprite {
   if (!year.total) return 'ruins'
   if (year.active < 14 && year.total < 80) return 'treehouse'
   if (year.peak >= 35 && year.active < 100) return 'observatory'
-  if (year.total >= 1000 && year.active >= 110) return 'keep'
+  if (year.total >= 1000 && year.active >= 110) return capitalsByRegion[region]
   if (year.total >= 350 || year.best >= 12) return 'hall'
   return 'chapel'
 }
@@ -18,7 +26,7 @@ const trees = ['blossom', 'ancient', 'spruce', 'apple', 'oak'] as const
 // Local trades occupy the best sites after the seat. A quiet year can
 // still tell you something about the people who once lived here.
 const trades: Record<Region, Sprite[]> = {
-  river: ['gables', 'mill', 'barn', 'tower'],
+  river: ['watermill', 'mill', 'barn', 'tower'],
   forest: ['treehouse', 'cabin', 'ruins', 'barn'],
   mountain: ['tower', 'mill', 'smithy', 'tower'],
   lake: ['inn', 'mill', 'cabin', 'market'],
@@ -36,9 +44,9 @@ export function landmarks(region: Region, year: Stats, spans: Chapter[], seed: n
     return rng.pick(fresh.length ? fresh : pool)
   }
   function choose(rank: number, chapter: Chapter): Sprite {
-    if (!rank) return seat(year)
+    if (!rank) return seat(region, year)
     if (region === 'town' && rank === 1) return year.total >= 350 ? 'fountain' : 'well'
-    if (rank === 1 && region === 'river') return year.total >= 40 ? 'gables' : 'ancient'
+    if (rank === 1 && region === 'river') return year.total >= 40 ? 'watermill' : 'ancient'
     if (rank === 1 && !year.total) return 'treehouse'
     if (rank === 1 && year.total < 100) return 'cabin'
     if (rank === 2 && year.total > 0 && year.total < 40) return 'tent'

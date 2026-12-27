@@ -1,19 +1,21 @@
 import { frames } from '../art/atlas'
 import { atlas, sheetFor } from './artwork'
 import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
+import { waterwheel } from './waterwheel'
 import { ground } from './ground'
-import { colorsFor, localAtlas } from './colors'
-import { flags, pennants } from './pennants'
+import { localAtlas } from './colors'
+import { flags, pennants, standard } from './pennants'
 import { oval, type Pen } from './pixels'
 import { frontRail } from './timber'
 import { birds, water, smoke, sails, LOOP } from './ambient'
+import { bunting } from './town'
 import { grazing } from './pasture'
 import { travelers, villager } from './villagers'
 
 function sprite(
   p: Pen,
   sheet: HTMLCanvasElement,
-  dyes: string[],
+  identity: World['identity'],
   { kind, at: [x, y], flip }: Prop,
   t: number | null,
   mask: boolean,
@@ -38,8 +40,9 @@ function sprite(
     h,
   )
   if (mask) p.globalCompositeOperation = 'source-over'
-  if (flags[kind] && t !== null) pennants(p, flags[kind], x - Math.floor(w / 2), y - h, dyes, t)
+  if (flags[kind] && t !== null) pennants(p, flags[kind], x - Math.floor(w / 2), y - h, identity, t)
   if (flip) p.restore()
+  if (kind === 'watermill' && t !== null) waterwheel(p, x + 17, y - 7, t)
   if (kind === 'mill' && t !== null) sails(p, [x - 6, y - 35], t)
 }
 
@@ -81,7 +84,7 @@ export type Scene = ReturnType<typeof makeScene>
 
 export function makeScene(world: World) {
   const sheet = localAtlas(atlas, world.region)
-  const dyes = colorsFor(world.region).flags
+  const { identity } = world
   const base = ground(world)
   const pen = base.getContext('2d')!
   const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
@@ -106,19 +109,24 @@ export function makeScene(world: World) {
     p.drawImage(base, 0, 0)
     if (mask) p.globalCompositeOperation = 'source-over'
     if (t !== null) {
-      water(p, world.land, t)
+      water(p, world, t)
       grazing(p, world.flock, t)
     }
     const people = t === null ? [] : travelers(world, t)
     let next = 0
     for (const prop of props) {
       while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
-      sprite(p, sheet, dyes, prop, t, mask)
+      sprite(p, sheet, identity, prop, t, mask)
+      if (t !== null && prop === world.sites[0] && prop.kind !== 'keep') {
+        const [x, y] = prop.at
+        standard(p, x - Math.floor(frames[prop.kind][2] / 2) + 2, y, identity, t)
+      }
       if (t !== null) smoke(p, prop, t)
     }
     while (next < people.length) villager(p, people[next++])
+    if (world.land.square && t !== null) bunting(p, world.land.square, t, identity.dyes)
     if (mask) p.globalCompositeOperation = 'destination-out'
-    frontRail(p, world.land.bridge)
+    for (const crossing of world.land.crossings) frontRail(p, crossing)
     p.restore()
   }
   return { world, draw }

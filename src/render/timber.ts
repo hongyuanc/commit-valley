@@ -1,3 +1,5 @@
+import type { Crossing } from '../world/terrain'
+import { deck } from '../world/routes'
 import type { Field, Point } from '../world/model'
 import { random } from '../world/random'
 import { box, line, oval, type Pen } from './pixels'
@@ -75,35 +77,76 @@ export function scarecrow(p: Pen, [x, y]: Point) {
   box(p, x - 1, y - 16, 3, 1, '#fff482')
 }
 
-export function drawBridge(p: Pen, [x, y]: Point) {
-  oval(p, x + 1, y + 3, 20, 8, '#12445b66')
-  // The south edge of each plank projects three pixels toward the left.
-  for (let v = -6; v <= 6; v++) {
-    for (let u = -20; u <= 20; u++) {
-      const lift = Math.round(4 * (1 - (u / 20) ** 2))
-      const a = x + u - Math.round(v / 2)
-      const b = y + v + Math.round(u / 4) - lift
-      if (v === 6) {
-        box(p, a, b, 1, 4, wood[0])
-        box(p, a, b, 1, 2, wood[1])
-      }
-      const plank = (u + 20) % 4
-      box(p, a, b - 1, 1, 2, plank === 0 ? '#a05836' : plank === 1 ? '#ffce78' : '#e39951')
+function railing(p: Pen, bridge: Crossing, near: boolean) {
+  const rope = bridge.style === 'rope'
+  const length = bridge.to[0] - bridge.from[0]
+  const posts = Math.round(length / (rope ? 10 : 8))
+  const side = near ? 1 : -1
+  const edge = (i: number): Point => {
+    const [x, y] = deck(bridge, i)
+    return [x - side * 3, y + side * 6]
+  }
+  for (let j = 0; j < posts; j++) {
+    const [x, y] = edge(j / posts),
+      [u, v] = edge((j + 1) / posts)
+    const h = rope ? 8 : 5
+    for (let k = 0; k < (rope ? 2 : 3); k++) {
+      line(p, [x, y - h + k], [u, v - h + k], wood[4 - 2 * k])
     }
   }
-  rail(p, [x - 17, y - 10], [x + 3, y - 9])
-  rail(p, [x + 3, y - 9], [x + 23, y])
+  for (let j = 0; j <= posts; j++) {
+    const [u, v] = edge(j / posts)
+    const end = j === 0 || j === posts
+    const h = rope ? (end ? 15 : 9) : 7
+    const w = end ? 4 : 3
+    box(p, u - 1, v - h, w, h + 2, wood[0])
+    box(p, u - 1, v - h, w - 1, h + 1, wood[2])
+    box(p, u - 1, v - h, w - 1, 1, wood[4])
+    if (end) {
+      box(p, u - 2, v - h - 1, 5, 2, wood[1])
+      box(p, u - 2, v - h - 1, 4, 1, wood[4])
+      if (rope) {
+        box(p, u - 1, v - 8, w, 2, '#5c4040')
+        box(p, u - 1, v - 8, w - 1, 1, '#ebc275')
+      }
+    }
+  }
 }
 
-export function frontRail(p: Pen, [x, y]: Point) {
-  rail(p, [x - 23, y + 1], [x - 3, y + 2])
-  rail(p, [x - 3, y + 2], [x + 17, y + 11])
+export function drawBridge(p: Pen, bridge: Crossing) {
+  const length = bridge.to[0] - bridge.from[0]
+  const rope = bridge.style === 'rope'
+  if (!rope) {
+    const [x, y] = deck(bridge, 0.5)
+    oval(p, x + 2, y + 7, Math.round(length / 2), 9, '#12445b66')
+  }
+  // The south edge of each plank projects three pixels toward the left.
+  for (let v = -6; v <= 6; v++) {
+    for (let u = 0; u <= length; u++) {
+      const [x, y] = deck(bridge, u / length)
+      const a = x - Math.round(v / 2),
+        b = y + v
+      if (v === 6) {
+        box(p, a, b, 1, rope ? 3 : 4, wood[0])
+        box(p, a, b, 1, 2, wood[1])
+      }
+      const plank = u % 4
+      box(p, a, b - 1, 1, 2, plank === 0 ? wood[1] : plank === 1 ? wood[4] : wood[3])
+      if (plank === 2 && Math.abs(v) === 4) box(p, a, b - 1, 1, 1, wood[1])
+    }
+  }
+  railing(p, bridge, false)
+}
+
+export function frontRail(p: Pen, bridge: Crossing) {
+  railing(p, bridge, true)
 }
 
 export function pier(p: Pen, [x, y]: Point, size: number) {
   const a = x + size - 3
+  const start = size > 70 ? -23 : -15
   for (let j = -4; j <= 4; j++) {
-    for (let i = -15; i <= 4; i++) {
+    for (let i = start; i <= 4; i++) {
       const b = y - Math.round(i / 3) + j
       const u = a + i + Math.round(j / 2)
       if (j === 4) {
@@ -114,7 +157,7 @@ export function pier(p: Pen, [x, y]: Point, size: number) {
       if ((i + 15) % 4 === 1) box(p, u, b - 2, 1, 2, wood[4])
     }
   }
-  for (const i of [-14, -3])
+  for (const i of [start + 1, -3])
     for (const j of [-4, 3]) {
       const b = y - Math.round(i / 3) + j
       const u = a + i + Math.round(j / 2)

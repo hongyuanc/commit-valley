@@ -1,3 +1,4 @@
+import { routeShape } from '../world/roads'
 import type { Point, World } from '../world/model'
 import { mix } from '../world/random'
 import { LOOP } from './ambient'
@@ -25,7 +26,6 @@ function along(points: Point[], distance: number): Point {
 }
 
 export function travelers({ paths, land, stats }: World, t: number): Walker[] {
-  const [bridge, level] = land.bridge
   const walkers: Walker[] = []
   function walk(points: Point[], offset: number, span: number, start: number, outfit: number) {
     const phase = (t / LOOP + start) % 1
@@ -33,26 +33,37 @@ export function travelers({ paths, land, stats }: World, t: number): Walker[] {
     const d = offset + span * progress
     const [x, y] = along(points, d)
     const dx = along(points, d + 1)[0] - along(points, d - 1)[0]
-    const rel = (x - bridge) / 20
-    const onBridge = Math.abs(rel) < 1 && Math.abs(y - level) < 6
-    const h = onBridge ? 4 * (1 - rel * rel) : 0
     walkers.push({
       x: Math.round(x),
-      y: Math.round(y - h),
+      y: Math.round(y),
       facing: (phase < 0.5 ? -1 : 1) * (dx < 0 ? -1 : 1),
       step: Math.floor(d / 1.5) % 4,
       outfit,
     })
   }
-  const main = paths[0].points
-  walk(main.slice(1), bridge - main[1][0] - 26, 54, 0.34, 0)
-  if (stats.active >= 8) walk(main.slice(5), 20, 52, 0.18, 1)
-  if (stats.active > 10) walk(paths[2].points, 12, 53, 0.88, 2)
-  if (stats.active > 90) {
-    walk(main.slice(10), 14, 48, 0.11, 3)
-    walk(paths[4].points, 30, 48, 0.47, 0)
+  // Assign the crossings first, then spread the remaining walkers along
+  // different streets. Short front steps and driveways don't carry traffic.
+  const lanes = paths
+    .filter((path) => path.crossing || path.points.length > 2)
+    .sort((a, b) => Number(Boolean(b.crossing)) - Number(Boolean(a.crossing)))
+  const count =
+    1 +
+    Number(stats.active >= 8) +
+    Number(stats.active > 18) +
+    2 * Number(stats.active > 90) +
+    Number(stats.active > 270) +
+    (land.kind === 'town' && stats.active > 45 ? 3 : 0)
+  for (let i = 0; i < count; i++) {
+    const path = lanes[i % lanes.length]
+    const points = routeShape(path)
+    let length = 0
+    for (let j = 1; j < points.length; j++) {
+      length += Math.hypot(points[j][0] - points[j - 1][0], points[j][1] - points[j - 1][1])
+    }
+    const span = Math.min(path.crossing ? 66 : 54, length)
+    const offset = (length - span) * (path.crossing ? 0.5 : (i * 0.382 + 0.31) % 1)
+    walk(points, offset, span, (0.28 + i * 0.37) % 1, i % 4)
   }
-  if (stats.active > 270) walk(paths[1].points, 2, 34, 0.84, 1)
   return walkers.sort((a, b) => a.y - b.y)
 }
 

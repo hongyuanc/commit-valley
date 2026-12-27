@@ -1,33 +1,34 @@
 import { frames, type Sprite } from '../art/atlas'
-import { bank, onLand } from './land'
+import { bank, onLand, reserved } from './land'
 import { WIDTH, type Point, type World } from './model'
 import { random } from './random'
-import { roads } from './roads'
 
 const evergreens = ['pine', 'spruce', 'fir', 'fir', 'oak'] as const
 const deciduous = ['oak', 'sapling', 'poplar', 'apple', 'ancient'] as const
 
 /** Plant from the ridge out. Protect entrances and keep open space along the paths. */
-export function populate(world: Omit<World, 'flock'>): World {
+export function populate(world: Omit<World, 'flock'>, routes: Float32Array): World {
   const { region, land, fields } = world
   const rng = random(region + 24)
-  const routes = roads(world)
   const props = world.props.slice()
   const wilderness = world.stats.active < 90
+  const forest = land.kind === 'forest'
 
   function plant(kind: Sprite, x: number, y: number) {
     const [, , w, h] = frames[kind]
     const margin = h <= 14 ? 2 : 4
-    // Keep foreground branches and rocks away from the jetty and the duck pond.
-    const [px, py] = land.pond
-    if (
-      x + w / 2 > px + land.poolSize - 21 &&
-      x - w / 2 < px + land.poolSize + 2 &&
-      y > py - 4 &&
-      y - h < py + 9
-    )
-      return
-    if (Math.abs(x - px) < 20 + w / 2 && y > py && y - h < py + 9) return
+    if (reserved(land, x, y, Math.round(w / 3)) || x - w / 2 < 0 || x + w / 2 >= WIDTH) return
+    if (land.square) {
+      const [a, b] = land.square
+      if (Math.abs(x - a) < 78 + w / 2 && y > b && y - h < b + 20) return
+    }
+    if (land.pool) {
+      const {
+        at: [px, py],
+        rx,
+      } = land.pool
+      if (Math.abs(x - px) < rx + w / 2 && y > py && y - h < py + 10) return
+    }
     if (
       !onLand(land, x, y, margin) ||
       bank(land, x, y) < margin + 2 ||
@@ -55,38 +56,27 @@ export function populate(world: Omit<World, 'flock'>): World {
     props.push({ kind, at: [x, y], flip: rng.next() < 0.35 })
   }
 
-  const groves: Point[] = [
-    [46, 156],
-    [48, 165],
-    [117, 115],
-    [89, 123],
-    [162, 109],
-    [201, 98],
-    [234, 86],
-    [268, 77],
-    [315, 84],
-    [351, 85],
-    [393, 100],
-    [422, 113],
-    [465, 125],
-    [503, 152],
-    [515, 162],
-    [380, 127],
-    [483, 186],
-    [383, 201],
-    [340, 212],
-    [249, 224],
-    [140, 204],
-    [118, 202],
-    [222, 215],
-    [294, 233],
-    [469, 121],
-    [86, 180],
-  ]
+  // Follow this seed's headlands. Dense forests wrap around the back of
+  // every clearing, while trading towns keep their approaches open.
+  const groves: Point[] = []
+  const spacing = forest ? 19 : land.kind === 'town' ? 49 : 31
+  for (let x = 28; x < 534; x += rng.int(spacing - 6, spacing + 8)) {
+    if (land.south[x] - land.north[x] < 12) continue
+    groves.push([x, land.north[x] + rng.int(6, 21)])
+    if (rng.next() < (forest ? 0.91 : 0.58)) groves.push([x, land.south[x] - rng.int(6, 17)])
+  }
+  for (let i = 0; i < (forest ? 20 : wilderness ? 11 : 5); i++) {
+    const x = rng.int(40, 520)
+    if (land.south[x] > land.north[x] + 32)
+      groves.push([x, rng.int(land.north[x] + 16, land.south[x] - 15)])
+  }
   for (const [cx, cy] of groves) {
-    const choices = cy < 125 || rng.next() < 0.38 ? evergreens : deciduous
-    for (let j = 0; j < (wilderness ? 17 : 12); j++)
-      plant(rng.pick(choices), cx + rng.int(-21, 21), cy + rng.int(-10, 13))
+    const choices =
+      cy < 110 || land.kind === 'mountain' || rng.next() < (forest ? 0.49 : 0.26)
+        ? evergreens
+        : deciduous
+    for (let j = 0; j < (forest ? 20 : wilderness ? 15 : 11); j++)
+      plant(rng.pick(choices), cx + rng.int(-22, 22), cy + rng.int(-10, 12))
   }
   for (let j = 0; j < 148; j++) {
     const x = rng.int(27, 533),
@@ -119,6 +109,8 @@ function grazingSpots(
   for (let i = 0; i < 420 && flock.length < limit; i++) {
     const x = rng.int(45, 515)
     const y = rng.int(124, 228)
+    if (reserved(land, x, y, 6) || !onLand(land, x - 5, y, 2) || !onLand(land, x + 5, y, 2))
+      continue
     if (!onLand(land, x, y, 6) || bank(land, x, y) < 9 || routes[y * WIDTH + x] < 5) continue
     if (
       fields.some(({ at: [u, v], size }) => Math.abs(x - u) + 2 * Math.abs(y - v) < 2 * size + 11)

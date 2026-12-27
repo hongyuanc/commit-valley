@@ -6,7 +6,7 @@ import { regionFor, regions } from '../src/world/regions'
 import { terrain } from '../src/world/terrain'
 import { settle } from '../src/world/village'
 import { sampleRoute } from '../src/world/roads'
-import { dry } from '../src/world/lots'
+import { dry } from '../src/world/land'
 
 const { days } = fixture('steady')
 const year = stats(days)

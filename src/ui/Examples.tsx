@@ -14,7 +14,7 @@ export function Examples({
 }) {
   return (
     <Modal title="Example worlds" close={close}>
-      <p>Explore five fictional years of activity. Each one works offline.</p>
+      <p>Explore six fictional years of activity. Each one works offline.</p>
       <div className="examples">
         {examples.map((e) => (
           <button key={e.id} aria-pressed={current === e.id} onClick={() => pick(e.id)}>

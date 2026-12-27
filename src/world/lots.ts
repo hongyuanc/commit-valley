@@ -1,42 +1,9 @@
 import { frames, type Sprite } from '../art/atlas'
 import { WIDTH, type Path, type Point, type Prop } from './model'
-import { bank, onLand, type Terrain } from './terrain'
+import type { Terrain } from './terrain'
+import { dry, reserved } from './land'
 import { sampleRoute } from './roads'
 import { grain, random } from './random'
-
-/** Leave room for the stairs, dock, town square and bridgeheads. */
-export function reserved(land: Terrain, x: number, y: number, pad = 0) {
-  if (land.kind === 'mountain') {
-    const [a, b] = land.seat
-    const offset = Math.abs(x - a)
-    if (offset < 98 + pad && y < b + 52 - offset * 0.31 + pad && y > b - 24 - pad) return true
-  }
-  if (land.square) {
-    const [a, b] = land.square
-    if (Math.abs(x - a) + Math.abs(y - b) * 2 < 59 + pad) return true
-  }
-  if (land.pool) {
-    const {
-      at: [cx, cy],
-      rx,
-    } = land.pool
-    if (Math.abs(Math.abs(x - cx) - rx) < 10 + pad && Math.abs(y - cy) < 11 + pad) return true
-  }
-  for (const { from, to } of land.crossings) {
-    if (
-      x >= from[0] - 6 - pad &&
-      x <= to[0] + 6 + pad &&
-      y >= Math.min(from[1], to[1]) - 9 - pad &&
-      y <= Math.max(from[1], to[1]) + 11 + pad
-    )
-      return true
-  }
-  return false
-}
-
-export function dry(land: Terrain, x: number, y: number, margin = 2) {
-  return onLand(land, x, y, margin) && bank(land, x, y) > margin
-}
 
 interface Lot {
   x: number
@@ -108,6 +75,36 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
       if (y < h + 5 || x - w / 2 < 2 || x + w / 2 >= WIDTH - 2) continue
       if (!dry(land, x - base, y - 2, 1) || !dry(land, x + base, y - 2, 1)) continue
       let cost = grain(x, y, seed + rank * 11) * 25
+      if (land.pool) {
+        const {
+          at: [px, py],
+          rx,
+        } = land.pool
+        if (
+          Math.abs(x - px) < rx + w * 0.4 &&
+          y > py &&
+          y - h < py + (land.kind === 'forest' ? 10 : 5)
+        )
+          cost += 500
+      }
+      if (land.square) {
+        const [tx, ty] = land.square
+        if (Math.abs(x - tx) < 78 + w / 2 && y > ty && y - h < ty + 16) cost += 410
+        if (y > land.south[x] - 25) cost += 48
+      }
+      if (land.kind === 'mountain') {
+        const [hx, hy] = land.seat
+        if (Math.abs(x - hx + 20) < w / 2 + 17 && y > hy && y - h < hy + 52) cost += 420
+      }
+      for (const { from, to } of land.crossings) {
+        if (
+          x + w / 2 > from[0] - 6 &&
+          x - w / 2 < to[0] + 6 &&
+          y > Math.min(from[1], to[1]) - 4 &&
+          y - h < Math.max(from[1], to[1]) + 7
+        )
+          cost += 180
+      }
       let nearest = 10000
       for (const other of skyline) {
         const dx = Math.abs(x - other.x),

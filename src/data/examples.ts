@@ -17,6 +17,12 @@ export const examples = [
     description: 'Intense sprints and long breaks',
     icon: 'observatory',
   },
+  {
+    id: 'market',
+    name: 'Weekend maker',
+    description: 'Friday releases and weekend projects',
+    icon: 'market',
+  },
 ] as const
 export type Example = (typeof examples)[number]['id']
 
@@ -43,6 +49,11 @@ export function fixture(id: Example) {
       case 'busy':
         if (![10, 86, 91, 225, 342].includes(i))
           count = rng.int(3, weekend ? 18 : 39) + (i % 23 === 0 ? 23 : 0)
+        break
+      case 'market':
+        if (weekday === 5 || weekend) {
+          if (r > 0.14) count = rng.int(2, weekday === 5 ? 13 : 9)
+        } else if (r < 0.16) count = rng.int(1, 4)
         break
       case 'bursts':
         if ([4, 88, 162, 217, 332].some((start) => i >= start && i < start + 8))

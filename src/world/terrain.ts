@@ -68,7 +68,7 @@ function outline(seed: number, kind: Region) {
           9) *
         edge
       const a = profile(back, x) + rough(1)
-      const b = profile(front, x) + rough(2)
+      const b = profile(front, x) + rough(2) * (kind === 'town' ? 0.25 : 1)
       north[x] = Math.round(Math.min(a, b))
       south[x] = Math.round(Math.max(a, b))
       const taper =
@@ -131,7 +131,12 @@ function riverside(ridge: Ridge, rng: Rng, seed: number, quiet: number): Feature
   for (let y = 0; y < HEIGHT; y++) {
     center[y] = Math.round(profile(course, y, true) + 3 * noise(y / 7, 7, seed) - 1.5)
     const broad = Math.max(0, 1 - Math.abs(y - 159) / 19)
-    radius[y] = Math.round(11 + 4 * noise(y / 14, 9, seed) + (10 + quiet * 0.5) * broad)
+    // A horizontal section widens where the river runs across the valley.
+    const turn = y > 125 && y < 191 ? Math.sin((Math.PI * (y - 125)) / 66) : 0
+    const swell = Math.abs(Math.sin((Math.PI * (y - 125)) / 33)) * turn
+    radius[y] = Math.round(
+      12 + 4 * noise(y / 14, 9, seed) + (10 + quiet * 0.5) * broad + 17 * swell,
+    )
   }
   const crossings: Crossing[] = [
     { from: [upper - 26, 115], to: [upper + 26, 125], style: 'arch' },
@@ -403,23 +408,4 @@ export function terrain(seed: number, quietDays: number): Terrain {
       break
   }
   return { kind, ...land, ...shape }
-}
-
-export function onLand(land: Terrain, x: number, y: number, margin = 0) {
-  return y >= land.north[x] + margin && y <= land.south[x] - margin
-}
-
-/** Signed distance is negative inside water. */
-export function bank({ pool, river }: Terrain, x: number, y: number) {
-  if (pool) {
-    const [u, v] = pool.at
-    return (
-      Math.hypot(x - u, ((y - v) * pool.rx) / pool.ry) -
-      pool.rx +
-      Math.sin(x / 8 + y / 4) * 3 +
-      Math.sin(x / 5 - y / 7) * 2
-    )
-  }
-  if (river) return Math.max(river.source[1] - y, Math.abs(river.center[y] - x) - river.radius[y])
-  return 100
 }

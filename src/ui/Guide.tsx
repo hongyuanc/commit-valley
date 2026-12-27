@@ -6,7 +6,7 @@ export function Guide({ close }: { close: () => void }) {
     <Modal title="How it works" close={close}>
       <p>
         Enter a public GitHub username to grow a valley from the last 365 days of contributions. You
-        can also explore five offline examples.
+        can also explore six offline examples.
       </p>
       <div className="guide-row">
         <Mini kind="blossom" />
@@ -14,7 +14,7 @@ export function Guide({ close }: { close: () => void }) {
           <strong>Every day leaves a mark</strong>
           <p>
             Quiet days grow grass. Active days add flowers. Longer breaks make room for woodland and
-            a larger pond.
+            more water along the shore.
           </p>
         </div>
       </div>
@@ -34,7 +34,7 @@ export function Guide({ close }: { close: () => void }) {
           <strong>Your hilltop tells the story</strong>
           <p>
             A new valley starts with a treehouse. Big bursts can reveal an observatory. Reach 1,000
-            contributions over at least 110 active days for a castle.
+            contributions over at least 110 active days to unlock your region’s grand landmark.
           </p>
         </div>
       </div>

@@ -9,7 +9,6 @@ const meadow = {
   blossom: [0x872d55, 0xc53a67, 0xf86a93, 0xffb2b1],
   leaves: [0x3d9243, 0x5eaa3c, 0x8ec13c, 0xb5d945],
   slate: [0x26345d, 0x2e4783, 0x4062af, 0x5081d0],
-  flags: ['#b02735', '#f74839'],
 }
 
 type Colors = typeof meadow
@@ -21,7 +20,6 @@ const colors: Colors[] = [
     blossom: [0x733169, 0xa453a3, 0xde83de, 0xffc4e9],
     leaves: [0x40854c, 0x519f41, 0x87c440, 0xc4dc54],
     slate: [0x302953, 0x493878, 0x684ca6, 0x9071d2],
-    flags: ['#ac2856', '#fa527b'],
   },
   {
     // Fern
@@ -30,7 +28,6 @@ const colors: Colors[] = [
     blossom: [0x993346, 0xd54d56, 0xff8565, 0xffc69c],
     leaves: [0x438941, 0x61a53f, 0xb3c342, 0xd9da50],
     slate: [0x173b53, 0x215b69, 0x2a8180, 0x55b5a5],
-    flags: ['#b8471c', '#ff8737'],
   },
   meadow,
   {
@@ -40,7 +37,6 @@ const colors: Colors[] = [
     blossom: [0x903a27, 0xd45925, 0xff9a34, 0xffdb63],
     leaves: [0x8f5729, 0xcc6423, 0xf99d32, 0xffdd59],
     slate: [0x222e5e, 0x324078, 0x476aab, 0x5d9aca],
-    flags: ['#9b2151', '#ed3767'],
   },
 ]
 

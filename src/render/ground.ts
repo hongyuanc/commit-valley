@@ -1,13 +1,14 @@
+import { town } from './town'
 import { colorsFor } from './colors'
 import { roads } from '../world/roads'
 import { bank, onLand } from '../world/land'
 import { WIDTH, type Land, type World, type Point } from '../world/model'
 import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
-import { terrace } from './terrace'
+import { granite, terrace } from './terrace'
 import { drawFarm, drawBridge, pier, scarecrow } from './timber'
 
-const stone = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
+const shale = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
 const dirt = ['#c58448', '#de9e52', '#f0b863', '#ffce7c', '#ffdc8f']
 
 function cliff(p: Pen, world: World, x: number) {
@@ -15,6 +16,7 @@ function cliff(p: Pen, world: World, x: number) {
     region: seed,
     land: { south, depth },
   } = world
+  const stone = world.land.kind === 'mountain' ? granite : shale
   const y = south[x]
   const angle = (south[x + 5] || y) - (south[x - 5] || y)
   const light = angle > 1 ? 1 : 0
@@ -41,9 +43,9 @@ function cliff(p: Pen, world: World, x: number) {
 function ivy(p: Pen, land: Land, seed: number) {
   const rng = random(seed + 83)
   for (let i = 0; i < 72; i++) {
-    const x = rng.int(22, 538),
+    const x = rng.int(18, 542),
       y = land.south[x]
-    if (bank(land, x, y) < 2) continue
+    if (!land.depth[x] || bank(land, x, y) < 2) continue
     const length = rng.int(4, land.depth[x] - 3)
     for (let a = -2; a <= 2; a++) {
       const amount = length - rng.int(0, 6) - Math.abs(a) * 3
@@ -58,11 +60,24 @@ function ivy(p: Pen, land: Land, seed: number) {
   }
 }
 
-function riverColor(x: number, y: number, d: number, seed: number) {
+function waterColor(x: number, y: number, d: number, { region: seed, land }: World) {
   const ripple = grain(Math.floor(x / 5), y, seed)
   if (d > -1) return '#ca934b'
   if (d > -2.4) return '#f4d78d'
   if (d > -3) return '#edffcd'
+  if (land.kind === 'lake' && land.pool) {
+    const [cx, cy] = land.pool.at
+    const v = cy - y
+    const grainy = noise(x / 24, y / 4, seed)
+    const shelf = -d * 0.068 + grainy * 1.9 + ripple * 0.44
+    if (ripple > 0.983) return '#a4f4f1'
+    if (shelf < 4.1) return colorsFor(seed).water[Math.min(3, Math.max(0, Math.floor(shelf - 0.8)))]
+    // A broken ribbon of the far ridge reflected on the sheltered shore.
+    const crest = Math.abs(x - land.peaks[0][0]) + Math.abs(x - cx) * 0.35
+    if (v > 5 + crest * 0.18 + grainy * 10 + ripple * 6) return ripple < 0.6 ? '#237caa' : '#2385b3'
+    if (shelf > 6.9 && v > -8 + 8 * grainy) return '#1c89b9'
+    return shelf > 5.7 ? '#1e94c3' : '#209fcc'
+  }
   if (ripple > 0.94) return '#acfff0'
   const level = Math.floor(-d / 4 + noise(x / 12, y / 5, seed) - 0.6)
   return colorsFor(seed).water[Math.min(4, Math.max(0, level))]
@@ -70,7 +85,8 @@ function riverColor(x: number, y: number, d: number, seed: number) {
 
 function waterfalls(p: Pen, { region: seed, land }: World) {
   const rng = random(seed + 803)
-  const x0 = land.river[238]
+  if (!land.river) return
+  const x0 = land.river.falls
   for (let x = x0 - 24; x <= x0 + 24; x++) {
     const y = land.south[x]
     const distance = bank(land, x, y)
@@ -100,7 +116,8 @@ function waterfalls(p: Pen, { region: seed, land }: World) {
 function meadow(p: Pen, world: World, paths: Float32Array) {
   const { land, region: seed } = world
   const { grass } = colorsFor(seed)
-  for (let x = 15; x <= 545; x++) {
+  for (let x = 1; x < WIDTH - 1; x++) {
+    if (!land.depth[x]) continue
     cliff(p, world, x)
     for (let y = land.north[x]; y <= land.south[x]; y++) {
       const fine = grain(x, y, seed)
@@ -113,7 +130,7 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
       if (y >= land.south[x] - 1) color = '#c2e554'
       if (path < 0.8)
         color = path > 0.1 ? '#caab53' : path > -0.65 ? dirt[1] : dirt[2 + Math.floor(shade * 3)]
-      if (shore < 2) color = shore > 0 ? '#629736' : riverColor(x, y, shore, seed)
+      if (shore < 2) color = shore > 0 ? '#629736' : waterColor(x, y, shore, world)
       box(p, x, y, 1, 1, color)
     }
   }
@@ -196,14 +213,18 @@ function reeds(p: Pen, [x, y]: Point) {
 }
 
 function lilies(p: Pen, land: Land) {
-  const [x, y] = land.pond
-  const edge = x - Math.floor(land.poolSize * 0.62)
+  const {
+    at: [x, y],
+    rx,
+  } = land.pool!
+  const edge = x - Math.floor(rx * 0.62)
+  const far = rx > 70 ? Math.floor(rx * 0.5) : 0
   for (const [u, v, r] of [
     [edge, y - 6, 3],
     [edge + 4, y - 9, 2],
-    [x + 7, y - 10, 2],
-    [x - 8, y + 11, 2],
-    [x - 3, y + 12, 3],
+    [x + 7 + far, y - 10, 2],
+    [x - 8 + far, y + 11, 2],
+    [x - 3 + far, y + 12, 3],
   ]) {
     if (bank(land, u, v) > -4) continue
     oval(p, u, v, r, 1, '#136d6a')
@@ -225,21 +246,31 @@ export function ground(world: World) {
   wildflowers(p, world, grid)
   ivy(p, world.land, world.region)
   waterfalls(p, world)
-  const {
-    pond: [x, y],
-    poolSize,
-  } = world.land
-  reeds(p, [x - poolSize + 6, y + 3])
-  reeds(p, [x + poolSize - 3, y - 4])
-  lilies(p, world.land)
+  if (world.land.pool) {
+    const {
+      at: [x, y],
+      rx,
+    } = world.land.pool
+    reeds(p, [x - rx + 6, y + 3])
+    reeds(p, [x + rx - 3, y - 4])
+    lilies(p, world.land)
+    pier(p, [x, y], rx)
+    if (world.land.kind === 'lake') {
+      p.save()
+      p.translate(x, y)
+      p.scale(-1, 1)
+      pier(p, [0, 0], rx)
+      p.restore()
+    }
+  }
   for (const field of world.fields) drawFarm(p, field)
   if (world.fields.length) {
     const [u, v] = world.fields[0].at
     scarecrow(p, [u + 2, v - 1])
   }
-  drawBridge(p, world.land.bridge)
-  pier(p, [x, y], poolSize)
-  const keep = world.props.find((prop) => prop.kind === 'keep')
-  if (keep) terrace(p, keep.at[0], world.region)
+  if (world.land.square) town(p, world, world.identity.dyes)
+  for (const bridge of world.land.crossings) drawBridge(p, bridge)
+  if (world.land.kind === 'mountain')
+    terrace(p, world.land.seat, world.region, world.identity.dyes[1])
   return p.canvas
 }

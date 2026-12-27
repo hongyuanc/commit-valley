@@ -21,7 +21,9 @@ export function Export({ scene, owner, initial, close }: Props) {
   const [format, setFormat] = useState<Format>(() =>
     initial === 'evolution' ? 'gif' : preferred(),
   )
-  const [movie, setMovie] = useState<Film | null>(null)
+  const [movie, setMovie] = useState<Film | 'failed' | null>(null)
+  const [attempt, retry] = useState(0)
+  const cutout = style === 'world' && format !== 'gif'
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
@@ -32,21 +34,22 @@ export function Export({ scene, owner, initial, close }: Props) {
   const options = choices[style]
   useEffect(() => {
     let mounted = true
-    film(scene, style, owner).then(
+    film(scene, style, owner, cutout).then(
       (prepared) => {
         if (mounted) setMovie(prepared)
       },
       () => {
-        if (mounted) setError('The preview couldn’t load. Reopen Export to try again.')
+        if (mounted) setMovie('failed')
       },
     )
     return () => {
       mounted = false
       active.current?.abort()
     }
-  }, [scene, style, owner])
+  }, [scene, style, owner, cutout, attempt])
 
   function choose(option: Format) {
+    if (style === 'world' && cutout !== (option !== 'gif')) setMovie(null)
     setFormat(option)
     setCopied(false)
     setError('')
@@ -64,7 +67,7 @@ export function Export({ scene, owner, initial, close }: Props) {
     )
   }
   async function download() {
-    if (!movie) return
+    if (!movie || movie === 'failed') return
     const controller = new AbortController()
     active.current = controller
     const { signal } = controller
@@ -103,7 +106,22 @@ export function Export({ scene, owner, initial, close }: Props) {
           </button>
         ))}
       </div>
-      {movie ? (
+      {movie === 'failed' ? (
+        <div className="preview-error">
+          <p role="alert">
+            The preview couldn’t load. Try again or choose a transparent image in Pure World.
+          </p>
+          <button
+            className="action"
+            onClick={() => {
+              setMovie(null)
+              retry((n) => n + 1)
+            }}
+          >
+            Retry preview
+          </button>
+        </div>
+      ) : movie ? (
         <Playback
           key={style + format}
           scene={scene}
@@ -112,11 +130,9 @@ export function Export({ scene, owner, initial, close }: Props) {
           format={format}
         />
       ) : (
-        !error && (
-          <p role="status" className="preparing">
-            Preparing preview…
-          </p>
-        )
+        <p role="status" className="preparing">
+          Preparing preview…
+        </p>
       )}
       {options.length > 1 ? (
         <div className="formats" role="group" aria-label="Image format">
@@ -145,7 +161,7 @@ export function Export({ scene, owner, initial, close }: Props) {
       <button
         className="action green"
         onClick={download}
-        disabled={working || !movie}
+        disabled={working || !movie || movie === 'failed'}
         aria-live="polite"
       >
         <DownloadIcon size={19} />

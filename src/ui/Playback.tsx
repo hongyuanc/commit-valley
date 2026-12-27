@@ -4,7 +4,6 @@ import type { Film } from '../export/film'
 import type { Format } from '../export/format'
 import type { Scene } from '../render/scene'
 import { FPS, LOOP } from '../render/ambient'
-import { WIDTH, HEIGHT } from '../world/model'
 import { fullDate, countLabel } from './landmarks'
 
 interface Props {
@@ -38,17 +37,16 @@ export function Playback({ scene, movie, format, working }: Props) {
   }, [playing, working])
   useLayoutEffect(() => {
     const pen = ref.current!.getContext('2d')!
-    if (cutout) scene.draw(pen, frame / FPS)
-    else movie.draw(pen, frame)
-  }, [movie, scene, frame, cutout])
+    movie.draw(pen, frame)
+  }, [movie, frame])
   const moment = movie.moments[movie.track.at(frame)]
   const time = (frame / FPS).toFixed(1) + ' s'
   return (
     <div className={'playback ' + movie.style}>
       <canvas
         ref={ref}
-        width={cutout ? WIDTH : movie.width}
-        height={cutout ? HEIGHT : movie.height}
+        width={movie.width}
+        height={movie.height}
         role="img"
         aria-label={'Preview of ' + scene.world.identity.name}
         className={cutout ? 'cutout' : ''}

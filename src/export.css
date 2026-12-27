@@ -40,6 +40,11 @@
 .export-dialog p {
   font-size: 13px;
 }
+.preview-error {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
 .preparing {
   height: 230px;
   display: grid;

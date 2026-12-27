@@ -32,14 +32,12 @@ export function details(style: Style, format: Format) {
   return { label, size: '1280 × 768', info: 'A 12-second journey through your recorded history.' }
 }
 
-export async function render(scene: Scene, format: Format, job: Job, movie?: Film) {
+export async function render(scene: Scene, format: Format, job: Job, movie: Film) {
   job.signal.throwIfAborted()
-  if (movie && !choices[movie.style].includes(format)) throw new Error('Unsupported image format')
+  if (!choices[movie.style].includes(format)) throw new Error('Unsupported image format')
   switch (format) {
-    case 'gif': {
-      const source = movie ?? (await (await import('./film')).film(scene, 'world', ''))
-      return (await import('./gif')).gif(source, job)
-    }
+    case 'gif':
+      return (await import('./gif')).gif(movie, job)
     case 'svg':
       return (await import('./svg')).svg(scene, job)
     case 'png':

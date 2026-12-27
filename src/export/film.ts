@@ -4,7 +4,7 @@ import { FPS } from '../render/ambient'
 import { box, surface, type Pen } from '../render/pixels'
 import { makeScene, type Scene } from '../render/scene'
 import { atMoment, evolution, type Moment } from '../world/evolution'
-import { WIDTH, type World } from '../world/model'
+import { HEIGHT, WIDTH, type World } from '../world/model'
 import { cardArt, evolutionArt } from './frameArt'
 import { timeline } from './timeline'
 
@@ -42,7 +42,19 @@ function discovery(p: Pen, world: World, moment: Moment, age: number) {
 
 /** One native canvas composition for playback, PNG and GIF. A journey
  * composes each intermediate world on demand, once per open preview. */
-export async function film(scene: Scene, style: Style, owner: string) {
+export async function film(scene: Scene, style: Style, owner: string, transparent = false) {
+  // Cutouts are independent of both the sky and the fonts. Keep them
+  // available even if a decorated presentation fails to load.
+  if (transparent && style === 'world') {
+    return {
+      width: WIDTH,
+      height: HEIGHT,
+      style,
+      moments: [] as Moment[],
+      track: timeline(1),
+      draw: (p: Pen, frame: number) => scene.draw(p, frame / FPS),
+    }
+  }
   const sky = new Image()
   sky.src = skyUrl
   await Promise.all([

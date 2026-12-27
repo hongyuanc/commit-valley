@@ -109,6 +109,23 @@ async function chronicle(page) {
   assert(await focused(chronicle))
 }
 
+async function missingSky(page) {
+  let blocked = true
+  await page.route('**/morning*.png*', (route) => (blocked ? route.abort() : route.continue()))
+  await page.goto(base)
+  await button(page, 'Export').click()
+  const gif = page.locator('.formats button').filter({ hasText: 'GIF' })
+  await gif.click()
+  await button(page, 'Retry preview').waitFor()
+  await page.locator('.formats button').filter({ hasText: 'SVG' }).click()
+  await page.locator('.playback .cutout').waitFor()
+  await gif.click()
+  await button(page, 'Retry preview').waitFor()
+  blocked = false
+  await button(page, 'Retry preview').click()
+  await page.locator('.playback canvas').waitFor()
+}
+
 async function embed(page) {
   await page.goto(base)
   await button(page, 'Export').click()
@@ -156,6 +173,7 @@ for (const engine of [chromium, webkit]) {
     await check('tap all landmarks at minimum zoom', visitSites, true)
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
     await check('keep a castle through a quiet year and scrub its history', chronicle)
+    await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check('open the README download with a browser image decoder', embed)
   })
 }

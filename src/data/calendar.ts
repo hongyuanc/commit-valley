@@ -17,25 +17,38 @@ export function shiftDay(date: string, offset: number) {
   return new Date(Date.parse(date) + offset * DAY_MS).toISOString().slice(0, 10)
 }
 
-/** Validate the upstream snapshot. Never silently turn a failed or partial calendar into a forest. */
-export function calendar(login: string, days: Day[]): Calendar {
-  if (!validLogin(login)) throw new Error('Invalid GitHub username')
-  const sorted = days.toSorted((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+export function validateDay({ date, count }: Day) {
+  if (
+    typeof date !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    shiftDay(date, 0) !== date ||
+    !Number.isSafeInteger(count) ||
+    count < 0 ||
+    count > 2_147_483_647
+  )
+    throw new Error('Invalid contribution day')
+  return { date, count }
+}
+
+/** Preserve leap day in a historical year. Reject an incorrect range, even
+ * when the provider silently returned a valid but different year. */
+export function calendar(login: string, days: Day[], year?: number): Calendar {
+  if (typeof login !== 'string' || !validLogin(login)) throw new Error('Invalid GitHub username')
+  const sorted = days
+    .map(validateDay)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
   if (sorted.length < YEAR) throw new Error('Incomplete contribution calendar')
   let previous = ''
-  for (const { date, count } of sorted) {
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      shiftDay(date, 0) !== date ||
-      !Number.isSafeInteger(count) ||
-      count < 0
-    )
-      throw new Error('Invalid contribution day')
+  for (const { date } of sorted) {
     if (previous && shiftDay(previous, 1) !== date)
       throw new Error('Unexpected gap or duplicate in contribution calendar')
     previous = date
   }
-  return { login: login.toLowerCase(), days: sorted.slice(-YEAR) }
+  if (year === undefined) return { login: login.toLowerCase(), days: sorted.slice(-YEAR) }
+  const dates = sorted.filter((day) => day.date.startsWith(year + '-'))
+  if (dates[0]?.date !== year + '-01-01' || dates.at(-1)?.date !== year + '-12-31')
+    throw new Error('Incomplete contribution year')
+  return { login: login.toLowerCase(), days: dates }
 }
 
 export function stats(days: Day[]) {

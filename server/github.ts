@@ -5,6 +5,7 @@ const failure = {
   400: 'Enter a GitHub username with up to 39 letters, numbers or single hyphens.',
   404: 'No public profile found. Check the username and try again.',
   405: 'Use GET to look up a calendar.',
+  422: 'Choose a completed calendar year from 2008 onward.',
   429: 'GitHub is limiting requests. Try a little later or explore an example.',
   502: 'GitHub did not return a complete calendar. Try again later or open an example.',
   503: 'The GitHub connection needs attention. Check the server token or use public mode.',
@@ -49,9 +50,9 @@ export function readPublicCalendar(html: string): Day[] {
   return Array.from(dates, ([id, date]) => ({ date, count: counts.get(id) ?? NaN }))
 }
 
-const query = `query ValleyCalendar($login: String!) {
+const query = `query ValleyCalendar($login: String!, $from: DateTime, $to: DateTime) {
   user(login: $login) {
-    contributionsCollection {
+    contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         weeks { contributionDays { date contributionCount } }
       }
@@ -84,8 +85,18 @@ function readGraphCalendar(result: GraphResult) {
   )
 }
 
-export async function fetchCalendar(login: string, token?: string): Promise<Calendar> {
+export async function fetchCalendar(
+  login: string,
+  token?: string,
+  year?: number,
+): Promise<Calendar> {
   if (!validLogin(login)) throw new LookupError(400)
+  if (
+    year !== undefined &&
+    (!Number.isInteger(year) || year < 2008 || year >= new Date().getUTCFullYear())
+  )
+    throw new LookupError(422)
+  const range = year ? { from: year + '-01-01', to: year + '-12-31' } : undefined
   const signal = AbortSignal.timeout(10_000)
   try {
     const headers = { 'User-Agent': 'Commit-Valley/0.1', 'Accept-Language': 'en-US' }
@@ -97,21 +108,32 @@ export async function fetchCalendar(login: string, token?: string): Promise<Cale
             'Content-Type': 'application/json',
           },
           method: 'POST',
-          body: JSON.stringify({ query, variables: { login } }),
+          body: JSON.stringify({
+            query,
+            variables: range
+              ? { login, from: range.from + 'T00:00:00Z', to: range.to + 'T23:59:59Z' }
+              : { login },
+          }),
           signal,
           redirect: 'error',
         })
-      : await fetch('https://github.com/users/' + login + '/contributions', {
-          headers,
-          signal,
-          redirect: 'error',
-        })
+      : await fetch(
+          'https://github.com/users/' +
+            login +
+            '/contributions' +
+            (range ? '?' + new URLSearchParams(range) : ''),
+          {
+            headers,
+            signal,
+            redirect: 'error',
+          },
+        )
     if (res.status === 404) throw new LookupError(404)
     if (res.status === 401) throw new LookupError(503)
     if (res.status === 429 || res.status === 403) throw new LookupError(429)
     if (!res.ok) throw new LookupError(502)
     const days = token ? readGraphCalendar(await res.json()) : readPublicCalendar(await res.text())
-    return calendar(login, days)
+    return calendar(login, days, year)
   } catch (error) {
     if (error instanceof LookupError) throw error
     if (signal.aborted || (error instanceof Error && error.name === 'TimeoutError'))

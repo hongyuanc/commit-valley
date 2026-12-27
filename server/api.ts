@@ -8,14 +8,15 @@ const CAPACITY = 128
 export function calendarLookup(token?: string) {
   const cache = new Map<string, { until: number; value: Calendar }>()
   const requests = new Map<string, Promise<Calendar>>()
-  return async (username: string) => {
+  return async (username: string, year?: number) => {
     if (!validLogin(username)) throw new LookupError(400)
-    const key = username.toLowerCase()
+    const login = username.toLowerCase()
+    const key = login + (year === undefined ? '' : ':' + year)
     const hit = cache.get(key)
     if (hit && hit.until > Date.now()) return hit.value
     const inFlight = requests.get(key)
     if (inFlight) return inFlight
-    const pending = fetchCalendar(key, token)
+    const pending = fetchCalendar(login, token, year)
     requests.set(key, pending)
     try {
       const value = await pending
@@ -42,7 +43,13 @@ export function middleware(token?: string): Connect.NextHandleFunction {
         throw new LookupError(405)
       }
       const url = new URL(raw, 'http://localhost')
-      const data = await lookup(url.searchParams.get('username') ?? '')
+      const year = url.searchParams.get('year')
+      if (year !== null && (!/^\d{4}$/.test(year) || url.searchParams.getAll('year').length !== 1))
+        throw new LookupError(422)
+      const data = await lookup(
+        url.searchParams.get('username') ?? '',
+        year === null ? undefined : Number(year),
+      )
       res.end(JSON.stringify(data))
     } catch (e) {
       const problem = e instanceof LookupError ? e : new LookupError(502)

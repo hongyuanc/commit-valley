@@ -589,3 +589,11 @@
 .entry:has(.locate:hover) {
   background: #f1edd9;
 }
+
+.matched {
+  grid-column: 1/-1;
+  margin: 9px 0 2px;
+}
+.matched p {
+  margin-top: 3px;
+}

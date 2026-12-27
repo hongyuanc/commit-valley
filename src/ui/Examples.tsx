@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { CheckIcon, UploadIcon } from '@primer/octicons-react'
 import { examples, type Example } from '../data/examples'
 import { sample, savedHandles, stored, type WorldSelection } from '../data/books'
@@ -120,16 +120,20 @@ export function Examples({
         <p>Fictional contribution histories, available offline.</p>
         <div className="examples">
           {examples.map((e) => (
-            <button
-              key={e.id}
-              aria-pressed={current.example === e.id}
-              onClick={() => pick(sample(e.id))}
-            >
-              <strong>{e.name}</strong>
-              <Thumbnail id={e.id} />
-              <span className="sr-only">{e.description}</span>
-              {current.example === e.id && <CheckIcon size={18} />}
-            </button>
+            <Fragment key={e.id}>
+              {e.id === 'grove' && (
+                <div className="matched">
+                  <h3>Two kingdoms, 1,500 contributions each</h3>
+                  <p>Compare 250 active days with 65 days of sprints.</p>
+                </div>
+              )}
+              <button aria-pressed={current.example === e.id} onClick={() => pick(sample(e.id))}>
+                <strong>{e.name}</strong>
+                <Thumbnail id={e.id} />
+                <span className="sr-only">{e.description}</span>
+                {current.example === e.id && <CheckIcon size={18} />}
+              </button>
+            </Fragment>
           ))}
         </div>
       </section>

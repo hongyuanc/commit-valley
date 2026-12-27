@@ -171,3 +171,22 @@ it('keeps established enterprises on their plots while the hilltop is upgraded',
     expect(new Set(locations).size).toBe(1)
   }
 })
+
+it('gives two 1,500-contribution records different buildings even on the exact same terrain', () => {
+  const a = fixture('grove')
+  const b = fixture('stargazer')
+  const green = generate(a)
+  const stars = generate({ ...b, login: a.login })
+  expect(green.land.north).toEqual(stars.land.north)
+  expect(green.stats).toMatchObject({ total: 1500, active: 250, best: 45 })
+  expect(stars.stats).toMatchObject({ total: 1500, active: 65, best: 7 })
+  expect(green.progress.stage.name).toEqual('Kingdom')
+  expect(stars.progress.stage).toEqual(green.progress.stage)
+  const buildings = (w: typeof stars) => w.sites.map((s) => s.kind)
+  expect(buildings(green)).toContain('keep')
+  expect(buildings(stars)).not.toContain('keep')
+  expect(buildings(green)).not.toContain('observatory')
+  expect(buildings(stars)).toEqual(expect.arrayContaining(['forge', 'observatory']))
+  expect(green.outposts[0].bridge.surface).toBe('stone')
+  expect(stars.outposts[0].bridge.surface).toBe('timber')
+})

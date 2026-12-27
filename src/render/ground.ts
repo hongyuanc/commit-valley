@@ -73,7 +73,7 @@ function waterColor(x: number, y: number, d: number, { region: seed, land }: Wor
     if (ripple > 0.983) return '#a4f4f1'
     if (shelf < 4.1) return colorsFor(seed).water[Math.min(3, Math.max(0, Math.floor(shelf - 0.8)))]
     // A broken ribbon of the far ridge reflected on the sheltered shore.
-    const crest = Math.abs(x - land.peaks[0][0]) + Math.abs(x - cx) * 0.35
+    const crest = Math.abs(x - (land.peaks[0]?.[0] ?? cx)) + Math.abs(x - cx) * 0.35
     if (v > 5 + crest * 0.18 + grainy * 10 + ripple * 6) return ripple < 0.6 ? '#237caa' : '#2385b3'
     if (shelf > 6.9 && v > -8 + 8 * grainy) return '#1c89b9'
     return shelf > 5.7 ? '#1e94c3' : '#209fcc'
@@ -130,6 +130,13 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
       if (y >= land.south[x] - 1) color = '#c2e554'
       if (path < 0.8)
         color = path > 0.1 ? '#caab53' : path > -0.65 ? dirt[1] : dirt[2 + Math.floor(shade * 3)]
+      if (path < -0.7 && world.progress.stage.level >= 4) {
+        const a = x + 2 * y,
+          b = x - 2 * y
+        const cobble = a % 6 === 0 || b % 6 === 0
+        const light = grain(Math.floor(a / 6), Math.floor(b / 6), seed)
+        color = cobble ? '#cda370' : light < 0.2 ? '#e4bc87' : light < 0.8 ? '#f3d199' : '#fae2ab'
+      }
       if (shore < 2) color = shore > 0 ? '#629736' : waterColor(x, y, shore, world)
       box(p, x, y, 1, 1, color)
     }
@@ -270,7 +277,7 @@ export function ground(world: World) {
   }
   if (world.land.square) town(p, world, world.identity.dyes)
   for (const bridge of world.land.crossings) drawBridge(p, bridge)
-  if (world.land.kind === 'mountain')
+  if (!world.land.young && world.land.kind === 'mountain')
     terrace(p, world.land.seat, world.region, world.identity.dyes[1])
   return p.canvas
 }

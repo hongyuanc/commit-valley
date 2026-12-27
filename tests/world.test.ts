@@ -19,12 +19,13 @@ describe('Meadow', () => {
   })
 
   it('responds to one changed date without moving the river', () => {
-    const source = fixture('new')
+    const source = fixture('steady')
     const a = generate(source)
-    source.days[122].count = 1
+    source.days.find((day) => !day.count)!.count = 1
     const b = generate(source)
     expect(b.seed).not.toBe(a.seed)
     expect(b.region).toBe(a.region)
+    expect(b.land.river).toBeDefined()
     expect(b.land.river).toEqual(a.land.river)
     expect(b.sites.map((s) => s.at)).toEqual(a.sites.map((s) => s.at))
     expect(b.stats.active).toBe(a.stats.active + 1)
@@ -42,26 +43,29 @@ describe('Meadow', () => {
     expect(regular.sites[0].kind).not.toBe(burst.sites[0].kind)
   })
 
-  it('keeps a woodland and an abandoned landmark for an entirely quiet year', () => {
+  it('keeps a welcoming fire and shelter for an entirely quiet year', () => {
     const { days, login } = fixture('new')
     const world = generate({ login, days: days.map((d) => ({ ...d, count: 0 })) })
     expect(world.stats.total).toBe(0)
-    expect(world.sites[0].kind).toBe('ruins')
-    expect(world.props.length).toBeGreaterThan(40)
+    expect(world.sites[0].kind).toBe('tent')
+    expect(world.land.fire).toBeDefined()
+    expect(world.props.length).toBeGreaterThan(4)
     expect(world.fields).toHaveLength(0)
-    expect(world.flock.length).toBeGreaterThan(0)
+    expect(world.flock).toHaveLength(0)
   })
 
   it.each(examples)('places a year of activity in $name', ({ id }) => {
     const cal = fixture(id)
     const w = generate(cal)
-    const dated = w.sites
-      .flatMap((s) => s.chapter.days)
-      .toSorted((a, b) => a.date.localeCompare(b.date))
+    expect(w.periods).toHaveLength(13)
+    expect(w.sites.length).toBeGreaterThan(0)
+    if (w.progress.stage.level >= 4) expect(w.sites).toHaveLength(13)
+    expect(new Set(w.sites.map((s) => s.chapter.index)).size).toBe(w.sites.length)
+    const dated = w.periods.flatMap((s) => s.days).toSorted((a, b) => a.date.localeCompare(b.date))
     expect(dated).toEqual(cal.days)
     expect(dated).toHaveLength(YEAR)
     expect(w.stats).toEqual(stats(cal.days))
-    expect(w.sites[0].chapter.total).toBe(Math.max(...w.sites.map((s) => s.chapter.total)))
+    expect(w.sites[0].chapter.total).toBe(Math.max(...w.periods.map((s) => s.total)))
     const bounds = Object.values(frames)
     expect(bounds.every(([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0)).toBe(true)
   })

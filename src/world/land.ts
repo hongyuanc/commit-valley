@@ -20,7 +20,9 @@ export function bank({ pool, river }: Terrain, x: number, y: number) {
 }
 /** Leave room for the stairs, dock, town square and bridgeheads. */
 export function reserved(land: Terrain, x: number, y: number, pad = 0) {
-  if (land.kind === 'mountain') {
+  if (land.fire && Math.abs(x - land.fire[0]) + 2 * Math.abs(y - land.fire[1]) < 18 + pad)
+    return true
+  if (!land.young && land.kind === 'mountain') {
     const [a, b] = land.seat
     const offset = Math.abs(x - a)
     if (offset < 98 + pad && y < b + 52 - offset * 0.31 + pad && y > b - 24 - pad) return true

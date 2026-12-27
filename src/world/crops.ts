@@ -1,5 +1,5 @@
 import { frames } from '../art/atlas'
-import type { Stats } from '../data/calendar'
+import type { Progress } from './progression'
 import { dry, reserved } from './land'
 import { WIDTH, type Field, type Prop } from './model'
 import { random } from './random'
@@ -7,11 +7,21 @@ import type { Terrain } from './terrain'
 
 /** Fit diamonds into clearings. Inspect the whole perimeter since a corner
  * test alone can miss a bend in the river or a narrow causeway. */
-export function farms(land: Terrain, grid: Float32Array, props: Prop[], year: Stats, seed: number) {
+export function farms(
+  land: Terrain,
+  grid: Float32Array,
+  props: Prop[],
+  { earned, scores }: Progress,
+  seed: number,
+) {
   const fields: Field[] = []
-  if (!year.total) return fields
+  const crops: Field['crop'][] = []
+  if (earned.wheat) crops.push('wheat')
+  if (earned.garden) crops.push('greens')
+  if (earned.orchard) crops.push('pumpkins')
+  if (scores.weeks >= 20) crops.push('wheat')
   const rng = random(seed + 142)
-  const count = 1 + Number(year.total >= 40) + Number(year.total >= 135) + Number(year.active > 95)
+  const count = crops.length
   const capacity =
     land.kind === 'islands' || land.kind === 'town' ? 2 : land.kind === 'forest' ? 3 : 4
   const barn = props.find((p) => p.kind === 'barn')?.at
@@ -46,8 +56,8 @@ export function farms(land: Terrain, grid: Float32Array, props: Prop[], year: St
   for (let i = 0; i < Math.min(count, capacity); i++) {
     let best: Field | undefined,
       score = -Infinity
-    const crop = i === 0 ? 'wheat' : rng.pick(['wheat', 'greens', 'pumpkins'] as const)
-    const aim = i === 0 && year.total >= 40 ? 15 : rng.int(10, 13)
+    const crop = crops[i]
+    const aim = i === 0 && scores.total >= 40 ? 15 : rng.int(10, 13)
     for (const { x, y } of plots) {
       if (!fits(x, y, 7)) continue
       let r = 7

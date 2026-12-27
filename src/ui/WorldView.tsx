@@ -104,7 +104,10 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
       ? 118 + Math.max(0, size.width - 1175) * 0.14
       : 0
   const available = size.width - reserve
-  const limit = Math.min(available / WIDTH, size.height / HEIGHT)
+  const stage = world.progress.stage.level
+  const closeUp = stage === 1 ? (world.land.crossings.length ? 1.48 : 1.84) : stage === 2 ? 1.33 : 1
+  const framing = size.width <= 660 && size.height > size.width * 0.55 ? closeUp : 1
+  const limit = Math.min((available * framing) / WIDTH, size.height / (framing > 1 ? 217 : HEIGHT))
   const nearest = Math.floor(limit * devicePixelRatio) / devicePixelRatio
   const fit = nearest > limit * 0.91 ? nearest : limit
   const image = { width: Math.round(WIDTH * fit), height: Math.round(HEIGHT * fit) }
@@ -230,7 +233,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
     const center = left + (w * screenX(world, site.at[0])) / WIDTH
     const foot = top + (h * site.at[1]) / HEIGHT
     const crown = foot - (h * frames[site.kind][3]) / HEIGHT
-    const room = size.width < 600 ? 113 : 128
+    const room = size.width < 600 ? 157 : 174
     let y = crown > room + 20 ? crown - room - 15 : foot + 8
     // On a phone, use the open sky opposite the selected landmark.
     if (size.width < 600 && size.height - h > 130) {
@@ -298,6 +301,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
         <Landmark
           key={selected.chapter.index}
           site={selected}
+          world={world}
           {...notePosition(selected)}
           close={closeNote}
         />

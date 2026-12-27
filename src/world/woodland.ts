@@ -11,13 +11,24 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
   const { region, land, fields } = world
   const rng = random(region + 24)
   const props = world.props.slice()
-  const wilderness = world.stats.active < 90
-  const forest = land.kind === 'forest'
+  const wilderness = world.progress.scores.active < 90
+  const forest = land.kind === 'forest' && !land.young
+
+  // Reserve pasture before planting. Dense forests shouldn't hide a reward.
+  const flock = world.progress.earned.sheep
+    ? grazingSpots(land, fields, props, routes, region, world.progress.scores.weeks >= 6 ? 5 : 3)
+    : []
 
   function plant(kind: Sprite, x: number, y: number) {
     const [, , w, h] = frames[kind]
+    if (flock.some(([u, v]) => Math.abs(u - x) < w / 2 + 7 && y >= v - 6 && y - h < v + 3)) return
     const margin = h <= 14 ? 2 : 4
     if (reserved(land, x, y, Math.round(w / 3)) || x - w / 2 < 0 || x + w / 2 >= WIDTH) return
+    if (land.fire) {
+      const [a, b] = land.fire
+      if (Math.abs(x - a) < 38 + w / 2 && y > b && y - h < b + 17) return
+      if (h > 20 && Math.abs(x - land.seat[0]) < 42 && Math.abs(y - land.seat[1]) < 39) return
+    }
     if (land.square) {
       const [a, b] = land.square
       if (Math.abs(x - a) < 78 + w / 2 && y > b && y - h < b + 20) return
@@ -59,13 +70,13 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
   // Follow this seed's headlands. Dense forests wrap around the back of
   // every clearing, while trading towns keep their approaches open.
   const groves: Point[] = []
-  const spacing = forest ? 19 : land.kind === 'town' ? 49 : 31
+  const spacing = land.fire ? 37 : forest ? 19 : land.kind === 'town' ? 49 : 31
   for (let x = 28; x < 534; x += rng.int(spacing - 6, spacing + 8)) {
     if (land.south[x] - land.north[x] < 12) continue
     groves.push([x, land.north[x] + rng.int(6, 21)])
     if (rng.next() < (forest ? 0.91 : 0.58)) groves.push([x, land.south[x] - rng.int(6, 17)])
   }
-  for (let i = 0; i < (forest ? 20 : wilderness ? 11 : 5); i++) {
+  for (let i = 0; i < (land.fire ? 2 : forest ? 20 : wilderness ? 11 : 5); i++) {
     const x = rng.int(40, 520)
     if (land.south[x] > land.north[x] + 32)
       groves.push([x, rng.int(land.north[x] + 16, land.south[x] - 15)])
@@ -75,7 +86,7 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
       cy < 110 || land.kind === 'mountain' || rng.next() < (forest ? 0.49 : 0.26)
         ? evergreens
         : deciduous
-    for (let j = 0; j < (forest ? 20 : wilderness ? 15 : 11); j++)
+    for (let j = 0; j < (land.fire ? 10 : forest ? 20 : wilderness ? 15 : 11); j++)
       plant(rng.pick(choices), cx + rng.int(-22, 22), cy + rng.int(-10, 12))
   }
   for (let j = 0; j < 148; j++) {
@@ -91,7 +102,6 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
       y,
     )
   }
-  const flock = grazingSpots(land, fields, props, routes, region, wilderness ? 5 : 2)
   return { ...world, props, flock }
 }
 
@@ -106,8 +116,8 @@ function grazingSpots(
 ) {
   const rng = random(region + 457)
   const flock: Point[] = []
-  for (let i = 0; i < 420 && flock.length < limit; i++) {
-    const x = rng.int(45, 515)
+  for (let i = 0; i < 720 && flock.length < limit; i++) {
+    const x = land.young === 2 ? rng.int(141, 405) : rng.int(45, 515)
     const y = rng.int(124, 228)
     if (reserved(land, x, y, 6) || !onLand(land, x - 5, y, 2) || !onLand(land, x + 5, y, 2))
       continue

@@ -47,12 +47,16 @@ export function travelers({ paths, land, stats }: World, t: number): Walker[] {
     .filter((path) => path.crossing || path.points.length > 2)
     .sort((a, b) => Number(Boolean(b.crossing)) - Number(Boolean(a.crossing)))
   const count =
-    1 +
-    Number(stats.active >= 8) +
-    Number(stats.active > 18) +
-    2 * Number(stats.active > 90) +
-    Number(stats.active > 270) +
-    (land.kind === 'town' && stats.active > 45 ? 3 : 0)
+    land.young === 1
+      ? 1
+      : land.young === 2
+        ? 2
+        : 1 +
+          Number(stats.active >= 8) +
+          Number(stats.active > 18) +
+          2 * Number(stats.active > 90) +
+          Number(stats.active > 270) +
+          (land.kind === 'town' && stats.active > 45 ? 3 : 0)
   for (let i = 0; i < count; i++) {
     const path = lanes[i % lanes.length]
     const points = routeShape(path)

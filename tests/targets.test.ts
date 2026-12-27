@@ -34,7 +34,8 @@ describe('landmark buttons', () => {
     for (const w of [240, 260, 280, 300, 320, 375, 390, 430, 560, 1120]) {
       const h = Math.round((w / WIDTH) * HEIGHT)
       const boxes = targets(world, w, h)
-      expect(boxes).toHaveLength(13)
+      expect(boxes.length).toBeGreaterThan(0)
+      expect(boxes).toHaveLength(world.sites.length)
       for (const box of boxes) {
         const { site, x, y, width, height } = box
         const centerX = (screenX(world, site.at[0]) * w) / WIDTH

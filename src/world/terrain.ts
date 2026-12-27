@@ -20,10 +20,13 @@ export interface Crossing {
   from: Point
   to: Point
   style: 'rope' | 'arch'
+  surface?: 'rock' | 'timber' | 'stone'
 }
 
 export interface Terrain {
   kind: Region
+  young?: 1 | 2 | 3
+  fire?: Point
   north: number[]
   south: number[]
   depth: number[]
@@ -52,7 +55,7 @@ function profile(stops: Point[], t: number, smooth = false) {
 
 /** Each shore has a line of headlands, then two smaller scales of detail.
  * Unoccupied columns remain empty sky, including between floating islands. */
-function outline(seed: number, kind: Region) {
+export function outline(seed: number, kind: Region) {
   const north: number[] = Array(WIDTH).fill(HEIGHT)
   const south: number[] = Array(WIDTH).fill(0)
   const depth: number[] = Array(WIDTH).fill(0)

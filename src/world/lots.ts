@@ -92,7 +92,7 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
         if (Math.abs(x - tx) < 78 + w / 2 && y > ty && y - h < ty + 16) cost += 410
         if (y > land.south[x] - 25) cost += 48
       }
-      if (land.kind === 'mountain') {
+      if (!land.young && land.kind === 'mountain') {
         const [hx, hy] = land.seat
         if (Math.abs(x - hx + 20) < w / 2 + 17 && y > hy && y - h < hy + 52) cost += 420
       }

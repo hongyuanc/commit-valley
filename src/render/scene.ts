@@ -1,6 +1,7 @@
 import { frames } from '../art/atlas'
 import { atlas, sheetFor } from './artwork'
 import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
+import { campfire } from './hearth'
 import { waterwheel } from './waterwheel'
 import { ground } from './ground'
 import { localAtlas } from './colors'
@@ -111,6 +112,7 @@ export function makeScene(world: World) {
     if (t !== null) {
       water(p, world, t)
       grazing(p, world.flock, t)
+      if (world.land.fire) campfire(p, world.land.fire, t)
     }
     const people = t === null ? [] : travelers(world, t)
     let next = 0

@@ -49,6 +49,7 @@ const stack: Partial<Record<Sprite, number>> = {
   gables: 7,
   watermill: 8,
   lighthouse: 10,
+  forge: 6,
   cabin: -6,
 }
 export function smoke(p: Pen, prop: Prop, t: number) {
@@ -131,7 +132,7 @@ export function water(p: Pen, { land, identity }: World, t: number) {
   }
   if (pool)
     ducks(p, pool.at[0] - (pool.rx > 70 ? 42 : 0), pool.at[1] + (pool.rx > 70 ? 13 : 0), phase)
-  if (pool && land.kind === 'lake') {
+  if (pool && pool.rx > 70 && land.kind === 'lake') {
     angler(p, pool.at, pool.rx, phase)
     boat(p, pool.at, identity, phase)
   }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { XIcon } from '@primer/octicons-react'
+import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react'
 import type { World } from '../world/model'
 import { countLabel, dayAt, span, title } from './landmarks'
 import { Mini } from './icons'
@@ -15,19 +15,29 @@ type Site = World['sites'][number]
 
 export function Landmark({
   site,
+  world,
   x,
   y,
   close,
 }: {
   site: Site
+  world: World
   x: number
   y: number
   close: () => void
 }) {
-  const { kind, chapter } = site
+  const { kind, reward } = site
+  const earned = reward && world.progress.earned[reward]
+  const [period, show] = useState(site.chapter.index)
+  const chapter = world.periods[period]
   const { days } = chapter
   const [selected, select] = useState<number | null>(null)
   const [hovered, hover] = useState<number | null>(null)
+  function shift(delta: number) {
+    select(null)
+    hover(null)
+    show((index) => (index + delta + world.periods.length) % world.periods.length)
+  }
   const day = hovered ?? selected
   function describe(index: number) {
     const { date, count } = days[index]
@@ -47,7 +57,13 @@ export function Landmark({
         <Mini kind={kind} size={32} />
         <div>
           <strong>{title(kind)}</strong>
-          <small>{span(chapter)}</small>
+          <small>
+            {earned
+              ? 'Earned ' + dayFormat.format(new Date(earned))
+              : kind === 'scaffold'
+                ? '100 active days + 1,000'
+                : 'Year in review'}
+          </small>
         </div>
       </div>
       <div className="day-strip">
@@ -83,6 +99,20 @@ export function Landmark({
         />
       </div>
       <div className="detail">{day === null ? summary : describe(day)}</div>
+      <div className="period">
+        <button
+          className="bare"
+          type="button"
+          onClick={() => shift(-1)}
+          aria-label="Previous period"
+        >
+          <ChevronLeftIcon />
+        </button>
+        <span aria-live="polite">{span(chapter)}</span>
+        <button className="bare" type="button" onClick={() => shift(1)} aria-label="Next period">
+          <ChevronRightIcon />
+        </button>
+      </div>
       <button onClick={close} className="bare close" aria-label="Close landmark details">
         <XIcon size={18} />
       </button>

@@ -1,4 +1,5 @@
-import type { Chapter, Stats } from '../data/calendar'
+import type { Chapter, Day, Stats } from '../data/calendar'
+import type { Progress, Reward } from './progression'
 import type { Identity } from './identity'
 import type { Sprite } from '../art/atlas'
 import type { Crossing, Terrain } from './terrain'
@@ -28,6 +29,7 @@ export interface Prop {
   kind: Sprite
   flip?: boolean
   chapter?: Chapter
+  reward?: Reward
 }
 
 export interface Meadow {
@@ -44,6 +46,9 @@ export interface Meadow {
 }
 
 export interface World extends Meadow {
+  progress: Progress
+  history: Day[]
+  periods: Chapter[]
   version: number
   theme: 'meadow'
   login: string

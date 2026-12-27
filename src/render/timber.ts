@@ -77,7 +77,56 @@ export function scarecrow(p: Pen, [x, y]: Point) {
   box(p, x - 1, y - 16, 3, 1, '#fff482')
 }
 
+const granite = ['#423449', '#766377', '#aa9391', '#dac6aa', '#fff1ca']
+
+/** Before a seven-day streak, exposed stepping stones or a natural rock
+ * span follow the same footpath the finished bridge will occupy. */
+function causeway(p: Pen, bridge: Crossing) {
+  const gap = bridge.style === 'rope'
+  const n = Math.ceil((bridge.to[0] - bridge.from[0]) / 7)
+  for (let i = 0; i <= n; i++) {
+    const [x, y] = deck(bridge, i / n)
+    const h = gap ? 4 + (i % 4) : 2
+    oval(p, x, y + h, 5, 3, granite[0])
+    oval(p, x, y + 1, 5, h, granite[1])
+    oval(p, x, y, 5, 3, granite[3])
+    oval(p, x, y, 4, 2, granite[2])
+    box(p, x - 3, y - 2, 5, 1, granite[4])
+    if (gap) {
+      box(p, x - 3, y + 2, 4, 2, '#438047')
+      box(p, x - 2, y + 2, 1, 3 + (i % 3), '#74ac45')
+    }
+  }
+}
+
+function stoneRail(p: Pen, bridge: Crossing, near: boolean) {
+  const n = bridge.to[0] - bridge.from[0]
+  for (let i = 0; i <= n; i++) {
+    const [cx, cy] = deck(bridge, i / n)
+    const x = cx + (near ? -3 : 3),
+      y = cy + (near ? 6 : -6)
+    box(p, x, y - 5, 1, 7, granite[i % 7 === 0 ? 1 : 2])
+    box(p, x, y - 6, 1, 2, granite[i % 6 === 0 ? 2 : 4])
+    box(p, x, y, 1, 2, granite[1])
+  }
+  for (const u of [0, 0.5, 1]) {
+    const [cx, cy] = deck(bridge, u)
+    const x = cx + (near ? -3 : 3),
+      y = cy + (near ? 6 : -6)
+    box(p, x - 2, y - 11, 6, 13, granite[0])
+    box(p, x - 2, y - 10, 4, 10, granite[3])
+    box(p, x + 1, y - 10, 2, 10, granite[1])
+    box(p, x - 2, y - 5, 5, 1, granite[2])
+    box(p, x - 3, y - 11, 7, 2, granite[1])
+    box(p, x - 3, y - 12, 7, 1, granite[4])
+    box(p, x - 1, y - 16, 3, 4, '#9c482f')
+    box(p, x - 1, y - 15, 2, 2, '#ffd74b')
+  }
+}
+
 function railing(p: Pen, bridge: Crossing, near: boolean) {
+  if (bridge.surface === 'rock') return
+  if (bridge.surface === 'stone') return stoneRail(p, bridge, near)
   const rope = bridge.style === 'rope'
   const length = bridge.to[0] - bridge.from[0]
   const posts = Math.round(length / (rope ? 10 : 8))
@@ -119,6 +168,20 @@ export function drawBridge(p: Pen, bridge: Crossing) {
   if (!rope) {
     const [x, y] = deck(bridge, 0.5)
     oval(p, x + 2, y + 7, Math.round(length / 2), 9, '#12445b66')
+  }
+  if (bridge.surface === 'rock') return causeway(p, bridge)
+  if (bridge.surface === 'stone') {
+    for (let i = 0; i <= length; i++) {
+      const [x, y] = deck(bridge, i / length)
+      const h = Math.round((1 - Math.sin((Math.PI * i) / length)) * 9) + 3
+      box(p, x - 3, y + 6, 1, h, granite[i % 7 === 0 ? 0 : 1])
+      box(p, x - 3, y + 5 + h, 1, 1, granite[3])
+      for (let v = -6; v <= 6; v++) {
+        const joint = (i + Math.floor((v + 6) / 3) * 3) % 8 === 0 || v % 3 === 0
+        box(p, x - Math.round(v / 2), y + v - 1, 1, 2, granite[joint ? 2 : 3])
+      }
+    }
+    return railing(p, bridge, false)
   }
   // The south edge of each plank projects three pixels toward the left.
   for (let v = -6; v <= 6; v++) {

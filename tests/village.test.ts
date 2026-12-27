@@ -6,6 +6,7 @@ import { regionFor, regions } from '../src/world/regions'
 import { terrain } from '../src/world/terrain'
 import { settle } from '../src/world/village'
 import { sampleRoute } from '../src/world/roads'
+import { progression } from '../src/world/progression'
 import { dry } from '../src/world/land'
 
 const { days } = fixture('steady')
@@ -17,7 +18,7 @@ it('finds different parcels even for equal calendars within the same region', ()
   for (let i = 0; i < 48; i++) {
     const seed = hash('meadow:2:family-' + i)
     const land = terrain(seed, year.quiet)
-    const { sites } = settle(land, year, spans, seed)
+    const { sites } = settle(land, progression(days), spans, seed)
     // Compare buildings relative to the seat, before the visual mirror.
     const [x, y] = land.seat
     const coords = sites
@@ -32,7 +33,7 @@ it('finds different parcels even for equal calendars within the same region', ()
 it.each(regions)('keeps all the %s entrances and approaches on land', (kind) => {
   const seed = Array.from({ length: 128 }, (_, i) => i).find((n) => regionFor(n) === kind)!
   const land = terrain(seed, year.quiet)
-  const { sites, paths } = settle(land, year, spans, seed)
+  const { sites, paths } = settle(land, progression(days), spans, seed)
   expect(sites).toHaveLength(13)
   expect(sites[0].at).toEqual(land.seat)
   for (const site of sites) expect(dry(land, ...site.at)).toBe(true)

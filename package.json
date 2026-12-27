@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:browser": "node --test browser/valley.mjs"
+    "test:browser": "node --test browser/valley.mjs",
+    "art:measure": "node --experimental-strip-types scripts/footprints.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",
@@ -27,11 +28,13 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "parse5": "^8.1.1",
     "playwright": "^1.61.1",
+    "pngjs": "^7.0.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

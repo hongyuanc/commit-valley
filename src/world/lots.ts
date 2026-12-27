@@ -1,6 +1,8 @@
+import { regional } from './landmarks'
 import { frames, type Sprite } from '../art/atlas'
 import { WIDTH, type Path, type Point, type Prop } from './model'
 import type { Terrain } from './terrain'
+import { supported } from './foundations'
 import { dry, reserved } from './land'
 import { sampleRoute } from './roads'
 import { grain, random } from './random'
@@ -128,12 +130,17 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
       if (!tree && road[1] < y) cost += 9
       // The former seat of the region should still have its own skyline
       // once a castle occupies the central hill.
-      if (h >= 86) cost += Math.max(0, 132 - Math.abs(x - land.seat[0])) * 2.4
+      if (!land.young && kind === regional[land.kind])
+        cost += Math.max(0, 132 - Math.abs(x - land.seat[0])) * 2.4
       if (h > 45) cost += Math.max(0, y - 151) * 0.78
       if (kind === 'mill') cost += Math.max(0, 125 - Math.abs(x - 280)) * 0.48
       if (kind === 'fountain' || kind === 'well') cost += Math.abs(x - 280) * 0.17
       if (kind === 'market' && land.square) cost += Math.abs(x - land.square[0]) * 0.45
-      if (cost < score) {
+      if (
+        cost < score &&
+        supported(land, kind, x, y) &&
+        (kind !== 'forge' || supported(land, 'smithy', x, y))
+      ) {
         score = cost
         best = lot
       }

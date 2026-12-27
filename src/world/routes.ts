@@ -24,8 +24,11 @@ export function stairFoot([x, y]: Point): Point {
   return [x - 26, y + 52]
 }
 
-export function millDoor({ bend: [x, y], radius }: NonNullable<Terrain['river']>): Point {
-  return [x - radius[y] - 12, y]
+// On the downstream shoulder the bank curves away from the mill's back
+// corner. Leave the stone foundation ashore and the paddles in the race.
+export function millDoor({ bend: [, bend], center, radius }: NonNullable<Terrain['river']>): Point {
+  const y = bend + 5
+  return [center[y] - radius[y] - 23, y]
 }
 
 /** Towns grow along the roads. Choose junctions from the surrounding terrain

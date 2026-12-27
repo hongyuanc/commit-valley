@@ -1,3 +1,4 @@
+import { hillside } from './foundations'
 import type { Chapter } from '../data/calendar'
 import type { Sprite } from '../art/atlas'
 import type { Field, Path, Point, Prop, World } from './model'
@@ -70,8 +71,11 @@ export function frontier(seed: number, progress: Progress): Terrain {
         ],
         wide ? 23 : 16,
       )
+      if (wide && earned.ancient) hillside(land.north, 'worldTree', [center, y + 11])
+      else if (earned.tower) hillside(land.north, 'tower', [center, y + 15])
       land.crossings.push({ from: [edge - 13, y + 14], to: [west + 16, y + 14], style: 'rope' })
     }
+    if (!wide && earned.ancient) hillside(land.north, 'worldTree', [x + 47, y + 6])
     return land
   }
   // Young villages leave room at both sides of the valley for the next expansion.

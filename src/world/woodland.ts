@@ -59,6 +59,15 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
       const [, , pw, ph] = frames[prop.kind]
       if (Math.abs(a - x) > (w + pw) / 2) continue
       const fixed = world.props.includes(prop) || Boolean(prop.reward)
+      // Frame the roof and flag against open sky.
+      if (
+        prop === world.sites[0] &&
+        y < b &&
+        h > 14 &&
+        y - h < b - ph + 16 &&
+        Math.abs(a - x) < pw * 0.48 + w * 0.4
+      )
+        return
       if (fixed && y < b && b - y < pw * 0.23) return
       if (fixed && y >= b && y - b < h * 0.87) return
       if (Math.hypot(a - x, (b - y) * 1.45) < (pw + w) * 0.28) return

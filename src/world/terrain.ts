@@ -1,3 +1,4 @@
+import { hillside } from './foundations'
 import { HEIGHT, WIDTH, type Point } from './model'
 import { mix, noise, random } from './random'
 import { regionFor, type Region } from './regions'
@@ -411,5 +412,6 @@ export function terrain(seed: number, quietDays: number): Terrain {
       shape = archipelago(ridge, rng)
       break
   }
+  hillside(land.north, 'citadel', shape.seat)
   return { kind, ...land, ...shape }
 }

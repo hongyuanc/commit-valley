@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckIcon, ChevronRightIcon, LockIcon } from '@primer/octicons-react'
+import { CheckIcon, ChevronRightIcon, LockIcon, PlayIcon } from '@primer/octicons-react'
 import { provenance, type WorldSelection } from '../data/books'
 import type { World } from '../world/model'
 import {
@@ -107,9 +107,19 @@ interface Props {
   close: () => void
   update: (value: WorldSelection) => void
   onForget: () => void
+  watch: () => void
 }
 
-export function Chronicle({ world, selection, discoveries, name, close, update, onForget }: Props) {
+export function Chronicle({
+  world,
+  selection,
+  discoveries,
+  name,
+  close,
+  update,
+  onForget,
+  watch,
+}: Props) {
   const [section, setSection] = useState<Section>('Overview')
   const p = world.progress
   const next = upcoming(p)
@@ -168,9 +178,15 @@ export function Chronicle({ world, selection, discoveries, name, close, update, 
               {list(earned.slice(0, 2))}
             </section>
           )}
-          <button className="bare view-all" onClick={() => show('Collection')}>
-            View all achievements <ChevronRightIcon size={16} />
-          </button>
+          <div className="chronicle-actions">
+            <button className="action green" onClick={watch}>
+              <PlayIcon size={17} />
+              Watch it grow
+            </button>{' '}
+            <button className="bare view-all" onClick={() => show('Collection')}>
+              View all achievements <ChevronRightIcon size={16} />
+            </button>
+          </div>
         </>
       ) : section === 'Collection' ? (
         <>

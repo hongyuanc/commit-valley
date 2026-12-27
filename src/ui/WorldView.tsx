@@ -71,12 +71,13 @@ function Drawing({ scene, playing }: { scene: Scene; playing: boolean }) {
 }
 
 interface ViewProps {
+  covered: boolean
   scene: Scene
   focus: boolean
   onFocus: () => void
 }
 
-export function WorldView({ scene, focus, onFocus }: ViewProps) {
+export function WorldView({ scene, focus, onFocus, covered }: ViewProps) {
   const { ref, size } = useSize()
   const { playing, toggle } = useMotion()
   const [camera, setCamera] = useState(home)
@@ -265,7 +266,7 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
         }}
       >
         <div className="map" style={{ left, top, width: w, height: h }}>
-          <Drawing key={world.seed} scene={scene} playing={playing} />
+          <Drawing key={world.seed} scene={scene} playing={playing && !covered} />
           {targets(world, w, h).map(({ site, x, y, width, height }) => {
             const label =
               title(site.kind) + ', ' + span(site.chapter) + ', ' + countLabel(site.chapter.total)

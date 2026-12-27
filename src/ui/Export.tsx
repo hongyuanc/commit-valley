@@ -1,36 +1,77 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, CopyIcon, DownloadIcon } from '@primer/octicons-react'
 import { Modal } from './Modal'
+import { Playback } from './Playback'
 import type { Scene } from '../render/scene'
 import { save } from '../export/image'
-import { embed, formats, render, type Format } from '../export/format'
+import { film, styles, type Film, type Style } from '../export/film'
+import { choices, details, embed, render, type Format } from '../export/format'
 
-export function Export({ scene, close }: { scene: Scene; close: () => void }) {
+interface Props {
+  scene: Scene
+  owner: string
+  initial: Style
+  close: () => void
+}
+
+const preferred = (): Format =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif'
+export function Export({ scene, owner, initial, close }: Props) {
+  const [style, setStyle] = useState(initial)
   const [format, setFormat] = useState<Format>(() =>
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif',
+    initial === 'evolution' ? 'gif' : preferred(),
   )
+  const [movie, setMovie] = useState<Film | null>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const active = useRef<AbortController | null>(null)
-  const { filename, markdown } = embed(format)
-  const { label, info } = formats[format]
+  const { filename, markdown } = embed(format, style)
+  const { label, info, size } = details(style, format)
   const working = progress !== null
-  useEffect(() => () => active.current?.abort(), [scene])
+  const options = choices[style]
+  useEffect(() => {
+    let mounted = true
+    film(scene, style, owner).then(
+      (prepared) => {
+        if (mounted) setMovie(prepared)
+      },
+      () => {
+        if (mounted) setError('The preview couldn’t load. Reopen Export to try again.')
+      },
+    )
+    return () => {
+      mounted = false
+      active.current?.abort()
+    }
+  }, [scene, style, owner])
 
   function choose(option: Format) {
     setFormat(option)
     setCopied(false)
     setError('')
   }
+  function select(value: Style) {
+    if (value === style) return
+    setMovie(null)
+    setStyle(value)
+    choose(
+      value === 'evolution'
+        ? 'gif'
+        : style !== 'evolution' && choices[value].includes(format)
+          ? format
+          : preferred(),
+    )
+  }
   async function download() {
+    if (!movie) return
     const controller = new AbortController()
     active.current = controller
     const { signal } = controller
     setProgress(0)
     setError('')
     try {
-      const blob = await render(scene, format, { signal, progress: setProgress })
+      const blob = await render(scene, format, { signal, progress: setProgress }, movie)
       if (!signal.aborted) save(blob, filename)
     } catch {
       if (!signal.aborted) setError('Could not prepare this image. Try another format.')
@@ -44,41 +85,83 @@ export function Export({ scene, close }: { scene: Scene; close: () => void }) {
       await navigator.clipboard.writeText(markdown)
       setCopied(true)
     } catch {
-      setError('Select the Markdown above to copy it manually.')
+      setError('Select the Markdown to copy it manually.')
     }
   }
   return (
-    <Modal title="Export your valley" close={close}>
-      <div className="formats" role="group" aria-label="Image format">
-        {(Object.keys(formats) as Format[]).map((option) => (
+    <Modal title="Export your valley" variant="export-dialog" close={close}>
+      <div className="sections" role="group" aria-label="Export style">
+        {(Object.keys(styles) as Style[]).map((key) => (
           <button
-            key={option}
-            type="button"
+            key={key}
+            className="bare"
+            aria-pressed={key === style}
             disabled={working}
-            aria-pressed={option === format}
-            onClick={() => choose(option)}
+            onClick={() => select(key)}
           >
-            {formats[option].label}
-            <small>{formats[option].size}</small>
+            {styles[key]}
           </button>
         ))}
       </div>
-      <p aria-live="polite">{info}</p>
-      <button className="action green" onClick={download} disabled={working} aria-live="polite">
+      {movie ? (
+        <Playback
+          key={style + format}
+          scene={scene}
+          movie={movie}
+          working={working}
+          format={format}
+        />
+      ) : (
+        !error && (
+          <p role="status" className="preparing">
+            Preparing preview…
+          </p>
+        )
+      )}
+      {options.length > 1 ? (
+        <div className="formats" role="group" aria-label="Image format">
+          {options.map((option) => (
+            <button
+              key={option}
+              type="button"
+              disabled={working}
+              aria-pressed={option === format}
+              onClick={() => choose(option)}
+            >
+              {details(style, option).label}
+              <small>{details(style, option).size}</small>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <p aria-live="polite">
+        {options.length === 1 && (
+          <strong>
+            {label} · {size} ·{' '}
+          </strong>
+        )}
+        {info}
+      </p>
+      <button
+        className="action green"
+        onClick={download}
+        disabled={working || !movie}
+        aria-live="polite"
+      >
         <DownloadIcon size={19} />
         {working ? 'Rendering ' + progress + '%' : 'Download ' + label}
       </button>
       <div className="embed">
         <h3>Embed in a README</h3>
         <p>
-          Save <code>{filename}</code> beside your README. Add this Markdown and commit both files.
+          Save <code>{filename}</code> beside your README and add this Markdown.
         </p>
         <code className="snippet">{markdown}</code>
+        <button className="action" onClick={copy} aria-live="polite">
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          {copied ? 'Copied' : 'Copy Markdown'}
+        </button>
       </div>
-      <button className="action" onClick={copy} aria-live="polite">
-        {copied ? <CheckIcon /> : <CopyIcon />}
-        {copied ? 'Copied' : 'Copy Markdown'}
-      </button>
       {error && <p role="alert">{error}</p>}
     </Modal>
   )

@@ -1,0 +1,181 @@
+.export-dialog {
+  width: min(calc(100vw - 30px), 550px);
+  max-height: calc(100dvh - 36px);
+  overscroll-behavior: contain;
+}
+.export-dialog .modal-inner {
+  gap: 12px;
+  font-size: 14px;
+  padding-bottom: 24px;
+}
+.export-dialog .modal-heading {
+  padding-top: 20px;
+}
+.export-dialog .sections button {
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.export-dialog .formats {
+  display: flex;
+  gap: 9px;
+}
+.export-dialog .formats button {
+  flex: 1;
+  flex-direction: row;
+  gap: 7px;
+  font-size: 15px;
+}
+.export-dialog .embed {
+  margin: 3px 0 0;
+  padding-top: 10px;
+  gap: 5px;
+}
+.export-dialog .snippet {
+  padding: 9px 12px;
+  margin: 3px 0 6px;
+}
+.export-dialog .embed h3 {
+  font-size: 16px;
+}
+.export-dialog p {
+  font-size: 13px;
+}
+.preparing {
+  height: 230px;
+  display: grid;
+  place-items: center;
+}
+.playback {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.playback canvas {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  max-height: min(34dvh, 315px);
+  image-rendering: pixelated;
+  aspect-ratio: auto;
+  border-radius: 8px;
+}
+.playback.card canvas {
+  border-radius: 0;
+}
+.playback .cutout {
+  background: conic-gradient(#e5e1d2 0 25%, #f1efe4 25% 50%, #e5e1d2 50% 75%, #f1efe4 75%) 0/24px
+    24px;
+}
+.scrub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-weight: 850;
+}
+.scrub button {
+  width: 32px;
+  height: 32px;
+  color: var(--leaf);
+  border-radius: 6px;
+}
+.scrub button:hover {
+  background: #efe8cd;
+}
+.scrub input {
+  height: 30px;
+  accent-color: var(--leaf);
+  cursor: pointer;
+}
+.scrub input:focus-visible {
+  outline: 3px solid #2356aa;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.scrub span {
+  min-width: 49px;
+  text-align: right;
+}
+.evolution .scrub span {
+  min-width: 92px;
+}
+.chronicle-actions {
+  display: flex;
+  gap: 10px;
+}
+.chronicle-actions button {
+  flex: auto;
+  gap: 6px;
+  font-size: 14px;
+}
+.chronicle-actions .action {
+  min-height: 42px;
+  margin-top: -6px;
+  padding-inline: 12px;
+}
+@media (max-height: 790px) {
+  .export-dialog .modal-inner {
+    gap: 9px;
+  }
+  .export-dialog .modal-heading {
+    padding-top: 15px;
+  }
+  .playback canvas {
+    max-height: 31dvh;
+  }
+  .export-dialog .formats button {
+    padding-block: 7px;
+  }
+}
+@media (max-width: 510px) {
+  .export-dialog .sections button {
+    font-size: 12.5px;
+    white-space: normal;
+  }
+  .export-dialog .sections button:nth-child(2) {
+    flex: 1.5 1 92px;
+  }
+  .export-dialog .formats button {
+    flex-direction: column;
+    gap: 0;
+    font-size: 14px;
+    padding-block: 6px;
+  }
+  .export-dialog .modal-inner {
+    gap: 10px;
+  }
+  .export-dialog .snippet {
+    font-size: 12px;
+  }
+  .export-dialog .modal-heading h2 {
+    font-size: 35px;
+  }
+  .export-dialog .modal-heading .close {
+    top: 11px;
+  }
+  .chronicle-actions button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  .chronicle-actions {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .export-dialog .sections button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .export-dialog .modal-heading h2 {
+    font-size: 31px;
+  }
+}
+@media (max-height: 520px) {
+  .playback canvas {
+    max-height: 58dvh;
+  }
+}

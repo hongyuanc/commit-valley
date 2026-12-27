@@ -34,7 +34,7 @@ const params = new URLSearchParams(location.search)
 const initial = examples.find((e) => e.id === params.get('example'))?.id ?? 'steady'
 const initialUser = params.get('user') ?? ''
 const source = 'https://github.com/hongyuanc/commit-valley'
-type Dialog = 'examples' | 'guide' | 'export' | 'chronicle' | null
+type Dialog = 'examples' | 'guide' | 'export' | 'chronicle' | 'growth' | null
 
 function Stat({
   icon,
@@ -214,7 +214,12 @@ export default function App() {
           )}
         </form>
       </header>
-      <WorldView scene={scene} focus={focus} onFocus={() => setFocus((v) => !v)} />
+      <WorldView
+        covered={modal !== null}
+        scene={scene}
+        focus={focus}
+        onFocus={() => setFocus((v) => !v)}
+      />
       <footer hidden={focus}>
         <div className="dock paper">
           <button
@@ -303,9 +308,17 @@ export default function App() {
           discoveries={discoveries}
           update={setSelection}
           onForget={() => choose(sample('steady'))}
+          watch={() => setModal('growth')}
         />
       )}
-      {modal === 'export' && <Export scene={scene} close={close} />}
+      {(modal === 'export' || modal === 'growth') && (
+        <Export
+          scene={scene}
+          close={close}
+          initial={modal === 'export' ? 'world' : 'evolution'}
+          owner={name + (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')}
+        />
+      )}
     </div>
   )
 }

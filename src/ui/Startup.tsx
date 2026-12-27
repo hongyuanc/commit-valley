@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import App from '../App'
-import { atlas } from '../render/scene'
+import { loadArtwork } from '../render/artwork'
 import { Pixel } from './icons'
 
 export function Startup() {
@@ -9,12 +9,7 @@ export function Startup() {
 
   useEffect(() => {
     let active = true
-    if (attempt > 0) {
-      const source = new URL(atlas.src)
-      source.searchParams.set('retry', String(attempt))
-      atlas.src = source.href
-    }
-    atlas.decode().then(
+    loadArtwork(attempt).then(
       () => active && setState('ready'),
       () => active && setState('failed'),
     )

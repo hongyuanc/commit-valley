@@ -1,0 +1,29 @@
+import { capitals, type Sprite } from '../art/atlas'
+import villageUrl from '../art/meadow.png'
+import capitalsUrl from '../art/landmarks.png'
+
+function sheet(url: string) {
+  const image = new Image()
+  image.src = url
+  return image
+}
+
+export const atlas = sheet(villageUrl)
+const landmarks = sheet(capitalsUrl)
+
+export function sheetFor(kind: Sprite) {
+  return kind in capitals ? landmarks : atlas
+}
+
+export async function loadArtwork(attempt = 0) {
+  await Promise.all(
+    [atlas, landmarks].map((image) => {
+      if (attempt > 0) {
+        const source = new URL(image.src)
+        source.searchParams.set('retry', String(attempt))
+        image.src = source.href
+      }
+      return image.decode()
+    }),
+  )
+}

@@ -1,8 +1,9 @@
 import { frames, type Sprite } from '../art/atlas'
-import { atlas } from '../render/scene'
+import { sheetFor } from '../render/artwork'
 
 export function Mini({ kind, size = 40 }: { kind: Sprite; size?: number }) {
   const [x, y, width, height] = frames[kind]
+  const image = sheetFor(kind)
   const side = Math.max(width, height)
   return (
     <svg
@@ -20,7 +21,7 @@ export function Mini({ kind, size = 40 }: { kind: Sprite; size?: number }) {
         viewBox={[x, y, width, height].join(' ')}
         overflow="hidden"
       >
-        <image href={atlas.src} width="256" height="261" />
+        <image href={image.src} width={image.naturalWidth} height={image.naturalHeight} />
       </svg>
     </svg>
   )

@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { frames } from '../src/art/atlas'
+import { village, capitals } from '../src/art/atlas'
 import { examples, fixture } from '../src/data/examples'
 import { FPS, LOOP } from '../src/render/ambient'
 import { travelers } from '../src/render/villagers'
 import { generate } from '../src/world/generate'
 
-it('keeps all sprite rectangles separated and inside the real PNG', () => {
-  const sheet = readFileSync(new URL('../src/art/meadow.png', import.meta.url))
+it.each([
+  ['meadow', village],
+  ['landmarks', capitals],
+] as const)('keeps all %s rectangles separated and inside the real PNG', (name, frames) => {
+  const sheet = readFileSync(new URL('../src/art/' + name + '.png', import.meta.url))
   const width = sheet.readUInt32BE(16)
   const height = sheet.readUInt32BE(20)
   const rectangles = Object.values(frames)

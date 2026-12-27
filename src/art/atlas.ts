@@ -1,5 +1,5 @@
 // Source rectangles in meadow.png, measured in native pixels.
-export const frames = {
+export const village = {
   keep: [0, 0, 84, 91],
   observatory: [85, 0, 52, 70],
   chapel: [138, 0, 43, 59],
@@ -39,4 +39,14 @@ export const frames = {
   bush: [0, 254, 10, 7],
 } as const
 
+// Companion sheet, landmarks.png.
+export const capitals = {
+  palaceOak: [0, 0, 84, 94],
+  clockHall: [85, 0, 76, 91],
+  lighthouse: [162, 0, 56, 88],
+  skyPalace: [219, 0, 70, 92],
+  watermill: [290, 0, 40, 42],
+} as const
+
+export const frames = { ...village, ...capitals } as const
 export type Sprite = keyof typeof frames

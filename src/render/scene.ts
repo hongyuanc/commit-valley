@@ -1,5 +1,5 @@
 import { frames } from '../art/atlas'
-import atlasUrl from '../art/meadow.png'
+import { atlas, sheetFor } from './artwork'
 import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
 import { ground } from './ground'
 import { colorsFor, localAtlas } from './colors'
@@ -12,7 +12,7 @@ import { travelers, villager } from './villagers'
 
 function sprite(
   p: Pen,
-  atlas: CanvasImageSource,
+  sheet: HTMLCanvasElement,
   dyes: string[],
   { kind, at: [x, y], flip }: Prop,
   t: number | null,
@@ -25,7 +25,18 @@ function sprite(
     p.scale(-1, 1)
   }
   if (mask) p.globalCompositeOperation = 'destination-out'
-  p.drawImage(atlas, sx, sy, w, h, (flip ? 0 : x) - Math.floor(w / 2), (flip ? 0 : y) - h, w, h)
+  const image = sheetFor(kind)
+  p.drawImage(
+    image === atlas ? sheet : image,
+    sx,
+    sy,
+    w,
+    h,
+    (flip ? 0 : x) - Math.floor(w / 2),
+    (flip ? 0 : y) - h,
+    w,
+    h,
+  )
   if (mask) p.globalCompositeOperation = 'source-over'
   if (flags[kind] && t !== null) pennants(p, flags[kind], x - Math.floor(w / 2), y - h, dyes, t)
   if (flip) p.restore()
@@ -65,9 +76,6 @@ function shadow(p: Pen, { kind, at: [x, y] }: Prop) {
     '#17403460',
   )
 }
-
-export const atlas = new Image()
-atlas.src = atlasUrl
 
 export type Scene = ReturnType<typeof makeScene>
 

@@ -3,6 +3,10 @@ import type { Chapter } from '../data/calendar'
 
 const names: Record<Sprite, string> = {
   keep: 'Hilltop castle',
+  palaceOak: 'Royal oak',
+  clockHall: 'Merchant clock hall',
+  lighthouse: 'Lighthouse',
+  skyPalace: 'Sky palace',
   tower: 'Watchtower',
   chapel: 'Bell chapel',
   hall: 'Guild hall',
@@ -16,6 +20,7 @@ const names: Record<Sprite, string> = {
   well: 'Wishing well',
   cottage: 'Rose cottage',
   gables: 'Ivy cottage',
+  watermill: 'Watermill',
   thatch: 'Honey cottage',
   cabin: 'Log cabin',
   ruins: 'Old stone ruins',

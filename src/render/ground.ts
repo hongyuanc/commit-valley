@@ -30,7 +30,7 @@ function cliff(p: Pen, world: World, x: number) {
       Math.max(0, Math.floor(3 + column + light - shadow * 3 + (fault - 0.5) * 1.6)),
     )
     let color = stone[level]
-    if (n >= length-1) color = stone[0]
+    if (n >= length - 1) color = stone[0]
     else if (n <= turf) color = n === 1 ? '#77b53d' : n <= turf - 2 ? '#599237' : '#376e43'
     else if (n <= turf + 2) color = stone[2]
     else if (n === turf + 3) color = stone[4 + light]

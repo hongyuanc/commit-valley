@@ -4,8 +4,8 @@ import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react
 import type { World } from '../world/model'
 import { countLabel, dayAt, fullDate, requirement, span, title } from './landmarks'
 import { Mini } from './icons'
-
-type Site = World['sites'][number]
+import type { Visit } from './visits'
+import { RewardIcon } from './RewardIcon'
 
 export function Landmark({
   site,
@@ -14,13 +14,14 @@ export function Landmark({
   y,
   close,
 }: {
-  site: Site
+  site: Visit
   world: World
   x: number
   y: number
   close: () => void
 }) {
   const { kind, reward } = site
+  const name = kind ? title(kind) : findReward(reward).name
   const earned = reward && world.progress.earned[reward]
   const castleNeeds = findReward('castle').needs.flatMap(([key, target]) => {
     const left = target - world.progress.scores[key]
@@ -48,14 +49,20 @@ export function Landmark({
       id="landmark"
       tabIndex={-1}
       role="group"
-      aria-label={title(kind) + ' · ' + summary}
+      aria-label={name + ' · ' + summary}
       className="note paper"
       style={{ left: x, top: y }}
     >
       <div className="note-title">
-        <Mini kind={kind} size={32} />
+        {kind ? (
+          <Mini kind={kind} size={32} />
+        ) : (
+          <div className="pin-icon">
+            <RewardIcon id={reward} />
+          </div>
+        )}
         <div>
-          <strong>{title(kind)}</strong>
+          <strong>{name}</strong>
           <small>
             {earned && award ? (
               <button

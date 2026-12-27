@@ -331,30 +331,34 @@ input::placeholder {
   padding: 0;
   border-radius: 4px;
 }
+.pin,
 .site::before {
   pointer-events: none;
   content: '';
   position: absolute;
   top: -17px;
-  width: 14px;
-  height: 10px;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 40%,
-    75% 40%,
-    75% 70%,
-    60% 70%,
-    60% 100%,
-    40% 100%,
-    40% 70%,
-    25% 70%,
-    25% 40%,
-    0 40%
-  );
-  background: #fff8bc;
+  width: 16px;
+  height: 12px;
+  background: url('./art/pin.svg') center / contain no-repeat;
+  image-rendering: pixelated;
   opacity: 0;
   transition: opacity var(--motion);
+}
+.pin {
+  transform: translateX(-50%);
+  opacity: 1;
+}
+.pin-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.pin-icon > * {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
 .site[aria-pressed='true']::before,
 .site:hover::before,

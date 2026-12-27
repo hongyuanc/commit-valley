@@ -71,6 +71,13 @@ export const catalog = [
 
 export type Reward = (typeof catalog)[number]['id']
 export type Unlock = (typeof catalog)[number]
+/** Only the newest visible form has a pin. Earlier rewards remain earned. */
+export const upgrades: Partial<Record<Reward, Reward>> = {
+  camp: 'cottage',
+  bridge: 'stone',
+  smithy: 'forge',
+  castle: 'citadel',
+}
 export interface Progress {
   stage: Stage
   scores: Record<Metric, number>

@@ -8,11 +8,20 @@ import {
 } from '@primer/octicons-react'
 import { provenance, type WorldSelection } from '../data/books'
 import type { World } from '../world/model'
-import { catalog, nextStage, upcoming, type Progress, type Unlock } from '../world/progression'
+import {
+  catalog,
+  findReward,
+  nextStage,
+  upcoming,
+  upgrades,
+  type Progress,
+  type Unlock,
+} from '../world/progression'
 import { regionName } from '../world/regions'
 import { Crest } from './Crest'
 import { RewardIcon } from './RewardIcon'
 import { Modal } from './Modal'
+import { locate, type Visit } from './visits'
 import { RecordHistory } from './RecordHistory'
 import { countLabel, fullDate, requirement } from './landmarks'
 
@@ -29,6 +38,7 @@ function Entry({
   visit?: () => void
 }) {
   const date = progress.earned[goal.id]
+  const successor = upgrades[goal.id]
   return (
     <li className={'entry ' + (date ? 'earned' : 'locked')}>
       <div className="reward">
@@ -47,6 +57,9 @@ function Entry({
           </button>
         ) : (
           <strong>{goal.name}</strong>
+        )}
+        {date && successor && progress.earned[successor] && (
+          <span>On map · {findReward(successor).name}</span>
         )}
         {goal.needs.map(([key, n]) => {
           const met = progress.scores[key] >= n
@@ -125,7 +138,7 @@ interface Props {
   update: (value: WorldSelection) => void
   onForget: () => void
   watch: () => void
-  visit: (site: World['sites'][number]) => void
+  visit: (site: Visit) => void
 }
 
 export function Chronicle({
@@ -148,9 +161,7 @@ export function Chronicle({
   const list = (entries: readonly Unlock[]) => (
     <ul className="entries">
       {entries.map((g) => {
-        const site = world.sites.find(
-          (s) => s.reward === g.id || (g.id === 'castle' && s.kind === 'scaffold'),
-        )
+        const site = locate(world, g.id)
         return (
           <Entry key={g.id} goal={g} progress={p} visit={site ? () => visit(site) : undefined} />
         )

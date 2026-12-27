@@ -17,15 +17,15 @@ import {
   ScreenNormalIcon,
 } from '@primer/octicons-react'
 import { frames } from '../art/atlas'
-import { HEIGHT, WIDTH, type World } from '../world/model'
+import { HEIGHT, WIDTH } from '../world/model'
 import { type Scene } from '../render/scene'
 import { FPS } from '../render/ambient'
 import { Landmark } from './Landmark'
 import { targets, screenX } from './targets'
 import { clamp, home, maxZoom, minZoom, move, zoomAt, type Size } from './Camera'
 import { countLabel, span, title } from './landmarks'
-
-type Site = World['sites'][number]
+import { place } from '../world/discovery'
+import type { Pin, Visit } from './visits'
 type Position = { x: number; y: number }
 
 function useSize() {
@@ -55,30 +55,48 @@ function useMotion() {
   return { playing, toggle: () => setPlaying((value) => !value) }
 }
 
-function Drawing({ scene, playing }: { scene: Scene; playing: boolean }) {
+function Drawing({ scene, playing, pin }: { scene: Scene; playing: boolean; pin?: Pin }) {
+  const arrow = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef(0)
   useLayoutEffect(() => {
     const p = canvas.current!.getContext('2d')!
     let frame = 0
     let last = performance.now()
-    scene.draw(p, time.current / FPS)
+    function paint() {
+      const t = time.current / FPS
+      scene.draw(p, t)
+      if (!pin || !arrow.current) return
+      const spot =
+        pin.reward === 'dragon' || pin.reward === 'airship'
+          ? (place(scene.world, pin.reward, t) ?? pin)
+          : pin
+      const [x, y] = spot.at
+      arrow.current.style.left = (100 * screenX(scene.world, x)) / WIDTH + '%'
+      arrow.current.style.top = 'max(0px, calc(' + (100 * (y - spot.height)) / HEIGHT + '% - 15px))'
+    }
+    paint()
     if (!playing) return
     const tick = (now: number) => {
       if (now - last >= 1000 / FPS) {
         time.current++
-        scene.draw(p, time.current / FPS)
+        paint()
         last = now - ((now - last) % (1000 / FPS))
       }
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [playing, scene])
-  return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" />
+  }, [playing, scene, pin])
+  return (
+    <>
+      <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" />
+      {pin && <i className="pin" ref={arrow} aria-hidden="true" />}
+    </>
+  )
 }
 
-export type MapControl = { visit: (site: Site) => void }
+export type MapControl = { visit: (site: Visit) => void }
 interface ViewProps {
   ref: Ref<MapControl>
   covered: boolean
@@ -91,7 +109,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   const { ref, size } = useSize()
   const { playing, toggle } = useMotion()
   const [camera, setCamera] = useState(home)
-  const [selected, select] = useState<Site | null>(null)
+  const [selected, select] = useState<Visit | null>(null)
   useImperativeHandle(
     control,
     () => ({
@@ -109,9 +127,9 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   const dragged = useRef(false)
   function closeNote() {
     if (document.activeElement?.closest('#landmark')) {
-      ref.current
-        ?.querySelector<HTMLButtonElement>('.site[aria-pressed="true"]')
-        ?.focus({ preventScroll: true })
+      const button = ref.current?.querySelector<HTMLButtonElement>('.site[aria-pressed="true"]')
+      const target = button ?? ref.current
+      target?.focus({ preventScroll: true })
     }
     select(null)
   }
@@ -253,10 +271,10 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
     } else return false
     return true
   }
-  function notePosition(site: Site) {
+  function notePosition(site: Visit) {
     const center = left + (w * screenX(world, site.at[0])) / WIDTH
     const foot = top + (h * site.at[1]) / HEIGHT
-    const crown = foot - (h * frames[site.kind][3]) / HEIGHT
+    const crown = foot - (h * (site.kind ? frames[site.kind][3] : site.height)) / HEIGHT
     const room = (size.width < 600 ? 157 : 174) + (site.reward || site.kind === 'scaffold' ? 30 : 0)
     if (
       size.width >= 540 &&
@@ -299,7 +317,12 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
         }}
       >
         <div className="map" style={{ left, top, width: w, height: h }}>
-          <Drawing key={world.seed} scene={scene} playing={playing && !covered} />
+          <Drawing
+            key={world.seed}
+            scene={scene}
+            playing={playing && !covered}
+            pin={selected?.kind === null ? selected : undefined}
+          />
           {targets(world, w, h).map(({ site, x, y, width, height }) => {
             const label =
               title(site.kind) + ', ' + span(site.chapter) + ', ' + countLabel(site.chapter.total)
@@ -333,7 +356,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
       </div>
       {selected && (
         <Landmark
-          key={selected.chapter.index}
+          key={(selected.kind ?? selected.reward) + '-' + selected.chapter.index}
           site={selected}
           world={world}
           {...notePosition(selected)}

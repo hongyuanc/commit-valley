@@ -3,7 +3,7 @@ import { shiftDay, YEAR, type Day } from '../data/calendar'
 import { generate } from './generate'
 import { castleWork } from './landmarks'
 import type { World } from './model'
-import { catalog, territory, type Reward } from './progression'
+import { catalog, territory, upgrades, type Reward } from './progression'
 
 export interface Moment {
   index: number
@@ -61,7 +61,7 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
     }
     if (construction && !works) moment.highlight = 'scaffold'
     if (stage.level !== level || index === last || (construction && !works)) picked.push(moment)
-    else if (total !== progress.scores.total) options.push(moment)
+    else if (total !== progress.scores.total || moment.rewards.length) options.push(moment)
     works = construction
     level = stage.level
   })
@@ -104,7 +104,13 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
       .map((g) => g.id)
     // Name one discovery per scene. Prefer the exact day and avoid
     // calling attention to a smaller version of an upgraded landmark.
-    const candidates = m.rewards.length ? m.rewards : rewards
+    const visible = rewards.filter((id) => {
+      const next = upgrades[id]
+      const date = next && progress.earned[next]
+      return !date || date > m.date
+    })
+    const exact = visible.filter((id) => m.rewards.includes(id))
+    const candidates = exact.length ? exact : visible
     const highlight =
       m.highlight ?? important.find((id) => candidates.includes(id)) ?? candidates.at(-1)
     return { ...m, rewards, highlight }

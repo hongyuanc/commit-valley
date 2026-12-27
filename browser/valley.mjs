@@ -109,6 +109,26 @@ async function chronicle(page) {
   assert(await focused(chronicle))
 }
 
+async function pin(page) {
+  await page.goto(base)
+  await page.locator('.chronicle-open').click()
+  await button(page, 'View all achievements').click()
+  await button(page, 'Find Wooden bridge on the map').click()
+  await page.locator('.pin').waitFor()
+  assert.equal(await page.locator('.note-title strong').innerText(), 'Wooden bridge')
+  assert.match(await page.locator('.reason').innerText(), /7-day streak/)
+  const date = page.locator('.award-day')
+  await date.tap()
+  assert.ok(
+    (await page.locator('.detail').innerText()).startsWith(
+      (await date.innerText()).replace('Earned ', ''),
+    ),
+  )
+  await page.keyboard.press('Escape')
+  await page.locator('.pin').waitFor({ state: 'hidden' })
+  assert.equal(await page.locator('.site').count(), 13)
+}
+
 async function missingSky(page) {
   let blocked = true
   await page.route('**/morning*.png*', (route) => (blocked ? route.abort() : route.continue()))
@@ -173,6 +193,7 @@ for (const engine of [chromium, webkit]) {
     await check('tap all landmarks at minimum zoom', visitSites, true)
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
     await check('keep a castle through a quiet year and scrub its history', chronicle)
+    await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check('open the README download with a browser image decoder', embed)
   })

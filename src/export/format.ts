@@ -1,10 +1,11 @@
+import { themeName, type Theme } from '../world/themes'
 import type { Scene } from '../render/scene'
 import type { Job } from './frames'
 import type { Film, Style } from './film'
 import { png } from './image'
 
 export const formats = {
-  gif: { label: 'GIF', info: 'A 12-second loop with a morning sky.', size: '1280 × 720' },
+  gif: { label: 'GIF', info: 'A 12-second loop with the sky included.', size: '1280 × 720' },
   png: { label: 'PNG', info: 'A crisp still with a transparent background.', size: '1680 × 906' },
   svg: {
     label: 'SVG',
@@ -45,15 +46,21 @@ async function encode(scene: Scene, format: Format, job: Job, movie: Film) {
   }
 }
 
-export function embed(format: Format, style: Style = 'world', includeStill = false) {
+export function embed(
+  format: Format,
+  style: Style = 'world',
+  includeStill = false,
+  theme: Theme = 'meadow',
+) {
   const suffix = style === 'world' ? '' : '-' + style
-  const stem = 'commit-valley' + suffix
+  const stem = 'commit-valley' + (theme === 'meadow' ? '' : '-' + theme) + suffix
   const image = stem + '.' + format
-  const title = {
-    world: 'My Commit Valley',
-    evolution: 'How my Commit Valley grew',
-    card: 'My Commit Valley adventurer card',
-  }[style]
+  const title =
+    {
+      world: 'My Commit Valley',
+      evolution: 'How my Commit Valley grew',
+      card: 'My Commit Valley adventurer card',
+    }[style] + (theme === 'meadow' ? '' : ' · ' + themeName[theme])
   if (!includeStill || format === 'png') {
     return { filename: image, image, still: null, markdown: '![' + title + '](./' + image + ')' }
   }
@@ -78,7 +85,7 @@ export async function render(
   includeStill = false,
 ) {
   const file = await encode(scene, format, job, movie)
-  const names = embed(format, movie.style, includeStill)
+  const names = embed(format, movie.style, includeStill, scene.world.theme)
   if (!names.still) return file
   job.signal.throwIfAborted()
   // The last checkpoint shows the complete village for Evolution. All

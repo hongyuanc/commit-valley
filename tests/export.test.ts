@@ -57,6 +57,30 @@ describe('image exports', () => {
     expect(names.size).toBe(8)
   })
 
+  it('can save all three sets of images and README pairs in one directory', () => {
+    const filenames: string[] = []
+    for (const skin of ['meadow', 'sakura', 'neon'] as const) {
+      for (const style of ['world', 'card', 'evolution'] as const) {
+        for (const format of choices[style]) {
+          const plain = embed(format, style, false, skin)
+          if (skin !== 'meadow') {
+            expect(plain.image).toContain('commit-valley-' + skin)
+            expect(plain.markdown.toLowerCase()).toContain(' · ' + skin + ']')
+          }
+          filenames.push(plain.image)
+          if (format === 'png') continue
+          const pair = embed(format, style, true, skin)
+          expect(pair.image).toBe(plain.image)
+          expect(pair.markdown).toContain('src="./' + plain.image + '"')
+          expect(pair.markdown).toContain('srcset="./' + pair.still + '"')
+          filenames.push(pair.filename, pair.still!)
+        }
+      }
+    }
+    expect(new Set(filenames).size).toBe(42)
+    expect(filenames).toHaveLength(42)
+  })
+
   it('enlarges each source pixel exactly and only skips unchanged pixels', () => {
     const frame = Uint8Array.of(6, 0, 1, 4)
     const first = expand(frame, undefined, 2, 255)

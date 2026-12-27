@@ -1,20 +1,14 @@
 import type { Moment } from '../world/evolution'
 import { crest } from '../art/crest'
-import { art, palette } from '../art/symbols'
+import { art, inks } from '../art/symbols'
 import { box, type Pen } from '../render/pixels'
 import type { World } from '../world/model'
 import { catalog, fraction, nextStage, upcoming } from '../world/progression'
-import { regionName } from '../world/regions'
+import { district, rewardName } from '../ui/naming'
+import type { Theme } from '../world/themes'
+import { mounts, jewel, binding, rule } from './mount'
 import { fullDate, countLabel, spotlight } from '../ui/landmarks'
 
-const ink = '#203543',
-  deep = '#173444',
-  pine = '#235453',
-  jade = '#34745f'
-const cream = '#fff7d4',
-  gold = '#fbca5c',
-  amber = '#b05d2b',
-  paper = '#fff3ce'
 const num = (n: number) => n.toLocaleString('en-US')
 
 /** Fonts are bundled locally and drawn into the exported pixels. Keep the
@@ -40,82 +34,66 @@ function text(
 }
 
 function badge(p: Pen, world: World, x: number, y: number, scale = 2) {
-  crest(world.identity, (u, v, c) => box(p, x + u * scale, y + v * scale, scale, scale, c))
+  crest(
+    world.identity,
+    (u, v, c) => box(p, x + u * scale, y + v * scale, scale, scale, c),
+    world.theme,
+  )
 }
 
-function jewel(p: Pen, x: number, y: number, on = true) {
-  for (let i = -4; i <= 4; i++) {
-    const r = 4 - Math.abs(i)
-    box(p, x - r, y + i, 2 * r + 1, 1, deep)
-    if (r) box(p, x - r + 1, y + i, 2 * r - 1, 1, on ? (i > 0 ? '#ef9032' : gold) : '#5c8782')
-  }
-  if (on) box(p, x - 1, y - 2, 2, 2, cream)
-}
-
-function rule(p: Pen, y: number) {
-  box(p, 6, y, 628, 5, deep)
-  box(p, 6, y + 1, 628, 3, amber)
-  box(p, 6, y + 1, 628, 2, gold)
-}
-
-function binding(p: Pen, h: number) {
-  const w = 640
-  for (let i = 0; i < 4; i++) {
-    p.save()
-    p.translate(i % 2 ? w : 0, i >= 2 ? h : 0)
-    p.scale(i % 2 ? -1 : 1, i >= 2 ? -1 : 1)
-    for (const [j, c] of [deep, deep, amber, gold, cream, amber, deep].entries()) {
-      box(p, j, j, 1, h / 2, c)
-      box(p, j, j, w / 2, 1, c)
-    }
-    box(p, 2, 2, 11, 11, deep)
-    box(p, 3, 3, 9, 9, amber)
-    box(p, 3, 3, 9, 2, cream)
-    box(p, 3, 3, 2, 9, gold)
-    jewel(p, 8, 8)
-    box(p, 13, 6, 5, 3, deep)
-    box(p, 6, 13, 3, 5, deep)
-    p.restore()
-  }
-}
-
-function symbol(p: Pen, name: 'sprout' | 'sun' | 'flame', x: number, y: number) {
+function symbol(p: Pen, theme: Theme, name: 'sprout' | 'sun' | 'flame', x: number, y: number) {
   art[name].forEach((row, v) =>
     [...row].forEach((c, u) => {
-      if (c !== ' ') box(p, x + u * 2, y + v * 2, 2, 2, palette[c])
+      if (c !== ' ') box(p, x + u * 2, y + v * 2, 2, 2, inks[theme][c])
     }),
   )
 }
 
 export function cardArt(p: Pen, world: World, owner: string) {
-  const { progress, identity, land } = world
+  const { progress, identity, land, theme } = world
+  const {
+    ink,
+    paper,
+    panel,
+    deep,
+    light,
+    accent,
+    caption,
+    label: subtle,
+    divider,
+    line,
+    track,
+    fill: bar,
+    glint,
+    counter,
+  } = mounts[theme]
   const { scores, stage } = progress
   box(p, 0, 0, 640, 63, deep)
-  box(p, 0, 9, 640, 51, pine)
+  box(p, 0, 9, 640, 51, panel)
   badge(p, world, 20, 14)
   text(p, identity.name, 66, 28, 36, deep, 'left', 310, true)
-  text(p, identity.name, 66, 26, 36, cream, 'left', 310, true)
-  text(p, owner, 67, 47, 14, '#e4f5d8', 'left', 344)
-  text(p, stage.name, 617, 27, 31, gold, 'right', 175, true)
-  text(p, regionName[land.kind], 617, 47, 13, cream, 'right', 200)
+  text(p, identity.name, 66, 26, 36, light, 'left', 310, true)
+  text(p, owner, 67, 47, 14, caption, 'left', 344)
+  text(p, stage.name, 617, 27, 31, accent, 'right', 175, true)
+  text(p, district(land.kind, theme), 617, 47, 13, light, 'right', 200)
   p.font = '31px "Jersey 10", monospace'
   const end = 617 - Math.min(175, p.measureText(stage.name).width)
-  for (let i = 0; i < 6; i++) jewel(p, Math.round(end) - 78 + i * 13, 25, i < stage.level)
-  rule(p, 59)
+  for (let i = 0; i < 6; i++) jewel(p, theme, Math.round(end) - 78 + i * 13, 25, i < stage.level)
+  rule(p, theme, 59)
 
   box(p, 0, 368, 640, 112, paper)
-  rule(p, 366)
+  rule(p, theme, 366)
   const score = (x: number, name: 'sprout' | 'sun' | 'flame', n: number, label: string) => {
-    symbol(p, name, x, 382)
+    symbol(p, theme, name, x, 382)
     text(p, num(n), x + 43, 390, 33, ink, 'left', 132, true)
-    text(p, label, x + 43, 411, 14, '#455653')
+    text(p, label, x + 43, 411, 14, subtle)
   }
   score(39, 'sprout', scores.total, 'Contributions')
   score(247, 'sun', scores.active, 'Active days')
   score(449, 'flame', scores.weeks, 'Active weeks')
   for (const x of [214, 424]) {
-    box(p, x, 382, 2, 36, '#e6cd91')
-    box(p, x + 2, 382, 1, 36, '#fffced')
+    box(p, x, 382, 2, 36, divider)
+    box(p, x + 2, 382, 1, 36, line)
   }
   const next = nextStage(progress)
   const goal = upcoming(progress)[0]
@@ -124,19 +102,19 @@ export function cardArt(p: Pen, world: World, owner: string) {
   const target = next
     ? 'Next expansion  ·  ' + next.name + ' at ' + num(next.at) + ' pts'
     : goal
-      ? 'Next discovery  ·  ' + goal.name
+      ? 'Next discovery  ·  ' + rewardName(goal.id, theme)
       : 'All discoveries earned'
   box(p, 33, 430, 574, 11, ink)
-  box(p, 35, 432, 570, 7, '#a58057')
+  box(p, 35, 432, 570, 7, track)
   const length = Math.round(fill * 570)
   if (length > 0) {
-    box(p, 35, 432, length, 7, jade)
-    box(p, 35, 432, length, 3, '#76bf64')
+    box(p, 35, 432, length, 7, bar)
+    box(p, 35, 432, length, 3, glint)
   }
   for (let i = 1; i < 10; i++) box(p, 35 + 57 * i, 432, 1, 7, ink + '80')
   text(p, target, 33, 456, 14, ink, 'left', 380)
-  text(p, discovered + ' / ' + catalog.length + ' discovered', 607, 456, 14, pine, 'right', 180)
-  binding(p, 480)
+  text(p, discovered + ' / ' + catalog.length + ' discovered', 607, 456, 14, counter, 'right', 180)
+  binding(p, theme)
 }
 
 export function evolutionArt(
@@ -152,37 +130,45 @@ export function evolutionArt(
     progress: { stage, scores },
     history,
   } = world
-  badge(p, world, 19, 9)
-  text(p, identity.name, 62, 22, 34, cream, 'left', 340, true)
-  text(p, identity.name, 62, 20, 34, deep, 'left', 340, true)
-  text(p, owner, 63, 41, 14, deep, 'left', 350)
+  const { theme } = world
+  const { light, deep, accent, panel, caption: subtle, off } = mounts[theme]
+  box(p, 0, 0, 640, 49, panel)
+  box(p, 0, 47, 640, 2, deep)
+  box(p, 0, 46, 640, 1, accent)
+  badge(p, world, 19, 3)
+  text(p, identity.name, 62, 18, 34, deep, 'left', 340, true)
+  text(p, identity.name, 62, 16, 34, light, 'left', 340, true)
+  text(p, owner, 63, 36, 14, subtle, 'left', 350)
   const date = fullDate(history.at(-1)!.date)
-  text(p, date, 619, 23, 30, cream, 'right', 205, true)
-  text(p, date, 619, 21, 30, deep, 'right', 205, true)
-  const feature = spotlight(moment)
+  text(p, date, 619, 18, 30, deep, 'right', 205, true)
+  text(p, date, 619, 16, 30, light, 'right', 205, true)
+  const feature = spotlight(moment, theme)
   const caption =
     feature ||
     (step === length - 1
       ? Object.keys(world.progress.earned).length + ' / ' + catalog.length + ' discovered'
       : countLabel(scores.active, 'active day'))
-  text(p, caption, 619, 41, 14, deep, 'right', 178)
-  if (feature) jewel(p, Math.round(606 - Math.min(178, p.measureText(caption).width)), 40)
-  // A string of brass waypoints follows the same stops as the scrubber.
+  text(p, caption, 619, 36, 14, subtle, 'right', 178)
+  if (feature) jewel(p, theme, Math.round(606 - Math.min(178, p.measureText(caption).width)), 36)
+  // The same stops as the scrubber. The full island fits between the rails.
+  box(p, 0, 351, 640, 33, panel)
+  box(p, 0, 351, 640, 2, deep)
+  box(p, 0, 353, 640, 1, accent)
   const x = 175,
     w = 290,
     done = length === 1 ? w : Math.round((w * step) / (length - 1))
-  box(p, x, 360, w, 5, ink)
-  box(p, x + 1, 361, w - 2, 3, '#82b5ad')
-  box(p, x, 361, done, 3, gold)
+  box(p, x, 368, w, 5, deep)
+  box(p, x + 1, 369, w - 2, 3, off)
+  box(p, x, 369, done, 3, accent)
   for (let i = 0; i < length; i++) {
     const u = length === 1 ? x + w : Math.round(x + (i * w) / (length - 1))
-    jewel(p, u, 362, i <= step)
+    jewel(p, theme, u, 370, i <= step)
     if (i === step) {
-      box(p, u - 1, 352, 3, 3, deep)
-      box(p, u - 3, 350, 7, 3, deep)
-      box(p, u - 2, 350, 5, 2, gold)
+      box(p, u - 1, 360, 3, 3, light)
+      box(p, u - 3, 358, 7, 3, light)
+      box(p, u - 2, 358, 5, 2, accent)
     }
   }
-  text(p, stage.name, 23, 363, 30, deep, 'left', 144, true)
-  text(p, countLabel(scores.growth, 'growth point'), 618, 363, 14, deep, 'right', 138)
+  text(p, stage.name, 19, 369, 29, light, 'left', 144, true)
+  text(p, countLabel(scores.growth, 'growth point'), 621, 369, 14, light, 'right', 144)
 }

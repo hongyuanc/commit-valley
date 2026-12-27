@@ -29,7 +29,7 @@ export function Export({ scene, owner, initial, close }: Props) {
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const active = useRef<AbortController | null>(null)
-  const { filename, markdown, still } = embed(format, style, pair)
+  const { filename, markdown, still } = embed(format, style, pair, scene.world.theme)
   const { label, info, size } = details(style, format)
   const working = progress !== null
   const options = choices[style]

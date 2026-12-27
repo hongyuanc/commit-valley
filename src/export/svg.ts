@@ -1,3 +1,4 @@
+import { themeName } from '../world/themes'
 import { surface } from '../render/pixels'
 import { type Scene } from '../render/scene'
 import { FPS, LOOP } from '../render/ambient'
@@ -32,7 +33,7 @@ export async function svg(scene: Scene, job: Job) {
   })
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 2}" height="${HEIGHT * 2}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`,
-    '<title>Commit Valley</title><desc>A pixel-art meadow grown from a recorded contribution calendar.</desc>',
+    `<title>Commit Valley · ${themeName[scene.world.theme]}</title><desc>A pixel-art world grown from a recorded contribution calendar.</desc>`,
     '<style>@media (prefers-reduced-motion: reduce){.motion{display:none}.rest{display:inline}}</style>',
     '<g transform="translate(0 .5)" fill="none" shape-rendering="crispEdges">',
     landscape,

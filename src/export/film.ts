@@ -1,4 +1,6 @@
-import skyUrl from '../art/morning.png'
+import meadow from '../art/morning.png'
+import sakura from '../art/sakura/sky.png'
+import neon from '../art/neon/sky.png'
 import { place } from '../world/discovery'
 import { FPS } from '../render/ambient'
 import { box, surface, type Pen } from '../render/pixels'
@@ -8,6 +10,7 @@ import { HEIGHT, WIDTH, type World } from '../world/model'
 import { cardArt, evolutionArt } from './frameArt'
 import { timeline } from './timeline'
 
+const skies = { meadow, sakura, neon }
 export const styles = {
   world: 'Pure World',
   card: 'Adventurer Card',
@@ -30,6 +33,8 @@ function discovery(p: Pen, world: World, moment: Moment, age: number, t: number)
     width: w,
     height: h,
   } = target
+  const flash = { meadow: '#f49e29', sakura: '#d73f62', neon: '#18a9ee' }[world.theme]
+  const light = world.theme === 'neon' ? '#ddffff' : '#fffadc'
   const cx = 320 + (world.mirrored ? -1 : 1) * (x - WIDTH / 2)
   for (const [i, side] of [-1, 1, -1, 1].entries()) {
     const phase = age - (i % 3)
@@ -37,10 +42,10 @@ function discovery(p: Pen, world: World, moment: Moment, age: number, t: number)
     const u = Math.round(cx + side * (w * 0.48 + age + 2))
     const v = Math.round(journeyTop + y - h * (i < 2 ? 0.55 : 0.21) - age * 2)
     const s = phase === 2 || phase === 3 ? 3 : 1
-    box(p, u - s, v - 1, 2 * s + 1, 3, '#f49e29')
-    box(p, u - 1, v - s - 1, 3, 2 * s + 3, '#f49e29')
-    box(p, u - s, v, 2 * s + 1, 1, '#fffadc')
-    box(p, u, v - s - 1, 1, 2 * s + 3, '#fffadc')
+    box(p, u - s, v - 1, 2 * s + 1, 3, flash)
+    box(p, u - 1, v - s - 1, 3, 2 * s + 3, flash)
+    box(p, u - s, v, 2 * s + 1, 1, light)
+    box(p, u, v - s - 1, 1, 2 * s + 3, light)
   }
 }
 
@@ -60,7 +65,7 @@ export async function film(scene: Scene, style: Style, owner: string, transparen
     }
   }
   const sky = new Image()
-  sky.src = skyUrl
+  sky.src = skies[scene.world.theme]
   await Promise.all([
     sky.decode(),
     ...(style === 'world'
@@ -74,8 +79,8 @@ export async function film(scene: Scene, style: Style, owner: string, transparen
     height = heights[style]
   const tile = surface()
   const layer = surface(width, height)
-  const skyLayer = surface(width, height)
-  skyLayer.drawImage(sky, 0, 0, width, style === 'card' ? 370 : height)
+  // Slide the native 640 × 360 sky under the frame without stretching its pixels.
+  const skyY = style === 'card' ? 8 : style === 'evolution' ? 12 : 0
   const moments = style === 'evolution' ? evolution(scene.world) : []
   const track = timeline(moments.length || 1)
   const scenes = new Map<number, Scene>()
@@ -91,7 +96,7 @@ export async function film(scene: Scene, style: Style, owner: string, transparen
       scenes.set(step, current)
     }
     current.draw(tile, frame / FPS)
-    p.drawImage(skyLayer.canvas, 0, 0)
+    p.drawImage(sky, 0, skyY)
     p.drawImage(tile.canvas, (width - WIDTH) / 2, origin)
     if (style === 'world') return
     if (painted !== step) {

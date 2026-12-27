@@ -88,12 +88,15 @@ async function pixels(page) {
     )
     assert.equal(errors, 0)
   }
-  await compare(2)
-  await button(page, '1:1 native pixels').click()
-  await compare(1)
-  await page.locator('.viewport').focus()
-  await page.keyboard.press('+')
-  await compare(2)
+  for (const name of ['Meadow', 'Sakura', 'Neon']) {
+    await button(page, name).click()
+    await compare(2)
+    await button(page, '1:1 native pixels').click()
+    await compare(1)
+    await page.locator('.viewport').focus()
+    await page.keyboard.press('+')
+    await compare(2)
+  }
 }
 
 async function keyboard(page) {
@@ -198,15 +201,15 @@ async function missingSky(page) {
   await page.locator('.playback canvas').waitFor()
 }
 
-async function embed(page) {
-  await page.goto(base)
+async function embed(page, theme = 'meadow') {
+  await page.goto(base + '?theme=' + theme)
   await button(page, 'Export').click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     button(page, 'Download PNG').click(),
   ])
   const file = download.suggestedFilename()
-  assert.equal(file, 'commit-valley.png')
+  assert.equal(file, theme === 'meadow' ? 'commit-valley.png' : 'commit-valley-' + theme + '.png')
   assert.ok((await page.locator('code.snippet').innerText()).includes('(./' + file + ')'))
   const png = await readFile(await download.path())
   const dimensions = await page.evaluate(
@@ -278,6 +281,106 @@ async function reducedEmbed(page) {
   }
 }
 
+async function switchSkins(page) {
+  await page.goto(base + '?example=steady&theme=sakura')
+  const selected = page.locator('.theme-switch button[aria-pressed=true]')
+  const image = () => page.locator('.map canvas').evaluate((c) => c.toDataURL())
+  const stats = () => page.locator('.stats').innerText()
+  const trophy = page.locator('.note-title strong')
+  const active = page.locator('.detail')
+  const transform = () => page.locator('.map').getAttribute('style')
+  await page.locator('.map canvas').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(await selected.getAttribute('aria-label'), 'Sakura')
+  const initial = await image()
+  const totals = await stats()
+  await button(page, 'Zoom in').click()
+  const zoom = await transform()
+  await button(page, 'Sakura').focus()
+  await page.keyboard.press('ArrowRight')
+  assert(await focused(button(page, 'Neon')))
+  assert.equal(await selected.getAttribute('aria-label'), 'Neon')
+  assert.equal(await transform(), zoom)
+  assert.equal(await stats(), totals)
+  assert.notEqual(await image(), initial)
+  assert.equal(new URL(page.url()).searchParams.get('example'), 'steady')
+  assert.equal(new URL(page.url()).searchParams.get('theme'), 'neon')
+  await page.locator('.chronicle-open').click()
+  await button(page, 'View all achievements').click()
+  assert.equal(await page.locator('.entry').count(), 22)
+  await button(page, 'Find Mecha dragon on the map').waitFor()
+  await button(page, 'Find Light bridge on the map').click()
+  await page.locator('.pin').waitFor()
+  assert.equal(await trophy.innerText(), 'Light bridge')
+  await page.locator('.award-day').click()
+  const day = await active.innerText()
+  const earned = await page.locator('.award-day').innerText()
+  await button(page, 'Sakura').click()
+  assert.equal(await trophy.innerText(), 'Vermilion bridge')
+  assert.equal(await active.innerText(), day)
+  assert.equal(await page.locator('.award-day').innerText(), earned)
+  assert.equal(await image(), initial)
+  await button(page, 'Sakura').focus()
+  await page.keyboard.press('Home')
+  assert.equal(await trophy.innerText(), 'Stone bridge')
+  assert.equal(await active.innerText(), day)
+  await page.keyboard.press('End')
+  assert.equal(await trophy.innerText(), 'Light bridge')
+  await page.goto(base + '?theme=meadow')
+  await button(page, 'Meadow').waitFor()
+  assert.equal(await selected.getAttribute('aria-label'), 'Meadow')
+  await page.goto(base)
+  assert.equal(await selected.getAttribute('aria-label'), 'Neon')
+}
+
+async function themeRecord(page) {
+  let requests = 0
+  const ready = Promise.withResolvers()
+  const pending = Promise.withResolvers()
+  await page.route('**/api/calendar?*', async (route) => {
+    requests++
+    pending.resolve()
+    await ready.promise
+    const days = Array.from({ length: 365 }, (_, i) => ({
+      date: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10),
+      count: i % 7 === 2 ? 1 : 0,
+    }))
+    await route.fulfill({ json: { login: 'valley-test', days } })
+  })
+  await page.goto(base + '?user=valley-test')
+  await pending.promise
+  await button(page, 'Sakura').tap()
+  ready.resolve()
+  await page.getByText('GitHub world', { exact: true }).waitFor()
+  const params = new URL(page.url()).searchParams
+  assert.equal(params.get('user'), 'valley-test')
+  assert.equal(params.get('theme'), 'sakura')
+  const pixels = () => page.locator('.map canvas').evaluate((c) => c.toDataURL())
+  const expected = await pixels()
+  await page.locator('.chronicle-open').click()
+  await button(page, 'History').click()
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    button(page, 'Save a copy').click(),
+  ])
+  assert.equal(file.suggestedFilename(), 'valley-test-valley-sakura.json')
+  const buffer = await readFile(await file.path())
+  assert.equal(JSON.parse(buffer).theme, 'sakura')
+  await page.keyboard.press('Escape')
+  await button(page, 'Neon').tap()
+  assert.notEqual(await pixels(), expected)
+  await page.locator('.selection').click()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer })
+  await page.getByText('Imported world', { exact: true }).waitFor()
+  assert.equal(await button(page, 'Sakura').getAttribute('aria-pressed'), 'true')
+  assert.equal(await pixels(), expected)
+  assert.equal(requests, 1)
+  await page.goto(base)
+  assert.equal(await button(page, 'Neon').getAttribute('aria-pressed'), 'true')
+}
+
 for (const engine of [chromium, webkit]) {
   test(engine.name(), async (t) => {
     const browser = await engine.launch()
@@ -317,7 +420,18 @@ for (const engine of [chromium, webkit]) {
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
-    await check('decode the README PNG and compare every 3×3 block with the original pixel', embed)
+    await check('keep zoom, selected trophy, date and active day when switching skins', switchSkins)
+    await check(
+      'change theme during a lookup and reopen a themed file without refetching',
+      themeRecord,
+      true,
+      3,
+    )
+    for (const theme of ['meadow', 'sakura', 'neon']) {
+      await check('match every 3×3 block in the ' + theme + ' PNG with the preview', (page) =>
+        embed(page, theme),
+      )
+    }
     await check('pick the correct image from the optional reduced motion ZIP', reducedEmbed, true)
   })
 }

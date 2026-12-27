@@ -29,7 +29,7 @@ const names: Record<Sprite, string> = {
   spruce: 'Blue spruce',
   apple: 'Apple tree',
   poplar: 'Poplar',
-  blossom: 'Flowering cherry',
+  blossom: 'Blossom tree',
   ancient: 'Ancient oak',
   crag: 'Crag',
   peak: 'Mountain',

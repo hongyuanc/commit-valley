@@ -21,12 +21,13 @@ function landmark(year: Stats): Sprite {
 /** Hand-composed neighborhoods preserve a legible skyline. Their inhabitants and detail vary. */
 function settlements(land: Land, year: Stats, spans: Chapter[], seed: number) {
   const rng = random(seed)
+  const varietyRng = random(seed + 47)
   const queue = spans.toSorted((a, b) => b.total - a.total || b.active - a.active)
   const sites: World['sites'] = []
   const extras: Prop[] = []
   function variety(pool: readonly Sprite[]) {
     const fresh = pool.filter((kind) => !sites.some((s) => s.kind === kind))
-    return rng.pick(fresh.length ? fresh : pool)
+    return varietyRng.pick(fresh.length ? fresh : pool)
   }
   const choose = (chapter: Chapter, productive: Sprite): Sprite => {
     if (chapter.total === 0) return variety(['blossom', 'ancient', 'spruce', 'apple', 'oak'])
@@ -43,6 +44,8 @@ function settlements(land: Land, year: Stats, spans: Chapter[], seed: number) {
   const strongest = landmark(year)
   const dense = year.total >= 3000 && year.active >= 180
   const hill = rng.int(268, 286)
+  const westHall = dense && (seed & 4) !== 0
+  const orchardSide = (seed & 8) !== 0
   const village = year.active >= 24 || year.total >= 150
   const west = land.bridge[0] - rng.int(46, 54)
   const east = rng.int(443, 456)
@@ -55,13 +58,18 @@ function settlements(land: Land, year: Stats, spans: Chapter[], seed: number) {
       : strongest === 'ruins' || (year.total >= 80 && year.total < 140)
         ? 'treehouse'
         : 'ruins'
-  site(0, strongest, hill, strongest === 'keep' ? 102 : rng.int(94, 108))
+  site(0, strongest, hill, 102)
   const gate: Point = strongest === 'keep' ? [hill - 22, 122] : [hill - 4, sites[0].at[1] - 2]
   site(1, millWest ? main : farm, west, 140)
   site(2, millWest ? farm : main, east, 138)
   site(3, spire, rng.int(373, 389), rng.int(103, 110))
-  site(4, choose(queue[4], 'inn'), rng.int(215, 223), rng.int(144, 148))
-  site(5, choose(queue[5], dense ? 'hall' : 'bakery'), rng.int(347, 357), rng.int(130, 139))
+  site(4, choose(queue[4], westHall ? 'hall' : 'inn'), rng.int(215, 223), rng.int(144, 148))
+  site(
+    5,
+    choose(queue[5], dense ? (westHall ? 'inn' : 'hall') : 'bakery'),
+    rng.int(347, Math.min(357, sites[3].at[0] - 21)),
+    rng.int(130, 139),
+  )
   site(6, choose(queue[6], dense ? 'bakery' : 'homestead'), rng.int(302, 311), rng.int(149, 154))
   site(
     7,
@@ -69,8 +77,18 @@ function settlements(land: Land, year: Stats, spans: Chapter[], seed: number) {
     rng.int(263, 274),
     rng.int(164, 168),
   )
-  site(8, choose(queue[8], dense ? 'gables' : 'cottage'), rng.int(245, 253), rng.int(200, 208))
-  site(9, choose(queue[9], 'smithy'), rng.int(292, 302), rng.int(211, 220))
+  site(
+    8,
+    choose(queue[8], orchardSide ? 'smithy' : dense ? 'gables' : 'cottage'),
+    rng.int(245, 253),
+    rng.int(200, 208),
+  )
+  site(
+    9,
+    choose(queue[9], orchardSide ? (dense ? 'gables' : 'cottage') : 'smithy'),
+    rng.int(292, 302),
+    rng.int(211, 220),
+  )
   site(10, choose(queue[10], dense ? 'thatch' : 'gables'), rng.int(478, 485), rng.int(168, 174))
   site(11, choose(queue[11], 'market'), rng.int(318, 328), rng.int(180, 185))
   site(
@@ -159,7 +177,7 @@ function trails(land: Land, sites: World['sites'], gate: Point, year: Stats, see
     [east - 4, 141],
     [471, 150],
     [far[0] + 20, 159],
-    [far[0] + 18, 174],
+    [far[0] + 18, Math.min(174, land.south[far[0] + 18] - 4)],
     [far[0], far[1] + 2],
   )
   lane(road, gate, [gate[0] + rng.int(-3, 7), 134], [square[0] - 14, 148], [square[0] - 16, 166])
@@ -193,13 +211,13 @@ function trails(land: Land, sites: World['sites'], gate: Point, year: Stats, see
   return paths
 }
 
-/** Topography is tied to the handle. The full dated snapshot seeds the smaller choices. */
+/** The handle fixes the geography. Each dated snapshot determines what grows here. */
 export function generate({ login, days }: Calendar): World {
   const identity = hash([theme, VERSION, login.toLowerCase()].join(':'))
   const seed = hash([identity, ...days.map((d) => d.date + '=' + d.count)].join('/'))
   const year = stats(days)
   const land = makeLand(identity, year.quiet)
-  const { sites, extras, gate } = settlements(land, year, chapters(days), seed)
+  const { sites, extras, gate } = settlements(land, year, chapters(days), identity)
   return populate({
     version: VERSION,
     theme,
@@ -207,10 +225,11 @@ export function generate({ login, days }: Calendar): World {
     stats: year,
     mirrored: random(identity).next() < 0.5,
     seed,
+    region: identity,
     land,
     sites,
     props: [...sites, ...extras],
-    fields: farmland(land, year, seed),
-    paths: trails(land, sites, gate, year, seed),
+    fields: farmland(land, year, identity),
+    paths: trails(land, sites, gate, year, identity),
   })
 }

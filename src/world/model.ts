@@ -37,7 +37,9 @@ export interface Prop {
 }
 
 export interface Meadow {
+  /** The calendar fingerprint changes daily. The region stays with the handle. */
   seed: number
+  region: number
   land: Land
   paths: Path[]
   fields: Field[]

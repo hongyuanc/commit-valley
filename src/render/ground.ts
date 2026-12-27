@@ -1,19 +1,18 @@
+import { colorsFor } from './colors'
 import { roads } from '../world/roads'
 import { bank, onLand } from '../world/land'
 import { WIDTH, type Land, type World, type Point } from '../world/model'
-import { grain, noise, random } from '../world/random'
+import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
 import { terrace } from './terrace'
 import { drawFarm, drawBridge, pier } from './timber'
 
-const grass = ['#64ac50', '#78bb4a', '#90c948', '#a4d44c', '#b6dc56', '#cce369']
 const stone = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
-const stream = ['#8ee6c2', '#5ad9c5', '#38c7cc', '#24b1c9', '#228fc0']
 const dirt = ['#c58448', '#de9e52', '#f0b863', '#ffce7c', '#ffdc8f']
 
 function cliff(p: Pen, world: World, x: number) {
   const {
-    seed,
+    region: seed,
     land: { south, depth },
   } = world
   const y = south[x]
@@ -66,10 +65,10 @@ function riverColor(x: number, y: number, d: number, seed: number) {
   if (d > -3) return '#edffcd'
   if (ripple > 0.94) return '#acfff0'
   const level = Math.floor(-d / 4 + noise(x / 12, y / 5, seed) - 0.6)
-  return stream[Math.min(4, Math.max(0, level))]
+  return colorsFor(seed).water[Math.min(4, Math.max(0, level))]
 }
 
-function waterfalls(p: Pen, { seed, land }: World) {
+function waterfalls(p: Pen, { region: seed, land }: World) {
   const rng = random(seed + 803)
   const x0 = land.river[238]
   for (let x = x0 - 24; x <= x0 + 24; x++) {
@@ -99,7 +98,8 @@ function waterfalls(p: Pen, { seed, land }: World) {
 }
 
 function meadow(p: Pen, world: World, paths: Float32Array) {
-  const { land, seed } = world
+  const { land, region: seed } = world
+  const { grass } = colorsFor(seed)
   for (let x = 15; x <= 545; x++) {
     cliff(p, world, x)
     for (let y = land.north[x]; y <= land.south[x]; y++) {
@@ -120,7 +120,7 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
 }
 
 function scatter(p: Pen, world: World, paths: Float32Array) {
-  const { seed, land } = world
+  const { region: seed, land } = world
   const rng = random(seed + 3)
   const clear = (x: number, y: number) =>
     onLand(land, x, y, 1) && bank(land, x, y) > 3 && paths[y * WIDTH + x] > 0
@@ -162,8 +162,8 @@ function wildflowers(p: Pen, world: World, paths: Float32Array) {
     at: [x, y],
     chapter,
   } of world.sites) {
-    const rng = random(world.seed + chapter.index)
-    for (const { count } of chapter.days) {
+    for (const { date, count } of chapter.days) {
+      const rng = random(world.region + hash(date + ':' + count))
       for (let attempt = 0; attempt < 20; attempt++) {
         const a = x + rng.int(-40, 40),
           b = y + rng.int(-10, 32)
@@ -201,7 +201,7 @@ export function ground(world: World) {
   meadow(p, world, grid)
   scatter(p, world, grid)
   wildflowers(p, world, grid)
-  ivy(p, world.land, world.seed)
+  ivy(p, world.land, world.region)
   waterfalls(p, world)
   const {
     pond: [x, y],
@@ -213,6 +213,6 @@ export function ground(world: World) {
   drawBridge(p, world.land.bridge)
   pier(p, [x, y], poolSize)
   const keep = world.props.find((prop) => prop.kind === 'keep')
-  if (keep) terrace(p, keep.at[0], world.seed)
+  if (keep) terrace(p, keep.at[0], world.region)
   return p.canvas
 }

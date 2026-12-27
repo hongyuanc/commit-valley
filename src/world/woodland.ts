@@ -9,8 +9,8 @@ const deciduous = ['oak', 'sapling', 'poplar', 'apple', 'ancient'] as const
 
 /** Plant from the ridge out. Protect entrances and keep open space along the paths. */
 export function populate(world: World): World {
-  const { seed, land, fields } = world
-  const rng = random(seed + 24)
+  const { region, land, fields } = world
+  const rng = random(region + 24)
   const routes = roads(world)
   const props = world.props.slice()
   const wilderness = world.stats.active < 90
@@ -18,6 +18,16 @@ export function populate(world: World): World {
   function plant(kind: Sprite, x: number, y: number) {
     const [, , w, h] = frames[kind]
     const margin = h <= 14 ? 2 : 4
+    // Keep foreground branches and rocks away from the jetty and the duck pond.
+    const [px, py] = land.pond
+    if (
+      x + w / 2 > px + land.poolSize - 21 &&
+      x - w / 2 < px + land.poolSize + 2 &&
+      y > py - 4 &&
+      y - h < py + 9
+    )
+      return
+    if (Math.abs(x - px) < 20 + w / 2 && y > py && y - h < py + 9) return
     if (
       !onLand(land, x, y, margin) ||
       bank(land, x, y) < margin + 2 ||

@@ -24,7 +24,9 @@ describe('Meadow', () => {
     source.days[122].count = 1
     const b = generate(source)
     expect(b.seed).not.toBe(a.seed)
+    expect(b.region).toBe(a.region)
     expect(b.land.river).toEqual(a.land.river)
+    expect(b.sites.map((s) => s.at)).toEqual(a.sites.map((s) => s.at))
     expect(b.stats.active).toBe(a.stats.active + 1)
   })
 
@@ -65,8 +67,13 @@ describe('Meadow', () => {
 
   it('keeps props on land and the 13 sites visible across a range of seeds', () => {
     const issues: string[] = []
-    for (let i = 0; i < 100; i++) {
+    for (const i of [...Array.from({ length: 100 }, (_, i) => i), 2353]) {
       const w = generate({ ...fixture(examples[i % examples.length].id), login: 'valley-' + i })
+      for (const path of w.paths) {
+        for (const [x, y] of path.points) {
+          if (!onLand(w.land, x, y)) issues.push(i + ': road off cliff')
+        }
+      }
       for (const {
         kind,
         at: [x, y],

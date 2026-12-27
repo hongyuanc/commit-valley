@@ -2,6 +2,7 @@ import { frames } from '../art/atlas'
 import atlasUrl from '../art/meadow.png'
 import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
 import { ground } from './ground'
+import { localAtlas } from './colors'
 import { oval, type Pen } from './pixels'
 import { rail } from './timber'
 import { birds, water, smoke, sails, LOOP } from './ambient'
@@ -9,7 +10,7 @@ import { travelers, villager } from './villagers'
 
 function sprite(
   p: Pen,
-  atlas: HTMLImageElement,
+  atlas: CanvasImageSource,
   { kind, at: [x, y], flip }: Prop,
   t: number | null,
 ) {
@@ -64,6 +65,7 @@ atlas.src = atlasUrl
 export type Scene = ReturnType<typeof makeScene>
 
 export function makeScene(world: World) {
+  const sheet = localAtlas(atlas, world.region)
   const base = ground(world)
   const pen = base.getContext('2d')!
   const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
@@ -88,7 +90,7 @@ export function makeScene(world: World) {
     let next = 0
     for (const prop of props) {
       while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
-      sprite(p, atlas, prop, t)
+      sprite(p, sheet, prop, t)
       if (t !== null) smoke(p, prop, t)
     }
     while (next < people.length) villager(p, people[next++])

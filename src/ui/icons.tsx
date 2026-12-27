@@ -1,3 +1,4 @@
+import { art, palette } from '../art/symbols'
 import { frames, type Sprite } from '../art/atlas'
 import { sheetFor } from '../render/artwork'
 
@@ -27,100 +28,6 @@ export function Mini({ kind, size = 40 }: { kind: Sprite; size?: number }) {
   )
 }
 
-const art = {
-  sprout: [
-    '          dddddd',
-    '         dllllgd',
-    '  ddddd dlyggsgd',
-    ' dlllllddlggssd ',
-    ' dlgylggdggssd  ',
-    ' dsggsggdssdd   ',
-    '  dssggddgd     ',
-    '   ddddgdd      ',
-    '       dgd      ',
-    '       dgd      ',
-    '     ddwwddd    ',
-    '   ddawwwooadd  ',
-    '  dooaaoooaaod  ',
-    '  dddddddddddd  ',
-  ],
-  sun: [
-    '       aa       ',
-    '  aa   aa   aa  ',
-    '  aa        aa  ',
-    '      aaaa      ',
-    '    aayyyyaa    ',
-    '    aywwyyya    ',
-    '   aywyyyyyya   ',
-    'aa ayyyyyyyya aa',
-    'aa ayyyyyyoaa aa',
-    '   ayyyyooooa   ',
-    '    ayoooooa    ',
-    '    aaooooaa    ',
-    '      aaaa      ',
-    '  aa        aa  ',
-    '  aa   aa   aa  ',
-    '       aa       ',
-  ],
-  flame: [
-    '       r        ',
-    '       rr       ',
-    '       ror      ',
-    '      roor      ',
-    '     roooor  r  ',
-    '   r rooyor  r  ',
-    '   rrooyyoorrh  ',
-    '   rooyyyoooor  ',
-    '  rooyyyyyooor  ',
-    '  rooyywwyyyoor ',
-    '  royywwwyyyoor ',
-    '  royywwwwyyor  ',
-    '   royywwwyyor  ',
-    '   hroyyyyoorh  ',
-    '    hhroorrhh   ',
-    '      hhhhh     ',
-  ],
-  spark: [
-    '           ww   ',
-    '           ww   ',
-    '    ww   wwwwww ',
-    '    ww     ww   ',
-    '   wwww    ww   ',
-    '   wwww         ',
-    '  wwwwww        ',
-    'wwwwwwwwww      ',
-    'wwwwwwwwww  ww  ',
-    '  wwwwww    ww  ',
-    '   wwww   wwwwww',
-    '   wwww     ww  ',
-    '    ww      ww  ',
-    '    ww          ',
-  ],
-  leaf: [
-    '          dddd  ',
-    '        ddyyld  ',
-    '       dylllgd  ',
-    ' dddd  dllggd   ',
-    ' dyyld dlgssd   ',
-    ' dlglldggddd    ',
-    '  dgssggd       ',
-    '   dddgd        ',
-    '     dgd        ',
-    '     ddd        ',
-  ],
-}
-const palette: Record<string, string> = {
-  w: '#fff9db',
-  d: '#204a43',
-  l: '#a9d950',
-  g: '#62b84f',
-  s: '#338352',
-  y: '#ffdf52',
-  o: '#ff9931',
-  a: '#b96622',
-  r: '#e65525',
-  h: '#ae3528',
-}
 export function Pixel({ name, size = 24 }: { name: keyof typeof art; size?: number }) {
   const rows = art[name]
   const paths: Record<string, string> = {}

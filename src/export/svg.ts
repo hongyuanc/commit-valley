@@ -32,7 +32,7 @@ export async function svg(scene: Scene, job: Job) {
   })
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 2}" height="${HEIGHT * 2}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`,
-    '<title>Commit Valley</title><desc>A pixel-art meadow grown from a year of GitHub contributions.</desc>',
+    '<title>Commit Valley</title><desc>A pixel-art meadow grown from a recorded contribution calendar.</desc>',
     '<style>@media (prefers-reduced-motion: reduce){.motion{display:none}.rest{display:inline}}</style>',
     '<g transform="translate(0 .5)" fill="none" shape-rendering="crispEdges">',
     landscape,

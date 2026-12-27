@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { FPS, LOOP } from '../src/render/ambient'
-import { embed } from '../src/export/format'
+import { choices, details, embed } from '../src/export/format'
 import { cycle, path, steps, trace } from '../src/export/paths'
 import { delay, expand, renderFrames } from '../src/export/frames'
 
@@ -13,6 +13,26 @@ describe('image exports', () => {
       expect(markdown).toBe('![My Commit Valley](./' + filename + ')')
     },
   )
+
+  it('assigns a distinct adjacent filename and size to every supported presentation', () => {
+    const all = Object.entries(choices).flatMap(([style, formats]) =>
+      formats.map((format) => {
+        const key = style as keyof typeof choices
+        const { filename, markdown } = embed(format, key)
+        expect(markdown).toContain('(./' + filename + ')')
+        expect(details(key, format).size).toMatch(/^\d+ × \d+$/)
+        return filename
+      }),
+    )
+    expect(all).toEqual([
+      'commit-valley.gif',
+      'commit-valley.png',
+      'commit-valley.svg',
+      'commit-valley-card.gif',
+      'commit-valley-card.png',
+      'commit-valley-evolution.gif',
+    ])
+  })
 
   it('enlarges each source pixel exactly and only skips unchanged pixels', () => {
     const frame = Uint8Array.of(6, 0, 1, 4)

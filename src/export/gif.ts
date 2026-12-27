@@ -1,32 +1,34 @@
-import { GIFEncoder, quantize, applyPalette, type Palette } from 'gifenc'
-import skyUrl from '../art/morning.png'
-import { type Scene } from '../render/scene'
+import { GIFEncoder, quantize, applyPalette } from 'gifenc'
 import { surface } from '../render/pixels'
 import { FPS } from '../render/ambient'
-import { HEIGHT, WIDTH } from '../world/model'
 import { expand, delay, renderFrames, type Job } from './frames'
+import type { Film } from './film'
 
-/** Share one global palette and preserve the last image between delta frames. */
-export async function gif(scene: Scene, job: Job) {
-  const sky = new Image()
-  sky.src = skyUrl
-  await sky.decode()
-  const w = 640,
-    h = 360
+/** One palette for the whole journey. A campsite alone is a poor sample
+ * of the colors in the final harbor, roofs, water and dragon. */
+export async function gif(movie: Film, job: Job) {
+  const {
+    width: w,
+    height: h,
+    track: { stops },
+  } = movie
   const frame = surface(w, h, true)
-  const world = surface()
   const encoder = GIFEncoder()
-  let palette: Palette
   let previous: Uint8Array | undefined
-
-  await renderFrames(job, FPS, (i, t) => {
-    scene.draw(world, t)
-    frame.drawImage(sky, 0, 0, w, h)
-    frame.drawImage(world.canvas, (w - WIDTH) / 2, (h - HEIGHT) / 2)
-    const { data } = frame.getImageData(0, 0, w, h)
-    if (!i) palette = quantize(data, 255)
-    const current = applyPalette(data, palette)
-    const skip = palette.length
+  function pixels(i: number) {
+    movie.draw(frame, i)
+    return frame.getImageData(0, 0, w, h).data
+  }
+  const indices = [...new Set([0, stops[Math.floor(stops.length / 2)], stops.at(-1)!])]
+  const sample = new Uint8ClampedArray(indices.length * 4 * w * h)
+  for (const [i, index] of indices.entries()) {
+    job.signal.throwIfAborted()
+    sample.set(pixels(index), i * 4 * w * h)
+  }
+  const palette = quantize(sample, 255)
+  const skip = palette.length
+  await renderFrames(job, FPS, (i) => {
+    const current = applyPalette(pixels(i), palette)
     encoder.writeFrame(expand(current, previous, w, skip), w * 2, h * 2, {
       palette: i ? undefined : [...palette, [0, 0, 0]],
       transparent: i > 0,

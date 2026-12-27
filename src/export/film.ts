@@ -1,0 +1,92 @@
+import skyUrl from '../art/morning.png'
+import { frames } from '../art/atlas'
+import { FPS } from '../render/ambient'
+import { box, surface, type Pen } from '../render/pixels'
+import { makeScene, type Scene } from '../render/scene'
+import { atMoment, evolution, type Moment } from '../world/evolution'
+import { WIDTH, type World } from '../world/model'
+import { cardArt, evolutionArt } from './frameArt'
+import { timeline } from './timeline'
+
+export const styles = {
+  world: 'Pure World',
+  card: 'Adventurer Card',
+  evolution: 'Evolution',
+} as const
+export type Style = keyof typeof styles
+export const heights = { world: 360, card: 480, evolution: 384 }
+const journeyTop = 49
+export type Film = Awaited<ReturnType<typeof film>>
+
+/** Six frames of light above a just-earned building. Stay clear of flags
+ * and keep effects out of the last three seconds of the finished world. */
+function discovery(p: Pen, world: World, moment: Moment, age: number) {
+  if (age > 6 || age === 0) return
+  const site = world.sites.find((s) => s.reward && moment.rewards.includes(s.reward))
+  if (!site) return
+  const [x, y] = site.at
+  const [, , w, h] = frames[site.kind]
+  const cx = 320 + (world.mirrored ? -1 : 1) * (x - WIDTH / 2)
+  for (const [i, side] of [-1, 1, -1, 1].entries()) {
+    const phase = age - (i % 3)
+    if (phase < 1 || phase > 4) continue
+    const u = Math.round(cx + side * (w * 0.48 + age + 2))
+    const v = Math.round(journeyTop + y - h * (i < 2 ? 0.55 : 0.21) - age * 2)
+    const s = phase === 2 || phase === 3 ? 3 : 1
+    box(p, u - s, v - 1, 2 * s + 1, 3, '#f49e29')
+    box(p, u - 1, v - s - 1, 3, 2 * s + 3, '#f49e29')
+    box(p, u - s, v, 2 * s + 1, 1, '#fffadc')
+    box(p, u, v - s - 1, 1, 2 * s + 3, '#fffadc')
+  }
+}
+
+/** One native canvas composition for playback, PNG and GIF. A journey
+ * composes each intermediate world on demand, once per open preview. */
+export async function film(scene: Scene, style: Style, owner: string) {
+  const sky = new Image()
+  sky.src = skyUrl
+  await Promise.all([
+    sky.decode(),
+    ...(style === 'world'
+      ? []
+      : [
+          document.fonts.load('34px "Jersey 10"'),
+          document.fonts.load('850 14px "Nunito Variable"'),
+        ]),
+  ])
+  const width = 640,
+    height = heights[style]
+  const tile = surface()
+  const layer = surface(width, height)
+  const skyLayer = surface(width, height)
+  skyLayer.drawImage(sky, 0, 0, width, style === 'card' ? 370 : height)
+  const moments = style === 'evolution' ? evolution(scene.world) : []
+  const track = timeline(moments.length || 1)
+  const scenes = new Map<number, Scene>()
+  const origin = style === 'card' ? 64 : style === 'evolution' ? journeyTop : 29
+  let painted = -1
+
+  function draw(p: Pen, frame: number) {
+    const step = track.at(frame)
+    const moment = moments[step]
+    let current = scene
+    if (moment && step !== moments.length - 1) {
+      current = scenes.get(step) ?? makeScene(atMoment(scene.world, moment))
+      scenes.set(step, current)
+    }
+    current.draw(tile, frame / FPS)
+    p.drawImage(skyLayer.canvas, 0, 0)
+    p.drawImage(tile.canvas, (width - WIDTH) / 2, origin)
+    if (style === 'world') return
+    if (painted !== step) {
+      layer.clearRect(0, 0, width, height)
+      if (style === 'card') cardArt(layer, current.world, owner)
+      else evolutionArt(layer, current.world, owner, step, moments.length)
+      painted = step
+    }
+    if (moment && step > 0 && step < moments.length - 1)
+      discovery(p, current.world, moment, frame - track.stops[step])
+    p.drawImage(layer.canvas, 0, 0)
+  }
+  return { width, height, style, moments, track, draw }
+}

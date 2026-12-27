@@ -4,7 +4,7 @@ import type { Region } from './regions'
 import type { Progress, Reward } from './progression'
 import { random } from './random'
 
-const regional: Partial<Record<Region, Sprite>> = {
+export const regional: Partial<Record<Region, Sprite>> = {
   town: 'clockHall',
   lake: 'lighthouse',
   islands: 'skyPalace',

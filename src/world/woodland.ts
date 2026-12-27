@@ -85,6 +85,15 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
       u = x
       v = y
     }
+    // Narrow peninsulas have few valid roots. Finish the row with a
+    // deterministic sweep if the sampled clearings were too small.
+    if (count < 3) {
+      for (let x = 13; x < WIDTH - 13 && count < 3; x += 3) {
+        for (let y = land.north[x] + 5; y < land.south[x] - 4 && count < 3; y += 3) {
+          if (plant('apple', x, y, true)) count++
+        }
+      }
+    }
   }
 
   // Follow this seed's headlands. Dense forests wrap around the back of

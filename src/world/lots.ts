@@ -55,8 +55,8 @@ function silhouette(kind: Sprite) {
 
 const natural = new Set<Sprite>(['blossom', 'oak', 'ancient', 'spruce', 'apple'])
 
-/** Place the largest silhouettes first. Favor an open view of the door,
- * roads between houses, and broad horizontal separation for tall buildings. */
+/** Favor an open view of the door, roads between houses, and broad
+ * horizontal separation for tall buildings. */
 export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[]) {
   const lots = survey(land, paths, seed)
   const skyline = fixed.map(({ kind, at: [x, y] }) => {
@@ -64,7 +64,7 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
     return { x, y, w, h }
   })
   const spurs: Path[] = []
-  function place(kind: Sprite, rank: number): Point {
+  function place(kind: Sprite, rank: number, vacant = false): Point {
     const [w, h] = silhouette(kind)
     const base = Math.round(w * 0.28)
     const tree = natural.has(kind)
@@ -126,6 +126,9 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
       cost -= Math.min(78, Math.sqrt(nearest)) * 0.9
       cost += Math.abs(distance - (tree ? 23 : 13)) * (tree ? 0.45 : 1)
       if (!tree && road[1] < y) cost += 9
+      // The former seat of the region should still have its own skyline
+      // once a castle occupies the central hill.
+      if (h >= 86) cost += Math.max(0, 132 - Math.abs(x - land.seat[0])) * 2.4
       if (h > 45) cost += Math.max(0, y - 151) * 0.78
       if (kind === 'mill') cost += Math.max(0, 125 - Math.abs(x - 280)) * 0.48
       if (kind === 'fountain' || kind === 'well') cost += Math.abs(x - 280) * 0.17
@@ -138,7 +141,7 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
     if (!best) throw new Error('No dry land for ' + kind)
     const { x, y, road } = best
     skyline.push({ x, y, w, h })
-    if (!tree && best.distance > 8 && best.distance < 46) {
+    if (!vacant && !tree && best.distance > 8 && best.distance < 46) {
       const lane: Path = { width: 3, points: [[x, y], road] }
       let clear = true
       sampleRoute(lane, (u, v) => {

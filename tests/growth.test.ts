@@ -162,3 +162,12 @@ it('uses active-day intensity for brass lanterns and seasonal activity for harve
   expect(season({ total: 79, active: 10 }).lanterns).toBe(false)
   expect(season({ total: 0, active: 0 })).toEqual({ average: 0, lanterns: false, harvest: false })
 })
+
+it('keeps established enterprises on their plots while the hilltop is upgraded', () => {
+  const worlds = [840, 1000, 2600, 5000].map((n) => generate(profile(n, 120)))
+  for (const reward of ['cottage', 'market', 'fountain', 'mill', 'tower']) {
+    const locations = worlds.map((w) => w.sites.find((s) => s.reward === reward)?.at.join('/'))
+    expect(locations.every(Boolean)).toBe(true)
+    expect(new Set(locations).size).toBe(1)
+  }
+})

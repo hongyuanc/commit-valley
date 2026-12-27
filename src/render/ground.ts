@@ -1,3 +1,4 @@
+import { bulkhead, cables, conduit, deckPlate } from './industry'
 import { season } from '../world/season'
 import { town } from './town'
 import { colorsFor } from './colors'
@@ -10,6 +11,7 @@ import { granite, terrace } from './terrace'
 import { drawFarm, pier, scarecrow } from './timber'
 
 const shale = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
+const basalt = ['#4f3b53', '#654762', '#845668', '#9e6a69', '#bb8574', '#dea37b', '#ffc18c']
 const dirt = ['#c58448', '#de9e52', '#f0b863', '#ffce7c', '#ffdc8f']
 
 function cliff(p: Pen, world: World, x: number) {
@@ -17,7 +19,8 @@ function cliff(p: Pen, world: World, x: number) {
     region: seed,
     land: { south, depth },
   } = world
-  const stone = world.land.kind === 'mountain' ? granite : shale
+  if (world.theme === 'neon') return bulkhead(p, x, south[x], depth[x], seed)
+  const stone = world.theme === 'sakura' ? basalt : world.land.kind === 'mountain' ? granite : shale
   const y = south[x]
   const angle = (south[x + 5] || y) - (south[x - 5] || y)
   const light = angle > 1 ? 1 : 0
@@ -61,8 +64,15 @@ function ivy(p: Pen, land: Land, seed: number) {
   }
 }
 
-function waterColor(x: number, y: number, d: number, { region: seed, land }: World) {
+function waterColor(x: number, y: number, d: number, { region: seed, land, theme }: World) {
   const ripple = grain(Math.floor(x / 5), y, seed)
+  if (theme === 'neon') {
+    if (d > -1.5) return '#221e46'
+    if (d > -3) return '#87ffff'
+    if (ripple > 0.974) return '#94f6ff'
+    const level = Math.floor(-d / 4 + noise(x / 10, y / 3, seed) - 0.6)
+    return colorsFor(seed, theme).water[Math.min(4, Math.max(0, level))]
+  }
   if (d > -1) return '#ca934b'
   if (d > -2.4) return '#f4d78d'
   if (d > -3) return '#edffcd'
@@ -72,7 +82,8 @@ function waterColor(x: number, y: number, d: number, { region: seed, land }: Wor
     const grainy = noise(x / 24, y / 4, seed)
     const shelf = -d * 0.068 + grainy * 1.9 + ripple * 0.44
     if (ripple > 0.983) return '#a4f4f1'
-    if (shelf < 4.1) return colorsFor(seed).water[Math.min(3, Math.max(0, Math.floor(shelf - 0.8)))]
+    if (shelf < 4.1)
+      return colorsFor(seed, theme).water[Math.min(3, Math.max(0, Math.floor(shelf - 0.8)))]
     // A broken ribbon of the far ridge reflected on the sheltered shore.
     const crest = Math.abs(x - (land.peaks[0]?.[0] ?? cx)) + Math.abs(x - cx) * 0.35
     if (v > 5 + crest * 0.18 + grainy * 10 + ripple * 6) return ripple < 0.6 ? '#237caa' : '#2385b3'
@@ -81,7 +92,7 @@ function waterColor(x: number, y: number, d: number, { region: seed, land }: Wor
   }
   if (ripple > 0.94) return '#acfff0'
   const level = Math.floor(-d / 4 + noise(x / 12, y / 5, seed) - 0.6)
-  return colorsFor(seed).water[Math.min(4, Math.max(0, level))]
+  return colorsFor(seed, theme).water[Math.min(4, Math.max(0, level))]
 }
 
 function waterfalls(p: Pen, { region: seed, land }: World) {
@@ -116,7 +127,9 @@ function waterfalls(p: Pen, { region: seed, land }: World) {
 
 function meadow(p: Pen, world: World, paths: Float32Array) {
   const { land, region: seed } = world
-  const { grass } = colorsFor(seed)
+  const { theme } = world
+  const { grass } = colorsFor(seed, theme)
+  const neon = theme === 'neon'
   for (let x = 1; x < WIDTH - 1; x++) {
     if (!land.depth[x]) continue
     cliff(p, world, x)
@@ -138,7 +151,16 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
         const light = grain(Math.floor(a / 6), Math.floor(b / 6), seed)
         color = cobble ? '#cda370' : light < 0.2 ? '#e4bc87' : light < 0.8 ? '#f3d199' : '#fae2ab'
       }
-      if (shore < 2) color = shore > 0 ? '#629736' : waterColor(x, y, shore, world)
+      if (neon) {
+        color =
+          path < 0.8
+            ? conduit(x, y, path, world.progress.stage.level >= 4)
+            : deckPlate(x, y, seed, grass)
+        if (y === land.north[x]) color = '#222043'
+        if (y === land.south[x]) color = '#8088ba'
+      }
+      if (shore < 2)
+        color = shore > 0 ? (neon ? '#1b1c43' : '#629736') : waterColor(x, y, shore, world)
       box(p, x, y, 1, 1, color)
     }
   }
@@ -169,7 +191,10 @@ function scatter(p: Pen, world: World, paths: Float32Array) {
   for (let j = 0; j < 100; j++) {
     const x = rng.int(25, 535),
       y = rng.int(65, 233)
-    const petals = rng.pick(['#fff9e0', '#fff579', '#ff6873', '#fff9e0', '#ffae32', '#fda3c3'])
+    const petals =
+      world.theme === 'sakura'
+        ? rng.pick(['#ffbadf', '#fff0ed', '#ff7992', '#ffa8b7'])
+        : rng.pick(['#fff9e0', '#fff579', '#ff6873', '#fff9e0', '#ffae32', '#fda3c3'])
     for (let k = 0; k < rng.int(3, 7); k++) {
       const u = x + rng.int(-6, 6),
         v = y + rng.int(-2, 3)
@@ -194,6 +219,19 @@ function wildflowers(p: Pen, world: World, paths: Float32Array) {
           b = y + rng.int(-10, 32)
         if (!onLand(world.land, a, b, 2) || bank(world.land, a, b) < 3 || paths[b * WIDTH + a] <= 1)
           continue
+        if (world.theme === 'neon') {
+          box(p, a - 1, b, 3, 1, '#2c2b4a')
+          if (count)
+            box(
+              p,
+              a,
+              b - 1,
+              count > 6 ? 2 : 1,
+              1,
+              count < 4 ? '#8dbbd0' : count < 12 ? '#4bf1ff' : count < 22 ? '#ffc56b' : '#ff7ec8',
+            )
+          break
+        }
         box(p, a - 1, b, 3, 1, '#6aad45')
         if (count > 0) {
           const petals =
@@ -250,35 +288,38 @@ export function ground(world: World) {
   const p = surface()
   const grid = roads(world)
   meadow(p, world, grid)
-  scatter(p, world, grid)
+  if (world.theme !== 'neon') scatter(p, world, grid)
   wildflowers(p, world, grid)
-  ivy(p, world.land, world.region)
+  if (world.theme === 'neon') cables(p, world.land, world.region)
+  else ivy(p, world.land, world.region)
   waterfalls(p, world)
   if (world.land.pool) {
     const {
       at: [x, y],
       rx,
     } = world.land.pool
-    reeds(p, [x - rx + 6, y + 3])
-    reeds(p, [x + rx - 3, y - 4])
-    lilies(p, world.land)
-    pier(p, [x, y], rx)
+    if (world.theme !== 'neon') {
+      reeds(p, [x - rx + 6, y + 3])
+      reeds(p, [x + rx - 3, y - 4])
+      lilies(p, world.land)
+    }
+    pier(p, [x, y], rx, world.theme)
     if (world.land.kind === 'lake') {
       p.save()
       p.translate(x, y)
       p.scale(-1, 1)
-      pier(p, [0, 0], rx)
+      pier(p, [0, 0], rx, world.theme)
       p.restore()
     }
   }
   const { harvest } = season(world.stats)
-  for (const field of world.fields) drawFarm(p, field, harvest)
-  if (world.fields.length && harvest) {
+  for (const field of world.fields) drawFarm(p, field, harvest, world.theme)
+  if (world.theme !== 'neon' && world.fields.length && harvest) {
     const [u, v] = world.fields[0].at
     scarecrow(p, [u + 2, v - 1])
   }
   if (world.land.square) town(p, world, world.identity.dyes)
   if (!world.land.young && world.land.kind === 'mountain')
-    terrace(p, world.land.seat, world.region, world.identity.dyes[1])
+    terrace(p, world.land.seat, world.region, world.identity.dyes[1], world.theme)
   return p.canvas
 }

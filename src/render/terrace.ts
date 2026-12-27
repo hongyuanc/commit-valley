@@ -1,3 +1,6 @@
+import type { Theme } from '../world/themes'
+import { guardPost } from './streets'
+import { bulkhead } from './industry'
 import type { Point } from '../world/model'
 import { grain, noise } from '../world/random'
 import { box, line, oval, type Pen } from './pixels'
@@ -87,30 +90,42 @@ function tower(p: Pen, x: number, y: number, dye: string) {
   box(p, x - 3, y - 9, 5, 1, '#ffda70')
 }
 
-export function terrace(p: Pen, seat: Point, seed: number, dye: string) {
+export function terrace(p: Pen, seat: Point, seed: number, dye: string, theme: Theme) {
   const [x, y] = seat
-  scarp(p, seat, seed)
+  const neon = theme === 'neon'
+  const stairs = neon
+    ? ['#161531', '#1f2146', '#464875', '#676893', '#7373a4', '#71a8d9', '#81f7ff']
+    : stone
+  if (!neon) scarp(p, seat, seed)
   for (let u = -84; u <= 84; u++) {
     const top = y + 14 - Math.round(Math.abs(u - 3) * 0.235)
+    if (neon) {
+      bulkhead(p, x + u, top, 25, seed)
+      box(p, x + u, top, 1, 1, '#bba3f1')
+      continue
+    }
     masonry(p, x + u, top, u + 86, 12, u < 3, seed)
     if ((u + 84) % 20 < 3) box(p, x + u, top - 1, 1, 13, stone[(u + 84) % 20 === 0 ? 5 : 2])
   }
-  for (const d of [-1, 1]) tower(p, x + d * 54, y + 13, dye)
+  for (const d of [-1, 1]) {
+    if (theme === 'meadow') tower(p, x + d * 54, y + 13, dye)
+    else guardPost(p, x + d * 54, y + 13, 8, theme)
+  }
   // A broad stone stair with an intermediate landing and stepped parapets.
   for (let j = 0; j < 25; j++) {
     const u = x - 9 - Math.floor(j * 0.7)
     const v = y + 3 + j * 2
     const landing = j === 11 || j === 12
-    line(p, [u - 10, v - 3], [u + 10, v + 3], stone[landing ? 5 : 6])
-    line(p, [u - 10, v - 2], [u + 10, v + 4], stone[landing ? 5 : 3])
+    line(p, [u - 10, v - 3], [u + 10, v + 3], stairs[landing ? 5 : 6])
+    line(p, [u - 10, v - 2], [u + 10, v + 4], stairs[landing ? 5 : 3])
     for (const side of [-1, 1]) {
       const a = u + side * 10,
         b = v + side * 3
       const h = j % 6 === 0 ? 8 : 4
-      box(p, a - 2, b - h, 5, h + 3, stone[1])
-      box(p, a - 2, b - h, 4, h + 2, stone[side === -1 ? 4 : 3])
-      box(p, a - 2, b - h, 2, h, stone[5])
-      box(p, a - 2, b - h - 1, 5, 2, stone[6])
+      box(p, a - 2, b - h, 5, h + 3, stairs[1])
+      box(p, a - 2, b - h, 4, h + 2, stairs[side === -1 ? 4 : 3])
+      box(p, a - 2, b - h, 2, h, stairs[5])
+      box(p, a - 2, b - h - 1, 5, 2, stairs[6])
     }
   }
 }

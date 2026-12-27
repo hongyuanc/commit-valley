@@ -1,3 +1,4 @@
+import type { Theme } from '../world/themes'
 import { frames, type Sprite } from '../art/atlas'
 import { bank, onLand } from '../world/land'
 import { boat, angler } from './harbor'
@@ -51,11 +52,17 @@ const stack: Partial<Record<Sprite, number>> = {
   forge: 8,
   cabin: -6,
 }
-export function smoke(p: Pen, prop: Prop, t: number) {
+// Coordinates of the actual flue lips, relative to the building foot.
+const stacks: Record<Exclude<Theme, 'meadow'>, Partial<Record<Sprite, [number, number]>>> = {
+  sakura: { smithy: [7, 35], bakery: [9, 41], forge: [12, 42] },
+  neon: { smithy: [9, 33], bakery: [11, 41], forge: [-2, 42], homestead: [7, 35], spruce: [0, 37] },
+}
+export function smoke(p: Pen, prop: Prop, t: number, theme: Theme) {
   const [x, y] = prop.at
-  const offset = stack[prop.kind]
-  if (offset === undefined || (prop.kind !== 'cabin' && x % 4 === 0)) return
-  const h = frames[prop.kind][3] - (prop.kind === 'forge' ? 2 : 0)
+  const chimney = theme === 'meadow' ? undefined : stacks[theme][prop.kind]
+  const offset = theme === 'meadow' ? stack[prop.kind] : chimney?.[0]
+  if (offset === undefined || (theme === 'meadow' && prop.kind !== 'cabin' && x % 4 === 0)) return
+  const h = chimney?.[1] ?? frames[prop.kind][3] - (prop.kind === 'forge' ? 2 : 0)
   for (let i = 0; i < 4; i++) {
     const phase = (t / 4 + i / 4 + x * 0.36) % 1
     const u =
@@ -63,17 +70,25 @@ export function smoke(p: Pen, prop: Prop, t: number) {
     const v = y - h - Math.round(phase * 18)
     const r = 1 + Math.floor(phase * 3)
     p.globalAlpha = fade((1 - phase) * 0.85)
-    oval(p, u, v, r, r, '#fff6d7')
-    box(p, u - 1, v - 1, 2, 2, '#fffcf2')
+    oval(p, u, v, r, r, theme === 'neon' ? '#9f91dd' : '#fff6d7')
+    box(p, u - 1, v - 1, 2, 2, theme === 'neon' ? '#e0c1ff' : '#fffcf2')
   }
   p.globalAlpha = 1
 }
 
-export function birds(p: Pen, t: number) {
+export function birds(p: Pen, t: number, theme: Theme) {
   // Two small flocks on opposite sides of the ridge.
   for (let i = 0; i < 5; i++) {
     const x = ((t * 48 + 72 + (i > 2 ? 345 : 0) - i * 12) % 576) - 8
     const y = 32 + 9 * Math.sin((t * tau) / LOOP + i * 0.22) + (i > 2 ? 21 : 0) + (i % 3) * 4
+    if (theme === 'neon') {
+      box(p, x - 4, y - 1, 8, 3, '#161430')
+      box(p, x - 1, y - 2, 4, 1, '#9898d6')
+      box(p, x + 1, y, 3, 1, '#5affff')
+      box(p, x - 5, y, 2, 1, '#ff469c')
+      if (i % 2 === 0) box(p, x - 7, y, 1, 1, '#ff9dcb')
+      continue
+    }
     const flap = [-2, -2, -1, 1, 1, 0][Math.floor(t * 6 + i * 2) % 6]
     box(p, x - 1, y + 1, 3, 1, '#fffcea')
     box(p, x - 1, y, 3, 1, '#305375')
@@ -84,12 +99,23 @@ export function birds(p: Pen, t: number) {
   }
 }
 
-function ducks(p: Pen, px: number, py: number, phase: number) {
+function school(p: Pen, px: number, py: number, phase: number, theme: Theme) {
   for (let j = 2; j >= 0; j--) {
     const a = phase - j * 0.76
     const x = Math.round(px - 5 + Math.cos(a) * 12)
     const y = Math.round(py + Math.sin(a) * 5.5)
     const direction = Math.sin(a) > 0 ? -1 : 1
+    if (theme !== 'meadow') {
+      const neon = theme === 'neon'
+      const stripe = neon ? '#32ecff' : j === 1 ? '#ffc63c' : '#ff6228'
+      const tail = y + Math.round(Math.sin(7 * phase + j))
+      oval(p, x, y, 3, 1, neon ? '#2150a4' : '#fff2da')
+      box(p, x - 1, y - 1, 2, 2, stripe)
+      box(p, x + direction * 2, y, 1, 1, neon ? '#f8ffff' : '#5c2c42')
+      box(p, x - direction * 3, tail, 2, 1, stripe)
+      box(p, x - direction * 4, tail - 1, 1, 3, stripe)
+      continue
+    }
     if (j > 0) {
       box(p, x - 1, y + 1, 4, 1, '#89edef')
       box(p, x - 1, y - 1, 3, 2, '#ffce42')
@@ -108,7 +134,7 @@ function ducks(p: Pen, px: number, py: number, phase: number) {
   }
 }
 
-export function water(p: Pen, { land, identity }: World, t: number) {
+export function water(p: Pen, { land, identity, theme }: World, t: number) {
   const { south, river, pool, crossings } = land
   if (!pool && !river) return
   const phase = (t * tau) / LOOP
@@ -130,10 +156,16 @@ export function water(p: Pen, { land, identity }: World, t: number) {
     if (light > 0.96 && i % 3 === 0) box(p, x, y - 1, 1, 3, '#fcfff8')
   }
   if (pool)
-    ducks(p, pool.at[0] - (pool.rx > 70 ? 42 : 0), pool.at[1] + (pool.rx > 70 ? 13 : 0), phase)
+    school(
+      p,
+      pool.at[0] - (pool.rx > 70 ? 42 : 0),
+      pool.at[1] + (pool.rx > 70 ? 13 : 0),
+      phase,
+      theme,
+    )
   if (pool && pool.rx > 70 && land.kind === 'lake') {
-    angler(p, pool.at, pool.rx, phase)
-    boat(p, pool.at, identity, phase)
+    angler(p, pool.at, pool.rx, phase, theme)
+    boat(p, pool.at, identity, phase, theme)
   }
   if (!river) return
   for (let i = 0; i < 26; i++) {
@@ -151,5 +183,36 @@ export function water(p: Pen, { land, identity }: World, t: number) {
     oval(p, x, y, (i % 3) + 1, 1, '#faffff')
   }
   p.globalAlpha = 1
-  ducks(p, river.bend[0], river.bend[1], phase)
+  school(p, river.bend[0], river.bend[1], phase, theme)
+}
+
+/** A handful of falling petals. Each one starts inside its own crown
+ * and disappears at the roots before the loop repeats. */
+export function petals(p: Pen, x: number, y: number, w: number, h: number, t: number) {
+  for (let i = 0; i < (w > 40 ? 8 : 3); i++) {
+    const u = (t / 6 + grain(i, x, y)) % 1
+    if (u > 0.88) continue
+    const a = x + (grain(x, i, y) - 0.5) * w * 0.94 + Math.sin(u * tau + i) * 2 + u * 5
+    const b = y - h * (0.68 - u * 0.8)
+    box(p, a, b, 2, 1, '#ff8aaa')
+    box(p, a + 1, b - 1, 1, 1, '#fff6f0')
+  }
+}
+
+export function fireflies(p: Pen, world: World, t: number) {
+  const neon = world.theme === 'neon'
+  const elder = world.sites.find((site) => site.reward === 'ancient')
+  if (elder) {
+    for (let i = 0; i < 11; i++) {
+      const a = (t * Math.PI) / 6 + i * 2.4
+      const x = elder.at[0] + Math.round(33 * Math.cos(a))
+      const y = elder.at[1] - 22 + Math.round(13 * Math.sin(2 * a) + 6 * Math.cos(a + i))
+      if (Math.sin(4 * a + i) > -0.35) {
+        p.fillStyle = neon ? '#69fffe5c' : '#eddf454f'
+        p.fillRect(x - 1, y - 1, 3, 3)
+        p.fillStyle = neon ? '#b2ffff' : '#fffa8b'
+        p.fillRect(x, y, 1, 1)
+      }
+    }
+  }
 }

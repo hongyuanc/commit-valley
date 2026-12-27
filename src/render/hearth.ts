@@ -1,10 +1,12 @@
+import type { Theme } from '../world/themes'
 import type { Point } from '../world/model'
 import { box, oval, line, type Pen } from './pixels'
 
 const flames = ['#9b3228', '#e34c21', '#ff8c21', '#ffcb36', '#fff8ae']
 
 /** Stone ring, split logs, and five little tongues of fire. */
-export function campfire(p: Pen, [x, y]: Point, t: number) {
+export function campfire(p: Pen, [x, y]: Point, t: number, theme: Theme) {
+  if (theme === 'neon') return reactor(p, x, y, t)
   oval(p, x + 2, y + 1, 12, 5, '#37374770')
   oval(p, x, y, 10, 4, '#553441')
   oval(p, x, y, 9, 3, '#9c4826')
@@ -47,5 +49,29 @@ export function campfire(p: Pen, [x, y]: Point, t: number) {
       1,
       f > 0.5 ? '#fff4b3' : '#ffbd36',
     )
+  }
+}
+
+function reactor(p: Pen, x: number, y: number, t: number) {
+  const pulse = Math.PI * t
+  oval(p, x, y, 11, 5, '#161432')
+  oval(p, x, y - 1, 10, 4, '#595283')
+  oval(p, x, y - 2, 8, 3, '#18dcee')
+  oval(p, x, y - 2, 7, 2, '#23467f')
+  for (const dx of [-8, 8]) {
+    box(p, x + dx - 1, y - 8, 3, 8, '#1d1a35')
+    box(p, x + dx - 1, y - 8, 2, 2, '#ff70b4')
+  }
+  const cy = y - 12 + Math.round(Math.sin(pulse))
+  for (let i = -6; i <= 6; i++) {
+    const width = 5 - Math.floor(Math.abs(i) * 0.83)
+    box(p, x - width, cy + i, 2 * width + 1, 1, '#42fbff')
+    if (width > 1) box(p, x - width + 1, cy + i, 2 * width - 1, 1, i < 0 ? '#468bff' : '#3457be')
+  }
+  line(p, [x, cy - 5], [x, cy + 5], '#cfffff')
+  line(p, [x - 4, cy], [x + 4, cy], '#cfffff')
+  for (let j = 0; j < 5; j++) {
+    const u = (t * 0.5 + j / 5) % 1
+    box(p, x + Math.cos(u * 2 * Math.PI) * 7, y - 3 - 16 * u, 1, 1, '#caffff')
   }
 }

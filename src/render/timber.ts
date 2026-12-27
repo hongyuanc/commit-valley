@@ -1,3 +1,4 @@
+import type { Theme } from '../world/themes'
 import type { Field, Point } from '../world/model'
 import { random } from '../world/random'
 import { box, line, oval, type Pen } from './pixels'
@@ -16,7 +17,92 @@ export function rail(p: Pen, [x, y]: Point, [u, v]: Point) {
   }
 }
 
-export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field, harvest = true) {
+function cultivation(
+  p: Pen,
+  { at: [x, y], size: r, crop }: Field,
+  harvest: boolean,
+  theme: 'sakura' | 'neon',
+) {
+  const power = theme === 'neon'
+  const tea = crop === 'greens'
+  const rice = crop === 'wheat'
+  const rng = random(x * 175 + y)
+  const rim = power ? '#181631' : '#795145'
+  const base = power ? '#3e416b' : tea ? '#996339' : '#6dbebb'
+  for (let i = -r; i <= r; i++)
+    for (let j = -r; j <= r; j++) {
+      const u = x + i - j,
+        v = y + Math.floor((i + j) / 2)
+      const border = Math.abs(i) === r || Math.abs(j) === r
+      const row = (i + r) % 6,
+        col = (j + r) % 6
+      box(p, u, v, 1, 2, rim)
+      let color = base
+      if (border) color = power ? '#817eb5' : rice ? '#dfaa58' : '#b5884c'
+      else if (power && rice) {
+        // Solar cells, with a silver bus between rows and one reflected streak.
+        color =
+          row === 0 || col === 0
+            ? '#609bcc'
+            : (i - j + 3 * r) % 13 < 2
+              ? '#357cde'
+              : harvest
+                ? '#2e4fad'
+                : '#27397c'
+      } else if (power) color = row === 1 ? '#0aa6a7' : '#2d2853'
+      else if (!tea && rng.next() < 0.21) color = '#b2e5c7'
+      box(p, u, v - 1, 1, 2, color)
+    }
+  if (!power || !rice)
+    for (let i = -r + 2; i <= r - 1; i += power ? 6 : 4)
+      for (let j = -r + 2; j <= r - 1; j += rice ? 3 : 4) {
+        const u = x + i - j,
+          v = y + Math.floor((i + j) / 2)
+        if (power) {
+          box(p, u - 1, v - 3, 4, 4, '#1d1e3c')
+          box(p, u - 1, v - 3, 3, 3, tea ? '#007576' : '#b1297e')
+          box(p, u - 1, v - 4, 3, 2, harvest ? (tea ? '#3efaae' : '#ff79ce') : '#42a5c7')
+          box(p, u - 1, v - 4, 2, 1, '#b0ffff')
+        } else if (rice) {
+          const h = rng.int(2, 4)
+          box(p, u - 1, v - 2, 3, 2, '#397651')
+          box(p, u, v - h, 1, h, harvest ? '#c58923' : '#549b42')
+          box(p, u - 1, v - h - 1, 2, 2, harvest ? '#fbc345' : '#87c738')
+          box(p, u + 1, v - h, 1, 1, harvest ? '#fff794' : '#d8ec6a')
+        } else {
+          oval(p, u, v - 1, 2, 1, '#226149')
+          box(p, u - 2, v - 3, 4, 2, tea ? '#409345' : '#419c72')
+          box(p, u - 1, v - 4, 3, 2, tea ? '#a8d851' : '#76c771')
+          box(p, u, v - 4, 1, 1, tea ? '#dee98a' : '#fff794')
+          if (!tea && harvest) box(p, u, v - 5, 2, 2, '#ff9ac1')
+        }
+      }
+  for (const sign of [-1, 1]) {
+    const end: Point = [x + sign * 2 * r, y]
+    line(p, end, [x, y + r], power ? '#989ccb' : '#d7ad63')
+    if (power) {
+      line(p, [end[0], y + 1], [x, y + r + 1], rice ? '#2be7ff' : tea ? '#75ffc8' : '#fa61cc')
+    }
+  }
+  if (power) {
+    for (const [u, v] of [
+      [x - 2 * r, y],
+      [x, y + r],
+      [x + 2 * r, y],
+    ]) {
+      box(p, u - 1, v - 3, 3, 5, '#1c1633')
+      box(p, u - 1, v - 3, 2, 2, '#fbbb54')
+    }
+  } else rail(p, [x - 2 * r, y], [x, y + r])
+}
+
+export function drawFarm(p: Pen, field: Field, harvest = true, theme: Theme = 'meadow') {
+  if (theme !== 'meadow') return cultivation(p, field, harvest, theme)
+  const {
+    at: [x, y],
+    size,
+    crop,
+  } = field
   const rng = random(x * 175 + y)
   const cols =
     crop === 'wheat'
@@ -82,7 +168,8 @@ export function scarecrow(p: Pen, [x, y]: Point) {
   box(p, x - 1, y - 16, 3, 1, '#fff482')
 }
 
-export function pier(p: Pen, [x, y]: Point, size: number) {
+export function pier(p: Pen, [x, y]: Point, size: number, theme: Theme) {
+  const planks = theme === 'neon' ? ['#1a1532', '#242043', '#393f6c', '#7478ab', '#67f4ff'] : wood
   const a = x + size - 3
   const start = size > 70 ? -23 : -15
   for (let j = -4; j <= 4; j++) {
@@ -91,18 +178,18 @@ export function pier(p: Pen, [x, y]: Point, size: number) {
       const u = a + i + Math.round(j / 2)
       if (j === 4) {
         box(p, u, b, 1, 4, '#1d516f75')
-        box(p, u, b, 1, 2, wood[0])
+        box(p, u, b, 1, 2, planks[0])
       }
-      box(p, u, b - 2, 1, 2, wood[(i + 15) % 4 === 0 ? 2 : 3])
-      if ((i + 15) % 4 === 1) box(p, u, b - 2, 1, 2, wood[4])
+      box(p, u, b - 2, 1, 2, planks[(i + 15) % 4 === 0 ? 2 : 3])
+      if ((i + 15) % 4 === 1) box(p, u, b - 2, 1, 2, planks[4])
     }
   }
   for (const i of [start + 1, -3])
     for (const j of [-4, 3]) {
       const b = y - Math.round(i / 3) + j
       const u = a + i + Math.round(j / 2)
-      box(p, u, b - 4, 3, 7, wood[0])
-      box(p, u, b - 4, 2, 6, wood[2])
-      box(p, u, b - 4, 3, 1, wood[4])
+      box(p, u, b - 4, 3, 7, planks[0])
+      box(p, u, b - 4, 2, 6, planks[2])
+      box(p, u, b - 4, 3, 1, planks[4])
     }
 }

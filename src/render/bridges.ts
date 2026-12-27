@@ -1,13 +1,66 @@
+import type { Theme } from '../world/themes'
 import { deck, span } from '../world/bridges'
 import type { Crossing } from '../world/terrain'
 import { mix } from '../world/random'
 import { box, line, oval, type Pen } from './pixels'
 
-const granite = ['#443449', '#68596c', '#99808a', '#c2a492', '#e7c89e', '#ffedbf']
-const timber = ['#432b39', '#783936', '#ae572e', '#da7b37', '#f2a04c', '#ffce74']
+const meadow = {
+  granite: ['#443449', '#68596c', '#99808a', '#c2a492', '#e7c89e', '#ffedbf'],
+  timber: ['#432b39', '#783936', '#ae572e', '#da7b37', '#f2a04c', '#ffce74'],
+}
+const materials = {
+  meadow,
+  sakura: {
+    granite: ['#492c45', '#6c4c66', '#996578', '#ba8d88', '#e1b69a', '#ffe8b2'],
+    timber: ['#59263a', '#98352d', '#b84e35', '#dd7247', '#e6945a', '#ffc876'],
+  },
+  neon: {
+    granite: ['#100f28', '#292441', '#463e74', '#655993', '#8b8ec2', '#b6c8ed'],
+    timber: ['#14152f', '#282340', '#6f4263', '#8e6588', '#a38999', '#ffc86c'],
+  },
+}
+function litRail(p: Pen, bridge: Crossing, side: number, theme: 'sakura' | 'neon') {
+  const dim = bridge.surface === 'timber'
+  const neon = theme === 'neon'
+  const { edge, length } = span(bridge)
+  const outline = neon ? '#1a1534' : '#59283b'
+  const post = neon ? '#635985' : dim ? '#bf4c35' : '#e03629'
+  const light = neon ? (dim ? '#ffae50' : '#39f5ff') : dim ? '#ffb869' : '#ff7961'
+  const height = dim ? 5 : 6
+  const steps = Math.max(2, Math.round(length / 11))
+  for (let i = 2; i <= length - 2; i++) {
+    const [x, y] = edge(i, side)
+    box(p, x, y - height, 1, 3, outline)
+    box(p, x, y - height, 1, 1, light)
+    box(p, x, y - height + 1, 1, 1, post)
+    if (!dim) box(p, x, y - 1, 1, 1, post)
+  }
+  for (let j = 0; j <= steps; j++) {
+    const end = j === 0 || j === steps
+    const [x, y] = edge(2 + Math.round((j * (length - 4)) / steps), side)
+    const top = y - height - (end ? 3 : 1)
+    box(p, x - 1, top, 3, y - top + 2, outline)
+    box(p, x - 1, top + 1, 2, y - top, post)
+    box(p, x - 1, top, 2, 1, light)
+    if (!end) continue
+    box(p, x - 2, y - 1, 5, 3, outline)
+    box(p, x - 2, y - 1, 4, 1, neon ? '#8585be' : '#aa7772')
+    if (neon) {
+      box(p, x - 2, top, 5, 4, outline)
+      box(p, x - 1, top + 1, 3, 2, light)
+      box(p, x - 1, top + 1, 2, 1, '#ffffd9')
+    } else {
+      box(p, x - 2, top, 5, 2, outline)
+      box(p, x - 1, top - 2, 3, 2, '#874138')
+      box(p, x - 1, top - 2, 2, 2, '#ffa741')
+      box(p, x, top - 3, 1, 2, '#fff3a4')
+    }
+  }
+}
 
 /** Natural stepping stones before the first wooden crossing. */
-function causeway(p: Pen, bridge: Crossing, gap: boolean) {
+function causeway(p: Pen, bridge: Crossing, gap: boolean, theme: Theme) {
+  const { granite } = materials[theme]
   const n = Math.ceil(Math.hypot(bridge.to[0] - bridge.from[0], bridge.to[1] - bridge.from[1]) / 6)
   for (let i = 0; i <= n; i++) {
     const [x, y] = deck(bridge, i / n)
@@ -17,7 +70,7 @@ function causeway(p: Pen, bridge: Crossing, gap: boolean) {
     oval(p, x, y, 5, 3, granite[3])
     oval(p, x, y, 4, 2, granite[2])
     box(p, x - 3, y - 2, 5, 1, granite[4])
-    if (gap) {
+    if (gap && theme !== 'neon') {
       box(p, x - 3, y + 2, 4, 2, '#438047')
       box(p, x - 2, y + 2, 1, 3 + (i % 3), '#74ac45')
     }
@@ -25,6 +78,7 @@ function causeway(p: Pen, bridge: Crossing, gap: boolean) {
 }
 
 function masonry(p: Pen, bridge: Crossing, side: number) {
+  const { granite } = meadow
   const { edge, length } = span(bridge)
   for (let i = 2; i <= length - 2; i++) {
     const [x, y] = edge(i, side)
@@ -45,8 +99,10 @@ function masonry(p: Pen, bridge: Crossing, side: number) {
   }
 }
 
-function railing(p: Pen, bridge: Crossing, side: number) {
+function railing(p: Pen, bridge: Crossing, side: number, theme: Theme) {
+  const { timber } = meadow
   if (bridge.surface === 'rock') return
+  if (theme !== 'meadow') return litRail(p, bridge, side, theme)
   if (bridge.surface === 'stone') return masonry(p, bridge, side)
   const { edge, length } = span(bridge)
   const rope = bridge.style === 'rope'
@@ -88,8 +144,14 @@ function railing(p: Pen, bridge: Crossing, side: number) {
   }
 }
 
-export function drawBridge(p: Pen, bridge: Crossing, gap = bridge.style === 'rope') {
-  if (bridge.surface === 'rock') return causeway(p, bridge, gap)
+export function drawBridge(
+  p: Pen,
+  bridge: Crossing,
+  theme: Theme = 'meadow',
+  gap = bridge.style === 'rope',
+) {
+  const { granite, timber } = materials[theme]
+  if (bridge.surface === 'rock') return causeway(p, bridge, gap, theme)
   const { skew, length, column, left, right } = span(bridge)
   const stone = bridge.surface === 'stone'
   const x0 = bridge.from[0]
@@ -130,10 +192,10 @@ export function drawBridge(p: Pen, bridge: Crossing, gap = bridge.style === 'rop
       }
     }
   }
-  railing(p, bridge, -1)
+  railing(p, bridge, -1, theme)
 }
 
 /** The near edge occludes the feet of walkers, behind any downhill roof. */
-export function frontRail(p: Pen, bridge: Crossing) {
-  railing(p, bridge, 1)
+export function frontRail(p: Pen, bridge: Crossing, theme: Theme = 'meadow') {
+  railing(p, bridge, 1, theme)
 }

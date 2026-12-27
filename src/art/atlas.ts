@@ -40,6 +40,10 @@ export const village = {
   bush: [0, 229, 10, 7],
 } as const
 
+// Two additional cherry canopies fit the same decorative planting slots
+// in Sakura. The named map trees keep their own species.
+export const cherry = { oak: [0, 44, 23, 22], fir: [43, 0, 18, 24] } as const
+
 // Native sprite rectangles in landmarks.png.
 export const capitals = {
   lighthouse: [0, 0, 29, 57],

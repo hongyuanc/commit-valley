@@ -1,3 +1,5 @@
+import { crest } from '../art/crest'
+import type { Theme } from '../world/themes'
 import { emblems, type Identity } from '../world/identity'
 import { oval } from './pixels'
 import type { Sprite } from '../art/atlas'
@@ -55,7 +57,28 @@ export function badge(p: Pen, x: number, y: number, emblem: Identity['emblem'], 
 }
 
 /** A little embroidered standard by the front door when there's no roof flag. */
-export function standard(p: Pen, x: number, y: number, { dyes, emblem }: Identity, t: number) {
+export function standard(p: Pen, x: number, y: number, value: Identity, t: number, theme: Theme) {
+  const { dyes, emblem } = value
+  if (theme !== 'meadow') {
+    const neon = theme === 'neon'
+    const ink = neon ? '#17132f' : '#61333a'
+    const glow = neon ? '#60f4fe' : '#ffba56'
+    oval(p, x + 1, y, 5, 1, '#21153995')
+    if (neon) {
+      box(p, x - 4, y - 4, 9, 4, ink)
+      box(p, x - 3, y - 4, 7, 1, glow)
+      for (let i = 0; i < 8; i++) box(p, x - 2 - i, y - 5 - i, 5 + 2 * i, 1, '#6be7ff29')
+    } else {
+      box(p, x - 1, y - 27, 3, 27, ink)
+      box(p, x, y - 26, 1, 24, '#eb8341')
+      box(p, x - 2, y - 2, 5, 2, ink)
+      box(p, x - 5, y - 26, 11, 2, ink)
+      box(p, x - 4, y - 26, 9, 1, glow)
+    }
+    const base = y - 25 + (neon ? Math.round(1.5 * Math.sin(t * Math.PI)) : 0)
+    crest(value, (a, b, c) => box(p, x - 8 + a, base + b, 1, 1, c), theme)
+    return
+  }
   oval(p, x + 1, y, 5, 1, '#2d354b7f')
   box(p, x - 1, y - 27, 3, 27, '#58343a')
   box(p, x, y - 26, 1, 24, '#de8e42')

@@ -1,13 +1,21 @@
+import type { Theme } from '../world/themes'
+import { rampart, signal } from './streets'
 import type { Land, Point, World } from '../world/model'
 import { grain } from '../world/random'
 import { box, oval, type Pen } from './pixels'
 import { masonry } from './terrace'
 
-const paving = ['#a06952', '#c78964', '#dda478', '#ebba89', '#f6d395', '#ffe3ac']
+const sandstone = ['#a06952', '#c78964', '#dda478', '#ebba89', '#f6d395', '#ffe3ac']
 const brick = ['#453546', '#705166', '#956563', '#c38970', '#efb276', '#ffe8af']
 
 /** Tile the plaza in the same projected units as the surrounding fields. */
-export function plaza(p: Pen, [x, y]: Point, seed: number) {
+export function plaza(p: Pen, [x, y]: Point, seed: number, theme: Theme) {
+  const paving =
+    theme === 'neon'
+      ? ['#151333', '#343364', '#4b4876', '#5b558a', '#7668a2', '#56bdda']
+      : theme === 'sakura'
+        ? ['#975760', '#b37668', '#d18f7f', '#e4ad94', '#f4c493', '#ffe2ba']
+        : sandstone
   for (let v = -33; v <= 33; v++) {
     for (let u = -66; u <= 66; u++) {
       const d = Math.abs(u) + 2 * Math.abs(v)
@@ -27,7 +35,20 @@ export function plaza(p: Pen, [x, y]: Point, seed: number) {
 }
 
 // A small produce counter at each end of the market, with a striped sunshade.
-function counter(p: Pen, x: number, y: number, dye: string) {
+function counter(p: Pen, x: number, y: number, dye: string, theme: Theme) {
+  if (theme === 'neon') {
+    const light = x % 2 ? '#ee3abf' : '#4cdefc'
+    box(p, x - 7, y - 12, 15, 14, '#161533')
+    box(p, x - 6, y - 8, 13, 6, '#514175')
+    box(p, x - 6, y - 11, 13, 4, '#ff9367')
+    box(p, x - 8, y - 15, 17, 5, '#2a264c')
+    box(p, x - 7, y - 14, 15, 2, light)
+    for (const i of [-5, -1, 3]) {
+      box(p, x + i, y - 9, 2, 2, '#3e2c49')
+      box(p, x + i, y - 4, 2, 2, '#f53bae')
+    }
+    return
+  }
   oval(p, x + 2, y + 2, 11, 3, '#49344960')
   for (const i of [-7, 7]) box(p, x + i, y - 15, 2, 16, '#5c3534')
   box(p, x - 7, y - 4, 16, 7, '#643637')
@@ -86,13 +107,14 @@ function gatehouse(p: Pen, x: number, y: number, size: number, dye: string) {
   }
 }
 
-function promenade(p: Pen, { south, square }: Land, seed: number, dye: string) {
+function promenade(p: Pen, { south, square }: Land, seed: number, dye: string, theme: Theme) {
   const cx = square![0] - 26
   const foundation = (x: number) => {
     let n = 0
     for (let u = -4; u <= 4; u++) n += south[x + u]
     return Math.round(n / 9)
   }
+  if (theme !== 'meadow') return rampart(p, foundation, cx, theme)
   for (let x = 43; x < 516; x++) {
     const y = foundation(x)
     masonry(p, x, y - 7, x, 13, foundation(x - 4) < foundation(x + 4), seed)
@@ -118,19 +140,25 @@ function promenade(p: Pen, { south, square }: Land, seed: number, dye: string) {
 
 export function town(p: Pen, world: World, dyes: string[]) {
   const [x, y] = world.land.square!
-  plaza(p, [x, y], world.region)
+  plaza(p, [x, y], world.region, world.theme)
   if (world.stats.active >= 15) {
-    counter(p, x - 50, y + 11, '#2d9b9b')
-    counter(p, x + 50, y + 11, dyes[1])
+    counter(p, x - 50, y + 11, '#2d9b9b', world.theme)
+    counter(p, x + 50, y + 11, dyes[1], world.theme)
   }
-  promenade(p, world.land, world.region, dyes[1])
+  promenade(p, world.land, world.region, dyes[1], world.theme)
 }
 
 /** A string of festival flags sags between its supports. */
-export function bunting(p: Pen, [cx, cy]: Point, t: number, dyes: string[]) {
+export function bunting(p: Pen, [cx, cy]: Point, t: number, dyes: string[], theme: Theme) {
   const left = cx - 66,
     right = cx + 66
   for (const x of [left, right]) {
+    if (theme === 'neon') {
+      box(p, x - 2, cy - 45, 4, 47, '#231943')
+      box(p, x - 1, cy - 45, 1, 43, '#7c77ab')
+      signal(p, x, cy - 44, theme, false)
+      continue
+    }
     box(p, x - 1, cy - 43, 3, 43, '#603744')
     box(p, x - 1, cy - 42, 1, 41, '#eca657')
     box(p, x - 2, cy - 46, 5, 5, '#874432')
@@ -141,8 +169,22 @@ export function bunting(p: Pen, [cx, cy]: Point, t: number, dyes: string[]) {
     const x = left + i
     const u = (x - cx) / 66
     const y = cy - 43 + Math.round((1 - u * u) * 12)
-    box(p, x, y, 1, 1, '#723e46')
+    box(p, x, y, 1, 1, theme === 'neon' ? '#141133' : '#723e46')
     const j = (i + 2) % 12
+    if (theme !== 'meadow') {
+      if (j === 5 && i > 4 && i < 128) {
+        const sway = Math.round(Math.sin(Math.PI * t + i * 0.3))
+        box(p, x, y, 1, 3, theme === 'sakura' ? '#622948' : '#231342')
+        signal(
+          p,
+          x + sway,
+          y + 5,
+          theme,
+          theme === 'sakura' ? i % 24 < 12 : Math.cos(i * 0.15 + t * Math.PI) > 0.12,
+        )
+      }
+      continue
+    }
     if (j === 0 || j > 9 || i < 3 || i > 129) continue
     const flag = Math.floor((i + 2) / 12)
     const color = [dyes[1], '#ffc84e', '#2a9a9a', '#ff7141', '#f5f5cf'][flag % 5]

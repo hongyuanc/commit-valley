@@ -1,3 +1,6 @@
+import { deck } from '../world/bridges'
+import { frontRail } from './bridges'
+import type { Theme } from '../world/themes'
 import { routeShape } from '../world/roads'
 import type { Point, World } from '../world/model'
 import { mix } from '../world/random'
@@ -73,8 +76,8 @@ export function travelers({ paths, land, stats }: World, t: number): Walker[] {
 
 const coats = ['#d63b2a', '#3363b3', '#1b8456', '#9b4085']
 const light = ['#ff9361', '#72c4f3', '#80cf63', '#ee82a6']
-export function villager(p: Pen, { x, y, step, facing: d, outfit: i }: Walker) {
-  const dark = '#482f3d'
+export function villager(p: Pen, { x, y, step, facing: d, outfit: i }: Walker, theme: Theme) {
+  const dark = theme === 'neon' ? '#150f30' : '#482f3d'
   const mid = step % 2 === 1
   const y0 = y - (mid ? 1 : 0)
   oval(p, x + 1, y, 4, 1, '#24454161')
@@ -92,7 +95,33 @@ export function villager(p: Pen, { x, y, step, facing: d, outfit: i }: Walker) {
   box(p, x - 3, y0 - 9, 7, 3, dark)
   box(p, x + (d === 1 ? 0 : -2), y0 - 7, 3, 3, '#ffc37c')
   box(p, x + d, y0 - 6, 1, 1, dark)
-  if (i % 2 === 0) {
+  if (theme === 'neon') {
+    const color = ['#5cf8ff', '#fc67c6', '#ffc753', '#83eebb'][i]
+    box(p, x - 2, y0 - 10, 5, 4, '#3d3869')
+    box(p, x - 1, y0 - 10, 4, 1, '#827bb2')
+    box(p, x - 2, y0 - 8, 5, 4, dark)
+    box(p, x + (d === 1 ? -1 : -2), y0 - 8, 4, 2, color)
+    box(p, x + d, y0 - 8, 1, 1, '#ffffff')
+    box(p, x - 2, y0 - 4, 5, 2, '#514d8a')
+    box(p, x - 1, y0 - 3, 2, 1, color)
+  } else if (theme === 'sakura') {
+    box(p, x - 2, y0 - 4, 5, 1, '#f9c15d')
+    if (i % 2 === 0) {
+      for (let j = 0; j < 4; j++)
+        box(
+          p,
+          x - j - 1,
+          y0 - 11 + j,
+          3 + j * 2,
+          1,
+          j === 3 ? '#7b3c30' : j === 2 ? '#ffc25a' : '#eca34a',
+        )
+      box(p, x - 1, y0 - 11, 2, 1, '#ffea9e')
+    } else {
+      box(p, x - 1 - d, y0 - 12, 3, 3, dark)
+      box(p, x - 2 * d, y0 - 9, 2, 1, '#ff6779')
+    }
+  } else if (i % 2 === 0) {
     box(p, x - 2, y0 - 11, 5, 4, dark)
     box(p, x - 1, y0 - 10, 3, 2, light[i])
     box(p, x - 2, y0 - 9, 5, 2, coats[i])
@@ -102,5 +131,32 @@ export function villager(p: Pen, { x, y, step, facing: d, outfit: i }: Walker) {
     box(p, x - 2, y0 - 10, 5, 3, '#aa562d')
     box(p, x - 1, y0 - 10, 3, 1, '#f5a452')
     if (i === 3) box(p, x - 3, y0 - 8, 7, 1, '#ffe785')
+  }
+}
+
+/** Outpost walkers are in front of the island, behind the near rail. */
+export function crossings(p: Pen, world: World, t: number, mask: boolean) {
+  const { theme } = world
+  if (world.stats.active >= 7) {
+    world.outposts.forEach(({ bridge }, i) => {
+      const phase = (t / LOOP + 0.18 + 0.5 * i) % 1
+      const f = 0.1 + 0.8 * Math.abs(2 * phase - 1)
+      const [x, y] = deck(bridge, f)
+      const distance = Math.hypot(bridge.to[0] - bridge.from[0], bridge.to[1] - bridge.from[1])
+      villager(
+        p,
+        {
+          x: Math.round(x),
+          y: Math.round(y),
+          facing: phase < 0.5 ? -1 : 1,
+          step: Math.floor((f * distance) / 1.5) % 4,
+          outfit: i + 1,
+        },
+        theme,
+      )
+      if (mask) p.globalCompositeOperation = 'destination-out'
+      frontRail(p, bridge, theme)
+      if (mask) p.globalCompositeOperation = 'source-over'
+    })
   }
 }

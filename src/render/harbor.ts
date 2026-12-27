@@ -1,3 +1,4 @@
+import type { Theme } from '../world/themes'
 import type { Identity } from '../world/identity'
 import type { Point } from '../world/model'
 import { badge } from './pennants'
@@ -5,8 +6,81 @@ import { box, line, oval, type Pen } from './pixels'
 
 const hull = ['#39293e', '#733537', '#ba5632', '#eb9846', '#ffda78']
 
+function ferry(
+  p: Pen,
+  x: number,
+  y: number,
+  theme: 'neon' | 'sakura',
+  phase: number,
+  emblem: Identity['emblem'],
+) {
+  const neon = theme === 'neon'
+  const dark = neon ? '#1b1738' : '#4f2d3c'
+  const beam = neon ? '#42f7ff' : '#ffbd50'
+  const top = y - 11
+  for (let j = 0; j < 8; j++) {
+    const half = 20 - j
+    box(p, x - half, y - 7 + j, 2 * half, 1, dark)
+    if (j === 2 || j === 5)
+      box(
+        p,
+        x - half + 1,
+        y - 7 + j,
+        2 * half - 2,
+        1,
+        j === 2 ? beam : neon ? '#dc418d' : '#c85b38',
+      )
+  }
+  if (neon) {
+    // A commuter launch with a raised cabin and a rear drive.
+    for (let j = 0; j < 8; j++) {
+      box(p, x - 10, top - 6 + j, 17 + j, 1, dark)
+      box(p, x - 9, top - 6 + j, 15 + j, 1, j < 3 ? '#7477ad' : '#363463')
+      if (j >= 3 && j < 6) box(p, x + 1, top - 6 + j, 5 + j, 1, beam)
+    }
+    box(p, x - 11, top - 8, 18, 3, '#242552')
+    box(p, x - 10, top - 7, 16, 1, '#f052bc')
+    box(p, x - 8, top - 14, 2, 7, '#25203e')
+    box(p, x - 8, top - 15, 2, 2, '#ff4b73')
+    box(p, x - 19, y - 13, 6, 7, '#464371')
+    box(p, x - 18, y - 12, 4, 2, '#feb55e')
+    box(p, x - 23 - Math.round(Math.sin(phase * 12) * 2), y - 4, 7, 1, '#d2ffff')
+    badge(p, x - 5, top - 2, emblem, '#ffe59b')
+  } else {
+    // River skiff under a red battened sail.
+    box(p, x - 2, y - 35, 2, 29, dark)
+    box(p, x - 2, y - 35, 1, 27, '#ffcf6a')
+    for (let j = 0; j <= 21; j++) {
+      const w = Math.floor(10 + j * 0.48)
+      const u = x - 5 - Math.round(3 * Math.sin(j / 7 + Math.sin(phase * 3) * 0.4))
+      box(p, u, y - 32 + j, w, 1, j % 5 === 0 ? dark : j % 5 === 1 ? '#ff9b5a' : '#c63e2b')
+      box(p, u + w - 1, y - 32 + j, 1, 1, '#97303d')
+    }
+    badge(p, x - 1, y - 20, emblem, '#fff2ca')
+    line(p, [x - 16, y - 9], [x - 2, y - 34], dark)
+    line(p, [x + 1, y - 34], [x + 17, y - 8], dark)
+    box(p, x - 15, y - 13, 5, 6, dark)
+    box(p, x - 14, y - 12, 3, 4, '#ff9647')
+  }
+  for (let i = 0; i < 5; i++)
+    box(
+      p,
+      x - 20 + i * 8 + Math.sin(i + phase * 4) * 3,
+      y + 1 + (i % 2),
+      5,
+      1,
+      i % 2 ? beam : '#dcffff',
+    )
+}
+
 /** Carved clinker hull with one square-rigged sail and a little jib. */
-export function boat(p: Pen, [cx, cy]: Point, { dyes, emblem }: Identity, phase: number) {
+export function boat(
+  p: Pen,
+  [cx, cy]: Point,
+  { dyes, emblem }: Identity,
+  phase: number,
+  theme: Theme,
+) {
   const x = cx + Math.round(11 + Math.cos(phase) * 13)
   const y = cy + Math.round(6 + Math.sin(phase * 2) * 3)
   // Broken reflections behind the keel.
@@ -17,6 +91,7 @@ export function boat(p: Pen, [cx, cy]: Point, { dyes, emblem }: Identity, phase:
     box(p, x - size + dx, y + 3 + i * 2, size * 2 - i, 1, i % 3 === 2 ? '#88dada' : '#4dc5d5')
   }
   const v = y + Math.round(Math.sin(phase * 5) * 0.85)
+  if (theme !== 'meadow') return ferry(p, x, v, theme, phase, emblem)
   line(p, [x - 19, v - 6], [x, v - 34], hull[1])
   line(p, [x, v - 34], [x + 16, v - 7], hull[1])
   box(p, x - 1, v - 39, 3, 36, hull[0])
@@ -71,7 +146,7 @@ export function boat(p: Pen, [cx, cy]: Point, { dyes, emblem }: Identity, phase:
 }
 
 /** A fisherman sits at the end of the longest jetty. */
-export function angler(p: Pen, [cx, cy]: Point, rx: number, phase: number) {
+export function angler(p: Pen, [cx, cy]: Point, rx: number, phase: number, theme: Theme) {
   const x = cx + rx - 24,
     y = cy + 7
   const bob = Math.round(Math.sin(phase * 4))
@@ -91,6 +166,12 @@ export function angler(p: Pen, [cx, cy]: Point, rx: number, phase: number) {
   box(p, x - 3, y - 11, 6, 5, hull[0])
   box(p, x - 3, y - 9, 4, 3, '#ffc77a')
   box(p, x - 3, y - 9, 1, 1, hull[0])
+  if (theme === 'neon') {
+    box(p, x - 3, y - 12, 6, 6, '#261a41')
+    box(p, x - 3, y - 10, 5, 2, '#15dfec')
+    box(p, x - 2, y - 13, 4, 1, '#fb6eb8')
+    return
+  }
   oval(p, x, y - 11, 5, 1, hull[1])
   oval(p, x, y - 12, 5, 1, hull[4])
   box(p, x - 2, y - 15, 5, 4, hull[3])

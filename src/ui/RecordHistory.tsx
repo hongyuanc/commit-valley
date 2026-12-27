@@ -1,3 +1,4 @@
+import { season, lanternThreshold } from '../world/season'
 import { useEffect, useRef, useState } from 'react'
 import { DownloadIcon, PlusIcon } from '@primer/octicons-react'
 import {
@@ -28,6 +29,7 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
   const { login, history, days } = data
   const saved = source === 'github' || source === 'saved'
   const year = missingYear(data)
+  const { average, lanterns } = season(world.stats)
   const request = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -110,7 +112,18 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
         <p>
           {countLabel(world.stats.total)} · {countLabel(world.stats.active, 'active day')}
         </p>
-        <p>This calendar feeds the day strips on the map and the season’s flowers and visitors.</p>
+        <p>
+          Flowers, crops and visitors follow this calendar.{' '}
+          {world.stats.active > 0 && (
+            <>
+              You averaged {average.toLocaleString('en-US', { maximumFractionDigits: 2 })} per
+              active day.{' '}
+            </>
+          )}
+          {lanterns
+            ? 'Brass lanterns light your doorways.'
+            : 'An average of ' + lanternThreshold + ' per active day lights the brass lanterns.'}
+        </p>
       </section>
       <div className="record-actions">
         <button className="action" onClick={download}>

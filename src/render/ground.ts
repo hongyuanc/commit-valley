@@ -1,3 +1,4 @@
+import { season } from '../world/season'
 import { town } from './town'
 import { colorsFor } from './colors'
 import { roads } from '../world/roads'
@@ -270,8 +271,9 @@ export function ground(world: World) {
       p.restore()
     }
   }
-  for (const field of world.fields) drawFarm(p, field)
-  if (world.fields.length) {
+  const { harvest } = season(world.stats)
+  for (const field of world.fields) drawFarm(p, field, harvest)
+  if (world.fields.length && harvest) {
     const [u, v] = world.fields[0].at
     scarecrow(p, [u + 2, v - 1])
   }

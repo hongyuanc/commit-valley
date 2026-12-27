@@ -18,7 +18,7 @@ export function rail(p: Pen, [x, y]: Point, [u, v]: Point) {
   }
 }
 
-export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field) {
+export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field, harvest = true) {
   const rng = random(x * 175 + y)
   const cols =
     crop === 'wheat'
@@ -39,6 +39,13 @@ export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field) {
       const a = x + i - j,
         b = y + Math.floor((i + j) / 2)
       const h = rng.int(2, 4)
+      if (!harvest) {
+        if (crop === 'wheat' && j % 4 === 0) continue
+        box(p, a, b - 1, 2, 2, '#46672f')
+        box(p, a - 1, b - 2, 2, 1, '#75b93b')
+        box(p, a + 1, b - 3, 2, 2, '#b8d950')
+        continue
+      }
       if (crop === 'wheat') {
         box(p, a, b - h, 2, h, cols[0])
         box(p, a, b - h - 1, 2, h, cols[1])

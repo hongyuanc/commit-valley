@@ -1,3 +1,5 @@
+import { season } from '../world/season'
+import { lantern } from './lanterns'
 import { dragon } from './dragon'
 import { mooring } from '../world/islets'
 import { airship, currents, foreground } from './islets'
@@ -89,6 +91,7 @@ export type Scene = ReturnType<typeof makeScene>
 export function makeScene(world: World) {
   const sheet = localAtlas(atlas, world.region)
   const { identity } = world
+  const { lanterns } = season(world.stats)
   const base = ground(world)
   const front = foreground(world)
   const dock = world.progress.earned.airship ? mooring(world) : null
@@ -132,7 +135,10 @@ export function makeScene(world: World) {
         const [x, y] = prop.at
         standard(p, x - Math.floor(frames[prop.kind][2] / 2) + 2, y, identity, t)
       }
-      if (t !== null) smoke(p, prop, t)
+      if (t !== null) {
+        if (lanterns) lantern(p, prop, t)
+        smoke(p, prop, t)
+      }
     }
     while (next < people.length) villager(p, people[next++])
     if (world.land.square && t !== null) bunting(p, world.land.square, t, identity.dyes)

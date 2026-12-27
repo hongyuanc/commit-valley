@@ -1,3 +1,4 @@
+import { season } from '../src/world/season'
 import { expect, it } from 'vitest'
 import { examples, fixture } from '../src/data/examples'
 import { generate } from '../src/world/generate'
@@ -152,4 +153,12 @@ it('makes room for rewards earned over many quiet years on a small homestead', (
     expect.arrayContaining(['tower', 'ancient', 'mill', 'observatory', 'district']),
   )
   for (const site of world.sites) expect(dry(world.land, ...site.at, 0)).toBe(true)
+})
+
+it('uses active-day intensity for brass lanterns and seasonal activity for harvests', () => {
+  const festival = season({ total: 80, active: 10 })
+  expect(festival).toEqual({ average: 8, lanterns: true, harvest: true })
+  expect(season({ total: 80, active: 40 }).lanterns).toBe(false)
+  expect(season({ total: 79, active: 10 }).lanterns).toBe(false)
+  expect(season({ total: 0, active: 0 })).toEqual({ average: 0, lanterns: false, harvest: false })
 })

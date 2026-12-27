@@ -1,3 +1,4 @@
+import { dragon } from './dragon'
 import { mooring } from '../world/islets'
 import { airship, currents, foreground } from './islets'
 import { frames } from '../art/atlas'
@@ -112,6 +113,7 @@ export function makeScene(world: World) {
     if (t !== null) {
       birds(p, t)
       if (dock) airship(p, dock, t)
+      if (world.progress.earned.dragon) dragon(p, world.land.seat, t, true)
     }
     if (mask) p.globalCompositeOperation = 'destination-out'
     p.drawImage(base, 0, 0)
@@ -140,6 +142,10 @@ export function makeScene(world: World) {
       p.drawImage(front, 0, 0)
       if (mask) p.globalCompositeOperation = 'source-over'
       if (t !== null) currents(p, world.outposts, t)
+    }
+    if (t !== null && world.progress.earned.dragon) {
+      p.globalCompositeOperation = 'source-over'
+      dragon(p, world.land.seat, t, false)
     }
     p.restore()
   }

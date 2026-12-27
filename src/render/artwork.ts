@@ -1,4 +1,5 @@
 import { capitals, rewards, type Sprite } from '../art/atlas'
+import flightUrl from '../art/flight.png'
 import rewardsUrl from '../art/rewards.png'
 import villageUrl from '../art/meadow.png'
 import capitalsUrl from '../art/landmarks.png'
@@ -9,6 +10,7 @@ function sheet(url: string) {
   return image
 }
 
+export const flight = sheet(flightUrl)
 export const atlas = sheet(villageUrl)
 const landmarks = sheet(capitalsUrl)
 const unlocks = sheet(rewardsUrl)
@@ -19,7 +21,7 @@ export function sheetFor(kind: Sprite) {
 
 export async function loadArtwork(attempt = 0) {
   await Promise.all(
-    [atlas, landmarks, unlocks].map((image) => {
+    [atlas, landmarks, unlocks, flight].map((image) => {
       if (attempt > 0) {
         const source = new URL(image.src)
         source.searchParams.set('retry', String(attempt))

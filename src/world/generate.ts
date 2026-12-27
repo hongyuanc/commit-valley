@@ -11,7 +11,8 @@ import { terrain } from './terrain'
 import { settle } from './village'
 import { populate } from './woodland'
 
-export const VERSION = 3
+import { VERSION } from './version'
+export { VERSION }
 const theme = 'meadow'
 // Geographic identity was established in Meadow 2. Advancing the simulation
 // version shouldn't move a returning resident to a different region.

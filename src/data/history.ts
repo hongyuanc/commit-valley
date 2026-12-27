@@ -1,3 +1,4 @@
+import { VERSION } from '../world/version'
 import { calendar, shiftDay, validateDay, type Calendar, type Day } from './calendar'
 
 /** Count each UTC date once. Refreshing a graph, including the same partial
@@ -53,7 +54,13 @@ function unpack(runs: Run[]): Day[] {
 }
 
 export function serialize({ login, days, history }: RecordBook) {
-  return JSON.stringify({ format: signature, login, calendar: pack(days), record: pack(history) })
+  return JSON.stringify({
+    format: signature,
+    generator: VERSION,
+    login,
+    calendar: pack(days),
+    record: pack(history),
+  })
 }
 
 export function restore(json: string): RecordBook {

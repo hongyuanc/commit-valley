@@ -2,27 +2,14 @@ import { calendar, shiftDay, YEAR } from './calendar'
 import { hash, random } from '../world/random'
 
 export const examples = [
-  { id: 'new', name: 'Newcomer', description: 'First week on GitHub', icon: 'treehouse' },
-  { id: 'casual', name: 'Casual coder', description: 'Weekends and side projects', icon: 'thatch' },
-  { id: 'steady', name: 'Steady builder', description: 'A year of regular activity', icon: 'inn' },
-  {
-    id: 'busy',
-    name: 'Power coder',
-    description: 'Daily work and long streaks',
-    icon: 'keep',
-  },
-  {
-    id: 'bursts',
-    name: 'Sprint wizard',
-    description: 'Intense sprints and long breaks',
-    icon: 'observatory',
-  },
-  {
-    id: 'market',
-    name: 'Weekend maker',
-    description: 'Friday releases and weekend projects',
-    icon: 'market',
-  },
+  { id: 'new', name: 'Newcomer', description: 'First week' },
+  { id: 'hobby', name: 'Hobbyist', description: 'Side project' },
+  { id: 'casual', name: 'Casual coder', description: 'Weekend work' },
+  { id: 'market', name: 'Weekend maker', description: 'Friday releases' },
+  { id: 'steady', name: 'Steady builder', description: 'Regular work' },
+  { id: 'bursts', name: 'Sprint wizard', description: 'Five sprints' },
+  { id: 'busy', name: 'Power coder', description: 'Daily work' },
+  { id: 'legacy', name: 'Old timer', description: 'Ten years' },
 ] as const
 export type Example = (typeof examples)[number]['id']
 
@@ -39,8 +26,15 @@ export function fixture(id: Example) {
       case 'new':
         if (i >= 359) count = [1, 0, 2, 0, 1, 3][i - 359]
         break
+      case 'hobby':
+        if ((i >= 291 && i < 299) || [305, 311, 318, 325, 329, 335, 342, 349, 353, 360].includes(i))
+          count = (i % 5) + 1
+        break
       case 'casual':
         if ((i < 94 || i > 140) && r < (weekend ? 0.39 : 0.09)) count = rng.int(1, 5)
+        break
+      case 'legacy':
+        if (i % 9 === 2 || i % 21 === 7) count = rng.int(1, 6)
         break
       case 'steady':
         if ((i < 182 || i > 193) && (r < (weekend ? 0.28 : 0.88) || (i > 72 && i < 94)))
@@ -64,4 +58,16 @@ export function fixture(id: Example) {
     return { date, count }
   })
   return calendar('example-' + id, days)
+}
+
+export function exampleHistory(id: Example, days: ReturnType<typeof fixture>['days']) {
+  if (id !== 'legacy') return days
+  const rng = random(hash('example-legacy-foundation'))
+  const older = []
+  for (let i = 0; ; i++) {
+    const date = shiftDay('2016-01-01', i)
+    if (date >= days[0].date) break
+    older.push({ date, count: i % 23 === 3 || i % 9 === 4 ? rng.int(1, 6) : 0 })
+  }
+  return [...older, ...days]
 }

@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { after, before, test } from 'node:test'
+import { chromium, webkit } from 'playwright'
+import { preview } from 'vite'
+
+// Run the built site on a private ephemeral port. Use only local artwork,
+// examples and simulated GitHub responses, even if the user has a token.
+let server
+let base
+before(async () => {
+  server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+  base = 'http://127.0.0.1:' + server.httpServer.address().port + '/'
+})
+after(() => server?.close())
+
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const focused = (locator) => locator.evaluate((el) => document.activeElement === el)
+
+async function recover(page) {
+  let blocked = true
+  await page.route('**/meadow*.png*', (route) => (blocked ? route.abort() : route.continue()))
+  await page.goto(base)
+  await button(page, 'Retry').click()
+  await button(page, 'Retry').waitFor()
+  blocked = false
+  await button(page, 'Retry').click()
+  await page.locator('.map canvas').waitFor()
+}
+
+async function visitSites(page) {
+  await page.goto(base)
+  await button(page, 'Zoom out').click()
+  const sites = page.locator('.site')
+  assert.equal(await sites.count(), 13)
+  for (const site of await sites.all()) {
+    const title = (await site.getAttribute('aria-label')).split(',')[0]
+    const { x, y, width, height } = await site.boundingBox()
+    // A real coordinate catches a neighbor's decorative arrow intercepting the tap.
+    await page.touchscreen.tap(x + width / 2, y + height / 2)
+    assert.equal(await page.locator('.note-title strong').innerText(), title)
+    assert.equal(await site.getAttribute('aria-pressed'), 'true')
+    await button(page, 'Close landmark details').click()
+  }
+}
+
+async function keyboard(page) {
+  await page.goto(base)
+  await page.locator('.site').first().click()
+  const slider = page.getByRole('slider')
+  await slider.focus()
+  await page.keyboard.press('End')
+  await page.keyboard.press('ArrowLeft')
+  const detail = page.locator('.detail')
+  const selected = await detail.innerText()
+  const { x, y } = await slider.boundingBox()
+  await page.mouse.move(x + 20, y + 9)
+  await detail.filter({ hasNotText: selected }).waitFor()
+  await page.mouse.move(1, 1)
+  await detail.filter({ hasText: selected }).waitFor()
+  assert.equal(await slider.getAttribute('aria-valuetext'), selected)
+  assert(await focused(slider))
+  await page.keyboard.press('Escape')
+  for (const trigger of [
+    button(page, 'How it works'),
+    page.locator('.selection'),
+    page.locator('.chronicle-open'),
+    button(page, 'Export'),
+  ]) {
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await page.locator('dialog[open]').waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('dialog').waitFor({ state: 'hidden' })
+    assert(await focused(trigger))
+  }
+}
+
+async function chronicle(page) {
+  let season = 0
+  await page.route('**/api/calendar?*', (route) => {
+    const days = Array.from({ length: 365 }, (_, i) => ({
+      date: new Date(Date.UTC(season === 2 ? 2026 : 2025, 0, i + 1)).toISOString().slice(0, 10),
+      count: season === 2 || i >= 100 ? 0 : i === 0 ? 9 + season : 10,
+    }))
+    return route.fulfill({ json: { login: 'valley-test', days } })
+  })
+  await page.goto(base + '?user=valley-test')
+  const chronicle = page.locator('.chronicle-open')
+  await chronicle.filter({ hasText: 'Town' }).waitFor()
+  season++
+  await button(page, 'Generate').click()
+  await chronicle.filter({ hasText: 'Kingdom' }).click()
+  assert.match(await page.locator('.welcome-back').innerText(), /Hilltop castle/)
+  season++
+  await page.reload()
+  await chronicle.filter({ hasText: 'Kingdom' }).click()
+  await button(page, 'History').click()
+  assert.match(await page.locator('dialog').innerText(), /0 contributions · 0 active days/)
+  await button(page, 'Overview').click()
+  await button(page, 'Watch it grow').click()
+  await button(page, 'Play preview').waitFor()
+  const track = page.getByRole('slider', { name: 'Preview position' })
+  assert.equal(await track.inputValue(), '0')
+  await track.press('End')
+  assert.match(await track.getAttribute('aria-valuetext'), /1,000 contributions/)
+  await page.keyboard.press('Escape')
+  await page.locator('dialog').waitFor({ state: 'hidden' })
+  assert(await focused(chronicle))
+}
+
+async function embed(page) {
+  await page.goto(base)
+  await button(page, 'Export').click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    button(page, 'Download PNG').click(),
+  ])
+  const file = download.suggestedFilename()
+  assert.equal(file, 'commit-valley.png')
+  assert.ok((await page.locator('code.snippet').innerText()).includes('(./' + file + ')'))
+  const png = await readFile(await download.path())
+  const dimensions = await page.evaluate(
+    async (src) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      return [img.naturalWidth, img.naturalHeight]
+    },
+    'data:image/png;base64,' + png.toString('base64'),
+  )
+  assert.deepEqual(dimensions, [1680, 906])
+}
+
+for (const engine of [chromium, webkit]) {
+  test(engine.name(), async (t) => {
+    const browser = await engine.launch()
+    t.after(() => browser.close())
+    async function check(title, action, phone = false) {
+      await t.test(title, async (t) => {
+        const page = await browser.newPage({
+          reducedMotion: 'reduce',
+          hasTouch: phone,
+          viewport: phone ? { width: 320, height: 568 } : { width: 1360, height: 840 },
+        })
+        t.after(() => page.close())
+        page.setDefaultTimeout(8000)
+        const errors = []
+        page.on('pageerror', (error) => errors.push(error.message))
+        await page.route('**/api/**', (route) => route.abort())
+        await action(page)
+        assert.deepEqual(errors, [])
+      })
+    }
+    await check('retry after two missing atlas responses', recover, true)
+    await check('tap all landmarks at minimum zoom', visitSites, true)
+    await check('preserve keyboard selection and return focus after dialogs', keyboard)
+    await check('keep a castle through a quiet year and scrub its history', chronicle)
+    await check('open the README download with a browser image decoder', embed)
+  })
+}

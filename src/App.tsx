@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import {
   ArrowUpRightIcon,
   BookIcon,
@@ -78,6 +78,15 @@ export default function App() {
   const name = example?.name ?? '@' + world.login
   const close = () => setModal(null)
 
+  function openDialog(dialog: NonNullable<Dialog>) {
+    return (event: MouseEvent<HTMLButtonElement>) => {
+      // WebKit needn't focus a button on a pointer click. Give the dialog
+      // a reliable return target even when switching to keyboard navigation.
+      event.currentTarget.focus({ preventScroll: true })
+      setModal(dialog)
+    }
+  }
+
   function choose(value: WorldSelection) {
     request.current?.abort()
     setBusy(false)
@@ -148,11 +157,7 @@ export default function App() {
           <p>Grow a little world, one commit at a time.</p>
         </div>
         <div className="top-links">
-          <button
-            className="top-link bare"
-            onClick={() => setModal('guide')}
-            aria-label="How it works"
-          >
+          <button className="top-link bare" onClick={openDialog('guide')} aria-label="How it works">
             <BookIcon size={21} />
             <span>How it works</span>
           </button>
@@ -226,7 +231,7 @@ export default function App() {
         <div className="dock paper">
           <button
             className="selection bare"
-            onClick={() => setModal('examples')}
+            onClick={openDialog('examples')}
             aria-haspopup="dialog"
           >
             <Mini kind={world.sites[0].kind} size={48} />
@@ -245,7 +250,7 @@ export default function App() {
               (discoveries.length ? ' · ' + discoveries.length + ' new' : '')
             }
             aria-haspopup="dialog"
-            onClick={() => setModal('chronicle')}
+            onClick={openDialog('chronicle')}
             disabled={busy}
           >
             {discoveries.length > 0 && (
@@ -275,7 +280,7 @@ export default function App() {
             aria-label="Export"
             disabled={busy}
             aria-haspopup="dialog"
-            onClick={() => setModal('export')}
+            onClick={openDialog('export')}
           >
             <DownloadIcon size={19} />
             <span>Export</span>

@@ -10,7 +10,7 @@ import { Modal } from './Modal'
 import { countLabel } from './landmarks'
 
 // Generate a thumbnail once per example. Keep only the small canvas, so
-// opening the picker doesn't retain eight complete scenes.
+// opening the picker doesn't retain every full scene.
 const previews = new Map<Example, { image: HTMLCanvasElement; stage: string; total: number }>()
 function preview(id: Example) {
   const ready = previews.get(id)

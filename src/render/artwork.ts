@@ -22,7 +22,9 @@ export function sheetFor(kind: Sprite) {
 export async function loadArtwork(attempt = 0) {
   await Promise.all(
     [atlas, landmarks, unlocks, flight].map((image) => {
-      if (attempt > 0) {
+      // Vite can inline a small sheet. Adding a search string to its
+      // data URL corrupts it, even if a different sheet failed to load.
+      if (attempt > 0 && image.naturalWidth === 0 && !image.src.startsWith('data:')) {
         const source = new URL(image.src)
         source.searchParams.set('retry', String(attempt))
         image.src = source.href

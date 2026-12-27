@@ -1,4 +1,5 @@
 import type { Sprite } from '../art/atlas'
+import { populate } from './woodland'
 import { makeLand } from './land'
 import type { Prop, World } from './model'
 
@@ -10,37 +11,37 @@ export function study(): World {
   function place(kind: Sprite, x: number, y: number, flip?: boolean) {
     props.push({ at: [x, y], kind, flip })
   }
-  place('keep', 278, 109)
-  place('peak', 184, 103)
-  place('peak', 219, 99)
+  place('keep', 278, 102)
+  place('crag', 170, 105, true)
+  place('peak', 210, 96)
   place('mill', 107, 142)
   place('inn', 223, 148)
   place('homestead', 311, 151)
   place('bakery', 355, 134)
-  place('tower', 376, 113)
+  place('tower', 386, 106)
   place('barn', 449, 144)
-  place('well', 271, 162)
+  place('fountain', 271, 165)
   place('market', 320, 185)
-  place('market', 347, 179)
+  place('wagon', 347, 179)
   place('cottage', 250, 205)
   place('smithy', 297, 219)
-  place('cottage', 481, 171, true)
+  place('gables', 481, 171, true)
   place('ancient', 71, 153)
   place('oak', 53, 154)
   place('blossom', 194, 159)
-  place('ancient', 386, 190)
-  place('poplar', 144, 134)
+  place('ancient', 372, 189)
+  place('poplar', 135, 135)
   place('blossom', 461, 192)
-  place('ancient', 315, 96)
-  place('blossom', 239, 109)
+  place('ancient', 324, 92)
+  place('blossom', 235, 108)
   place('apple', 275, 230)
   place('oak', 287, 236)
   place('fir', 126, 127)
   place('fir', 151, 115)
   place('oak', 165, 109)
   place('fir', 155, 120)
-  place('poplar', 198, 138)
-  place('fir', 401, 103)
+  place('poplar', 196, 130)
+  place('spruce', 404, 106)
   place('fir', 416, 112)
   place('fir', 422, 123)
   place('oak', 399, 130)
@@ -53,7 +54,7 @@ export function study(): World {
   place('fir', 497, 152)
   place('fir', 513, 152)
   place('fir', 508, 161)
-  return {
+  return populate({
     seed,
     land,
     props,
@@ -71,11 +72,11 @@ export function study(): World {
           [121, 144],
           [b, 151],
           [188, 161],
-          [217, 154],
+          [222, 151],
           [261, 164],
           [281, 157],
           [317, 163],
-          [347, 145],
+          [347, 138],
           [396, 145],
           [430, 142],
           [465, 155],
@@ -87,7 +88,7 @@ export function study(): World {
         points: [
           [267, 99],
           [263, 115],
-          [275, 124],
+          [258, 123],
           [262, 141],
           [260, 163],
           [286, 174],
@@ -121,5 +122,5 @@ export function study(): World {
         width: 5,
       },
     ],
-  }
+  })
 }

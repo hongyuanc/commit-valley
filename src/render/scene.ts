@@ -37,18 +37,29 @@ function sprite(p: Pen, atlas: HTMLImageElement, { kind, at: [x, y], flip }: Pro
   if (kind === 'mill') sails(p, [x - 6, y - 35], 0.84)
 }
 
-const trees = ['oak', 'blossom', 'poplar', 'apple', 'ancient', 'fir']
+const trees = [
+  'oak',
+  'blossom',
+  'poplar',
+  'apple',
+  'ancient',
+  'fir',
+  'spruce',
+  'pine',
+  'sapling',
+  'shrub',
+]
 function shadow(p: Pen, { kind, at: [x, y] }: Prop) {
   const [, , w, h] = frames[kind]
   const tree = trees.includes(kind)
-  const r = Math.round(w * 0.51)
+  const r = Math.round(w * (tree ? 0.42 : 0.47))
   oval(
     p,
     x + Math.round(h * 0.23),
     y - (tree ? 1 : Math.round(w * 0.1)),
     r,
     Math.round(w * 0.2),
-    '#183b5860',
+    '#183e534d',
   )
   oval(
     p,
@@ -56,7 +67,7 @@ function shadow(p: Pen, { kind, at: [x, y] }: Prop) {
     y - (tree ? 0 : Math.round(w * 0.1)),
     Math.floor(r * 0.85),
     Math.round(w * 0.14),
-    '#17403473',
+    '#17403460',
   )
 }
 
@@ -67,7 +78,9 @@ export function makeScene(world: World) {
   const target = surface()
   target.drawImage(ground(world), 0, 0)
   const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
+  target.globalCompositeOperation = 'source-atop'
   for (const prop of props) shadow(target, prop)
+  target.globalCompositeOperation = 'source-over'
   for (const prop of props) sprite(target, atlas, prop)
   return target.canvas
 }

@@ -78,7 +78,7 @@ export function makeLand(seed: number): Land {
     depth.push(Math.round(8 + edge * (12 + 14 * noise(x / 28, 4, seed) + rough(5))))
   }
   const crossing = rng.int(144, 164)
-  const falls = rng.int(181, 209)
+  const falls = rng.int(177, 195)
   const source = rng.int(177, 195)
   const course: Point[] = [
     [0, source],
@@ -87,8 +87,8 @@ export function makeLand(seed: number): Land {
     [136, crossing + 2],
     [155, crossing - 2],
     [167, crossing + 7],
-    [189, falls + 14],
-    [201, falls + 18],
+    [189, falls + 9],
+    [201, falls + 11],
     [224, falls],
     [HEIGHT, falls],
   ]
@@ -100,8 +100,8 @@ export function makeLand(seed: number): Land {
     river.push(Math.round(center + 2 * noise(y / 5, 7, seed) - 1))
     radius.push(
       Math.round(
-        8 +
-          4 * noise(y / 15, 9, seed) +
+        10 +
+          5 * noise(y / 15, 9, seed) +
           Math.max(0, 1 - Math.abs(y - 126) / 15) * 6 +
           Math.max(0, 1 - Math.abs(y - 203) / 19) * 5,
       ),

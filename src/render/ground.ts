@@ -1,8 +1,10 @@
+import { roads } from '../world/roads'
 import { bank, onLand } from '../world/land'
-import { WIDTH, HEIGHT, type Land, type World, type Point } from '../world/model'
-import { grain, mix, noise, random } from '../world/random'
+import { WIDTH, type Land, type World, type Point } from '../world/model'
+import { grain, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
-import { drawFarm, drawBridge } from './timber'
+import { terrace } from './terrace'
+import { drawFarm, drawBridge, pier } from './timber'
 
 const grass = ['#64ac50', '#78bb4a', '#90c948', '#a4d44c', '#b6dc56', '#cce369']
 const stone = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
@@ -28,7 +30,7 @@ function cliff(p: Pen, world: World, x: number) {
       Math.max(0, Math.floor(3 + column + light - shadow * 3 + (fault - 0.5) * 1.6)),
     )
     let color = stone[level]
-    if (n === length) color = stone[0]
+    if (n >= length-1) color = stone[0]
     else if (n <= turf) color = n === 1 ? '#77b53d' : n <= turf - 2 ? '#599237' : '#376e43'
     else if (n <= turf + 2) color = stone[2]
     else if (n === turf + 3) color = stone[4 + light]
@@ -94,28 +96,6 @@ function waterfalls(p: Pen, { seed, land }: World) {
     const x = x0 + rng.int(-14, 14)
     oval(p, x, rng.int(279, 289), rng.int(1, 5), rng.int(1, 3), j < 10 ? '#b2f0fc' : '#eeffff')
   }
-}
-
-/** Curves are sampled into a distance map so the two sides of a road weather together. */
-function roads(world: World) {
-  const grid = new Float32Array(WIDTH * HEIGHT).fill(99)
-  for (const { points, width } of world.paths) {
-    for (let i = 1; i < points.length; i++) {
-      const [x1, y1] = points[i - 1],
-        [x2, y2] = points[i]
-      const length = Math.ceil(Math.hypot(x2 - x1, y2 - y1))
-      for (let j = 0; j <= length; j++) {
-        const x = Math.round(mix(x1, x2, j / length))
-        const y = Math.round(mix(y1, y2, j / length))
-        for (let v = -width; v <= width; v++)
-          for (let u = -width - 3; u <= width + 3; u++) {
-            const a = (y + v) * WIDTH + x + u
-            grid[a] = Math.min(grid[a], Math.hypot(u, v * 1.65) - width)
-          }
-      }
-    }
-  }
-  return grid
 }
 
 function meadow(p: Pen, world: World, paths: Float32Array) {
@@ -203,5 +183,8 @@ export function ground(world: World) {
   reeds(p, [x + poolSize - 3, y - 4])
   for (const field of world.fields) drawFarm(p, field)
   drawBridge(p, world.land.bridge)
+  pier(p, [x, y], poolSize)
+  const keep = world.props.find((prop) => prop.kind === 'keep')
+  if (keep) terrace(p, keep.at[0], world.seed)
   return p.canvas
 }

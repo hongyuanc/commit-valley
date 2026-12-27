@@ -4,7 +4,7 @@ import { box, line, oval, type Pen } from './pixels'
 
 const wood = ['#533440', '#824738', '#b56534', '#e69646', '#ffcf72']
 
-function rail(p: Pen, [x, y]: Point, [u, v]: Point) {
+export function rail(p: Pen, [x, y]: Point, [u, v]: Point) {
   const steps = Math.max(1, Math.floor(Math.abs(u - x) / 7))
   for (let i = 0; i < 3; i++) line(p, [x, y - 4 + i], [u, v - 4 + i], wood[[4, 2, 0][i]])
   for (let i = 0; i <= steps; i++) {
@@ -33,7 +33,7 @@ export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field) {
       box(p, a, b - 1, 1, 2, (i + r) % 4 === 0 ? '#9e4c2b' : '#c97938')
     }
   for (let i = -r + 2; i <= r - 1; i += 4)
-    for (let j = -r + 1; j <= r; j += 2) {
+    for (let j = -r + 1; j <= r; j += crop === 'wheat' ? 2 : 4) {
       const a = x + i - j,
         b = y + Math.floor((i + j) / 2)
       const h = rng.int(2, 4)
@@ -44,9 +44,11 @@ export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field) {
         box(p, a, b - h - 1, 1, 1, cols[3])
       } else {
         oval(p, a, b - 1, 2, 1, cols[0])
+        box(p, a - 1, b - 2, 3, 2, cols[1])
         box(p, a - 1, b - 3, 2, 2, cols[2])
         box(p, a, b - 3, 1, 1, cols[3])
         box(p, a + 1, b - 2, 1, 1, cols[1])
+        if (crop === 'pumpkins') box(p, a, b - 4, 1, 1, '#63933a')
       }
     }
   rail(p, [x - 2 * r, y], [x, y + r])
@@ -66,4 +68,22 @@ export function drawBridge(p: Pen, [x, y]: Point) {
     rail(p, [x - 20, y - 5 + edge], [x, y - 4 + edge])
     rail(p, [x, y - 4 + edge], [x + 20, y + 5 + edge])
   }
+}
+
+export function pier(p: Pen, [x, y]: Point, size: number) {
+  const a = x + size - 3
+  for (let i = -15; i <= 4; i++) {
+    const b = y - Math.round(i / 3)
+    box(p, a + i, b - 2, 1, 9, '#1d516f75')
+    box(p, a + i, b - 3, 1, 8, wood[0])
+    box(p, a + i, b - 4, 1, 7, wood[(i + 15) % 3 === 0 ? 2 : 3])
+    if (i % 3 === 0) box(p, a + i, b - 4, 1, 7, wood[4])
+  }
+  for (const i of [-14, -3])
+    for (const j of [-4, 3]) {
+      const b = y - Math.round(i / 3) + j
+      box(p, a + i, b - 3, 3, 6, wood[0])
+      box(p, a + i, b - 3, 2, 5, wood[2])
+      box(p, a + i, b - 3, 3, 1, wood[4])
+    }
 }

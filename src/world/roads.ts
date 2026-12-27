@@ -41,15 +41,18 @@ export function sampleRoute(path: Path, visit: (x: number, y: number) => void) {
 /** Curves are sampled into a distance map so the two sides of a road weather together. */
 export function roads(world: Pick<World, 'paths'>) {
   const grid = new Float32Array(WIDTH * HEIGHT).fill(99)
-  for (const path of world.paths) {
-    const { width } = path
-    sampleRoute(path, (x, y) => {
-      for (let v = -width; v <= width; v++)
-        for (let u = -width - 3; u <= width + 3; u++) {
-          const a = (y + v) * WIDTH + x + u
-          grid[a] = Math.min(grid[a], Math.hypot(u, v * 1.65) - width)
-        }
-    })
-  }
+  for (const path of world.paths) pave(grid, path)
   return grid
+}
+
+export function pave(grid: Float32Array, path: Path, clear?: (x: number, y: number) => boolean) {
+  const { width } = path
+  sampleRoute(path, (x, y) => {
+    for (let v = -width; v <= width; v++)
+      for (let u = -width - 3; u <= width + 3; u++) {
+        if (clear && !clear(x + u, y + v)) continue
+        const a = (y + v) * WIDTH + x + u
+        grid[a] = Math.min(grid[a], Math.hypot(u, v * 1.65) - width)
+      }
+  })
 }

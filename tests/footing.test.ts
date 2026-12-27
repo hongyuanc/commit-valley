@@ -1,14 +1,15 @@
 import { expect, it } from 'vitest'
 import type { Sprite } from '../src/art/atlas'
 import { footprints } from '../src/art/foundations'
-import { type Example, exampleHistory, fixture } from '../src/data/examples'
+import { type Example, examples, exampleHistory, fixture } from '../src/data/examples'
 import { footing, trim, yard } from '../src/render/footing'
 import type { Pen } from '../src/render/pixels'
 import { plot, plotsFor, type Support } from '../src/render/plots'
+import { approach, clearance, streets } from '../src/render/walks'
 import { generate } from '../src/world/generate'
 import { dry } from '../src/world/land'
 import { WIDTH } from '../src/world/model'
-import { roads } from '../src/world/roads'
+import { roads, sampleRoute } from '../src/world/roads'
 import { themes } from '../src/world/themes'
 
 function valley(id: Example, login?: string) {
@@ -81,4 +82,66 @@ it('steps down at the shore and keeps every course, hedge and clamp on land', ()
       }
     }
   }
+})
+
+it('takes the last few steps to a real road without rerouting walkers or crossing a blocked cell', () => {
+  for (const { id } of examples) {
+    const base = valley(id)
+    const original = structuredClone(base.paths)
+    const map = roads(base)
+    for (const theme of themes) {
+      const world = { ...base, theme }
+      const plots = plotsFor(world)
+      const clear = clearance(world, plots)
+      const { grid } = streets(world, plots)
+      for (const lot of plots) {
+        const points = approach(world, lot, map, clear)
+        const hillStair =
+          lot.prop === world.sites[0] && world.land.kind === 'mountain' && !world.land.young
+        if (lot.half && !hillStair)
+          expect(points.length, id + ' ' + theme + ' ' + lot.prop.kind).toBeGreaterThan(0)
+        if (!points.length) continue
+        const [x, y] = points.at(-1)!
+        expect(map[y * WIDTH + x]).toBeLessThan(0)
+        sampleRoute({ points, width: 3 }, (u, v) => {
+          if (!clear(u, v) || grid[v * WIDTH + u] >= 0)
+            throw new Error(id + ' ' + theme + ' ' + lot.prop.kind + ' ' + [u, v])
+        })
+      }
+    }
+    expect(base.paths).toEqual(original)
+  }
+})
+
+it('finds a side approach when a field and the cliff pinch the front of the hall', () => {
+  const world = valley('steady', 'valley-test-48')
+  const plots = plotsFor(world)
+  const hall = plots.find((lot) => lot.prop.kind === 'hall')!
+  const grid = roads(world)
+  const open = clearance(world, plots)
+  const path = approach(world, hall, grid, open)
+  expect(path.length).toBeGreaterThan(0)
+  expect(path[0]).not.toEqual(hall.landing)
+  expect(path.every(([x, y]) => open(x, y))).toBe(true)
+})
+
+it('honors a one-pixel channel even between two projected steps', () => {
+  const world = valley('steady')
+  const lot = plotsFor(world).find((lot) => lot.prop.kind === 'hall')!
+  const x = lot.last,
+    y = lot.landing[1]
+  const grid = roads({
+    paths: [
+      {
+        points: [
+          [x + 7, y - 10],
+          [x + 7, y + 10],
+        ],
+        width: 2,
+      },
+    ],
+  })
+  expect(approach(world, lot, grid, (u) => u !== x + 3)).toEqual([])
+  const walk = approach(world, lot, grid, (u, v) => u !== x + 3 || v > y + 5)
+  expect(walk.some(([, v]) => v > y + 5)).toBe(true)
 })

@@ -5,15 +5,15 @@ import { box, line, oval, type Pen } from './pixels'
 
 const wood = ['#533440', '#824738', '#b56534', '#e69646', '#ffcf72']
 
-export function rail(p: Pen, [x, y]: Point, [u, v]: Point) {
+export function rail(p: Pen, [x, y]: Point, [u, v]: Point, material = wood) {
   const steps = Math.max(1, Math.floor(Math.abs(u - x) / 7))
-  for (let i = 0; i < 3; i++) line(p, [x, y - 4 + i], [u, v - 4 + i], wood[[4, 2, 0][i]])
+  for (let i = 0; i < 3; i++) line(p, [x, y - 4 + i], [u, v - 4 + i], material[[4, 2, 0][i]])
   for (let i = 0; i <= steps; i++) {
     const a = x + ((u - x) * i) / steps,
       b = y + ((v - y) * i) / steps
-    box(p, a - 1, b - 6, 3, 7, wood[0])
-    box(p, a - 1, b - 6, 2, 6, wood[2])
-    box(p, a - 1, b - 6, 2, 1, wood[4])
+    box(p, a - 1, b - 6, 3, 7, material[0])
+    box(p, a - 1, b - 6, 2, 6, material[2])
+    box(p, a - 1, b - 6, 2, 1, material[4])
   }
 }
 

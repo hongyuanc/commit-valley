@@ -2,13 +2,14 @@ import { bulkhead, cables, conduit, deckPlate } from './industry'
 import { season } from '../world/season'
 import { town } from './town'
 import { colorsFor } from './colors'
-import { roads } from '../world/roads'
+import { streets } from './walks'
 import { bank, onLand } from '../world/land'
 import { WIDTH, type Land, type World, type Point } from '../world/model'
 import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
 import type { Plot } from './plots'
 import { yard } from './footing'
+import { clearing, garden } from './gardens'
 import { granite, terrace } from './terrace'
 import { drawFarm, pier, scarecrow } from './timber'
 
@@ -288,11 +289,12 @@ function lilies(p: Pen, land: Land) {
 
 export function ground(world: World, plots: Plot[]) {
   const p = surface()
-  const grid = roads(world)
+  const { grid, clear } = streets(world, plots)
   meadow(p, world, grid)
   if (world.theme !== 'neon') scatter(p, world, grid)
   wildflowers(p, world, grid)
   for (const lot of plots) yard(p, world, lot, grid)
+  if (world.land.fire) clearing(p, world, world.land.fire)
   if (world.theme === 'neon') cables(p, world.land, world.region)
   else ivy(p, world.land, world.region)
   waterfalls(p, world)
@@ -321,6 +323,7 @@ export function ground(world: World, plots: Plot[]) {
     const [u, v] = world.fields[0].at
     scarecrow(p, [u + 2, v - 1])
   }
+  for (const lot of plots) garden(p, world, lot, grid, clear)
   if (world.land.square) town(p, world, world.identity.dyes)
   if (!world.land.young && world.land.kind === 'mountain')
     terrace(p, world.land.seat, world.region, world.identity.dyes[1], world.theme)

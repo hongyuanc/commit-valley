@@ -25,7 +25,7 @@ import { nextStage, progression, catalog, type Unlock } from './world/progressio
 import { generate } from './world/generate'
 import { makeScene } from './render/scene'
 import { Pixel, Mini } from './ui/icons'
-import { WorldView } from './ui/WorldView'
+import { WorldView, type MapControl } from './ui/WorldView'
 import { Examples } from './ui/Examples'
 import { Guide } from './ui/Guide'
 import { Export } from './ui/Export'
@@ -64,6 +64,7 @@ export default function App() {
   const [discoveries, celebrate] = useState<Unlock[]>([])
   const [error, setError] = useState('')
   const [focus, setFocus] = useState(false)
+  const map = useRef<MapControl>(null)
   const request = useRef<AbortController | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const scene = useMemo(
@@ -215,6 +216,7 @@ export default function App() {
         </form>
       </header>
       <WorldView
+        ref={map}
         covered={modal !== null}
         scene={scene}
         focus={focus}
@@ -309,6 +311,11 @@ export default function App() {
           update={setSelection}
           onForget={() => choose(sample('steady'))}
           watch={() => setModal('growth')}
+          visit={(site) => {
+            celebrate([])
+            close()
+            map.current?.visit(site)
+          }}
         />
       )}
       {(modal === 'export' || modal === 'growth') && (

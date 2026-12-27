@@ -1,3 +1,4 @@
+import { units, type Metric } from '../world/progression'
 import type { Sprite } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 
@@ -84,3 +85,8 @@ export function dayAt(x: number, width: number, length: number) {
 
 export const countLabel = (n: number, word = 'contribution') =>
   n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's')
+
+export const requirement = ([key, n]: readonly [Metric, number]) =>
+  n.toLocaleString('en-US') +
+  (key === 'best' ? '-' : ' ') +
+  (key === 'total' && n === 1 ? 'contribution' : units[key])

@@ -1,26 +1,33 @@
 import { useState } from 'react'
-import { CheckIcon, ChevronRightIcon, LockIcon, PlayIcon } from '@primer/octicons-react'
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  LockIcon,
+  PlayIcon,
+  LocationIcon,
+} from '@primer/octicons-react'
 import { provenance, type WorldSelection } from '../data/books'
 import type { World } from '../world/model'
-import {
-  catalog,
-  nextStage,
-  units,
-  upcoming,
-  type Progress,
-  type Unlock,
-} from '../world/progression'
+import { catalog, nextStage, upcoming, type Progress, type Unlock } from '../world/progression'
 import { regionName } from '../world/regions'
 import { Crest } from './Crest'
 import { RewardIcon } from './RewardIcon'
 import { Modal } from './Modal'
 import { RecordHistory } from './RecordHistory'
-import { countLabel, fullDate } from './landmarks'
+import { countLabel, fullDate, requirement } from './landmarks'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 const sections = ['Overview', 'Collection', 'History'] as const
 
-function Entry({ goal, progress }: { goal: Unlock; progress: Progress }) {
+function Entry({
+  goal,
+  progress,
+  visit,
+}: {
+  goal: Unlock
+  progress: Progress
+  visit?: () => void
+}) {
   const date = progress.earned[goal.id]
   return (
     <li className={'entry ' + (date ? 'earned' : 'locked')}>
@@ -28,15 +35,25 @@ function Entry({ goal, progress }: { goal: Unlock; progress: Progress }) {
         <RewardIcon id={goal.id} />
       </div>
       <div>
-        <strong>{goal.name}</strong>
+        {visit ? (
+          <button
+            type="button"
+            className="bare locate"
+            onClick={visit}
+            aria-label={'Find ' + goal.name + ' on the map'}
+          >
+            <strong>{goal.name}</strong>
+            <LocationIcon size={14} />
+          </button>
+        ) : (
+          <strong>{goal.name}</strong>
+        )}
         {goal.needs.map(([key, n]) => {
           const met = progress.scores[key] >= n
           return (
             <span key={key}>
               {!date && (met ? <CheckIcon size={14} /> : fmt(progress.scores[key]) + ' / ')}
-              {fmt(n)}
-              {key === 'best' ? '-' : ' '}
-              {key === 'total' && n === 1 ? 'contribution' : units[key]}
+              {requirement([key, n])}
             </span>
           )
         })}
@@ -108,6 +125,7 @@ interface Props {
   update: (value: WorldSelection) => void
   onForget: () => void
   watch: () => void
+  visit: (site: World['sites'][number]) => void
 }
 
 export function Chronicle({
@@ -119,6 +137,7 @@ export function Chronicle({
   update,
   onForget,
   watch,
+  visit,
 }: Props) {
   const [section, setSection] = useState<Section>('Overview')
   const p = world.progress
@@ -128,9 +147,14 @@ export function Chronicle({
     .sort((a, b) => p.earned[b.id]!.localeCompare(p.earned[a.id]!))
   const list = (entries: readonly Unlock[]) => (
     <ul className="entries">
-      {entries.map((g) => (
-        <Entry key={g.id} goal={g} progress={p} />
-      ))}
+      {entries.map((g) => {
+        const site = world.sites.find(
+          (s) => s.reward === g.id || (g.id === 'castle' && s.kind === 'scaffold'),
+        )
+        return (
+          <Entry key={g.id} goal={g} progress={p} visit={site ? () => visit(site) : undefined} />
+        )
+      })}
     </ul>
   )
   function show(s: Section) {
@@ -191,8 +215,8 @@ export function Chronicle({
       ) : section === 'Collection' ? (
         <>
           <p className="journal-caption">
-            Each entry shows the first recorded day you met its requirements. Upgrades keep earlier
-            discoveries in your book.
+            Each entry shows the first recorded day you met its requirements. Choose a pinned
+            landmark to find it on the map.
           </p>
           {next.length > 0 && (
             <section>

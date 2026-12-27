@@ -563,3 +563,29 @@
   padding: 8px;
   color: inherit;
 }
+
+.entry {
+  position: relative;
+}
+.locate {
+  gap: 5px;
+  text-align: left;
+  line-height: 1.25;
+  padding: 3px 0;
+  color: #255d49;
+}
+.locate:hover {
+  color: #174334;
+}
+.locate:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.locate:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.entry:has(.locate:hover) {
+  background: #f1edd9;
+}

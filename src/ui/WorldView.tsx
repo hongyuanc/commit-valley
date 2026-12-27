@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  type Ref,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react'
 import {
   CrosshairsIcon,
   DashIcon,
@@ -70,18 +78,33 @@ function Drawing({ scene, playing }: { scene: Scene; playing: boolean }) {
   return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" />
 }
 
+export type MapControl = { visit: (site: Site) => void }
 interface ViewProps {
+  ref: Ref<MapControl>
   covered: boolean
   scene: Scene
   focus: boolean
   onFocus: () => void
 }
 
-export function WorldView({ scene, focus, onFocus, covered }: ViewProps) {
+export function WorldView({ scene, focus, onFocus, covered, ref: control }: ViewProps) {
   const { ref, size } = useSize()
   const { playing, toggle } = useMotion()
   const [camera, setCamera] = useState(home)
   const [selected, select] = useState<Site | null>(null)
+  useImperativeHandle(
+    control,
+    () => ({
+      visit(site) {
+        setCamera(home)
+        select(site)
+        requestAnimationFrame(() =>
+          document.getElementById('landmark')?.focus({ preventScroll: true }),
+        )
+      },
+    }),
+    [],
+  )
   const pointers = useRef(new Map<number, Position>())
   const dragged = useRef(false)
   function closeNote() {
@@ -234,7 +257,17 @@ export function WorldView({ scene, focus, onFocus, covered }: ViewProps) {
     const center = left + (w * screenX(world, site.at[0])) / WIDTH
     const foot = top + (h * site.at[1]) / HEIGHT
     const crown = foot - (h * frames[site.kind][3]) / HEIGHT
-    const room = size.width < 600 ? 157 : 174
+    const room = (size.width < 600 ? 157 : 174) + (site.reward || site.kind === 'scaffold' ? 30 : 0)
+    if (
+      size.width >= 540 &&
+      (compact || (size.height < room * 2 && foot + room > size.height && crown < room))
+    ) {
+      const pad = compact ? 9 : Math.min(85, (size.width - 510) / 2)
+      return {
+        x: center < size.width / 2 ? size.width - 252 - pad : pad,
+        y: Math.max(9, (size.height - room) / 2),
+      }
+    }
     let y = crown > room + 20 ? crown - room - 15 : foot + 8
     // On a phone, use the open sky opposite the selected landmark.
     if (size.width < 600 && size.height - h > 130) {

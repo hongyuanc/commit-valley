@@ -1,7 +1,8 @@
+import { findReward } from '../world/progression'
 import { useState } from 'react'
 import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react'
 import type { World } from '../world/model'
-import { countLabel, dayAt, fullDate, span, title } from './landmarks'
+import { countLabel, dayAt, fullDate, requirement, span, title } from './landmarks'
 import { Mini } from './icons'
 
 type Site = World['sites'][number]
@@ -21,6 +22,11 @@ export function Landmark({
 }) {
   const { kind, reward } = site
   const earned = reward && world.progress.earned[reward]
+  const castleNeeds = findReward('castle').needs.flatMap(([key, target]) => {
+    const left = target - world.progress.scores[key]
+    return left > 0 ? [countLabel(left, key === 'total' ? 'contribution' : 'active day')] : []
+  })
+  const award = earned ? world.periods.find((p) => p.days.some((d) => d.date === earned)) : null
   const [period, show] = useState(site.chapter.index)
   const chapter = world.periods[period]
   const { days } = chapter
@@ -51,14 +57,32 @@ export function Landmark({
         <div>
           <strong>{title(kind)}</strong>
           <small>
-            {earned
-              ? 'Earned ' + fullDate(earned)
-              : kind === 'scaffold'
-                ? '100 active days + 1,000'
-                : 'Year in review'}
+            {earned && award ? (
+              <button
+                className="bare award-day"
+                title="Jump to the day this was earned"
+                onClick={() => {
+                  show(award.index)
+                  hover(null)
+                  select(award.days.findIndex((d) => d.date === earned))
+                }}
+              >
+                Earned {fullDate(earned)}
+              </button>
+            ) : earned ? (
+              'Earned ' + fullDate(earned)
+            ) : kind === 'scaffold' ? (
+              'Hilltop castle'
+            ) : (
+              'Year in review'
+            )}
           </small>
         </div>
       </div>
+      {reward && (
+        <div className="reason">{findReward(reward).needs.map(requirement).join(' · ')}</div>
+      )}
+      {kind === 'scaffold' && <div className="reason">{castleNeeds.join(' · ')} left</div>}
       <div className="day-strip">
         {days.map(({ date, count }, index) => (
           <i

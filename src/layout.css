@@ -511,6 +511,42 @@
     padding-inline: 9px;
   }
 }
+/* A note can replace the dock on short phones without resizing the
+   camera or hiding the house the visitor just tapped. */
+@media (max-width: 539px) and (max-height: 780px) {
+  .app:not(.focus):has(.note) :is(footer, .tools) {
+    visibility: hidden;
+  }
+  .app:not(.focus) .note {
+    position: fixed;
+    left: 50% !important;
+    transform: translateX(-50%);
+    top: auto !important;
+    bottom: max(15px, env(safe-area-inset-bottom));
+    width: min(304px, calc(100vw - 36px));
+  }
+  .app:not(.focus) .note-title {
+    gap: 13px;
+  }
+}
+@media (min-width: 540px) and (max-height: 599px),
+  (min-width: 540px) and (max-width: 800px) and (max-height: 699px) {
+  .world-view:has(.note) .tools {
+    visibility: hidden;
+  }
+  .note {
+    padding: 8px 12px 10px;
+  }
+  .note-title strong {
+    font-size: 15px;
+  }
+  .note .reason {
+    margin-top: 3px;
+  }
+  .note .day-strip {
+    margin-block: 8px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

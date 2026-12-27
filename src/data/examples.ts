@@ -4,16 +4,16 @@ import { hash, random } from '../world/random'
 export const examples = [
   { id: 'new', name: 'Newcomer', description: 'First week on GitHub', icon: 'treehouse' },
   { id: 'casual', name: 'Casual coder', description: 'Weekends and side projects', icon: 'thatch' },
-  { id: 'steady', name: 'Steady builder', description: 'A year of regular activity', icon: 'mill' },
+  { id: 'steady', name: 'Steady builder', description: 'A year of regular activity', icon: 'inn' },
   {
     id: 'busy',
-    name: 'Power contributor',
+    name: 'Power coder',
     description: 'Daily work and long streaks',
     icon: 'keep',
   },
   {
     id: 'bursts',
-    name: 'Night owl',
+    name: 'Sprint wizard',
     description: 'Intense sprints and long breaks',
     icon: 'observatory',
   },

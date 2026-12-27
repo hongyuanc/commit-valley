@@ -4,6 +4,16 @@
 
 The source drawings were made for this project with the built-in OpenAI image generator. Landmarks and woodland use the first sheet as their visual reference. The tool did not expose a model ID or a price estimate. Each drawing was cropped to its silhouette, sampled at game resolution with an alpha-weighted filter, mapped onto a shared palette, and given a darkened edge. The village favicon is an enlargement of the cottage.
 
+## From a sheet to a village
+
+The [renderer](../src/render/scene.ts) draws a 560 × 302 transparent scene. The cliffs, river, waterfall, planted rows, timber bridge and paths are drawn in code. The [local palettes](../src/render/colors.ts) shift foliage, flags, slate and water together. Stone, skin and timber stay consistent. Sort each sprite by the point where it touches the ground. A walker behind a roof should disappear until they reach the other side.
+
+The animation runs at 12 frames per second over 12 seconds. Each pose depends only on the scene and the time in the loop. At the bridge, the walk follows the arch and the front rail covers the walkers’ feet. The windmill sails are redrawn on the pixel grid to keep the ribs solid as they turn. The sheep lower their heads, the flags ripple, and ducklings follow the leader around the pond.
+
+[SVG export](../src/export/svg.ts) draws the same scene in two passes. Static scenery masks the moving pixels behind it. The exporter groups horizontal runs of identical color, traces each group as a path and animates only the paths that change. A complete first frame keeps the image usable in a still viewer.
+
+## Source drawings
+
 These prompts document the source direction. Rendering the app only needs the checked-in pixels. No model or image API is part of world generation.
 
 ## Buildings

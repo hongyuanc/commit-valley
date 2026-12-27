@@ -8,7 +8,7 @@
 - [x] Ambient motion, exploration and reduced motion
 - [x] Public GitHub calendars, validation and caching
 - [x] Downloadable GIF, PNG and native animated SVG with a working README example
-- [ ] Browser review, image checks and documented examples
+- [x] Browser review, image checks and documented examples
 
 ## After hands-on feedback
 
@@ -17,4 +17,4 @@
 - More regional landmarks, festivals and wildlife
 - A second theme once the art and generation rules have proved reusable
 
-Public hosting, launch and repository visibility are separate decisions.
+Before a public release, choose a license for the code and artwork, review the included assets, and test the example on a signed-in GitHub profile. Hosting and repository visibility remain separate decisions.

@@ -17,9 +17,9 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^6.0.1",
     "@fontsource-variable/nunito": "^6.0.1",
     "@fontsource/jersey-10": "^6.0.0",
+    "@primer/octicons-react": "^19.44.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

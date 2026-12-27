@@ -1,0 +1,355 @@
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import {
+  CrosshairsIcon,
+  DashIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
+  XIcon,
+} from '@primer/octicons-react'
+import { frames } from '../art/atlas'
+import { HEIGHT, WIDTH, type World } from '../world/model'
+import { type Scene } from '../render/scene'
+import { FPS } from '../render/ambient'
+import { Mini } from './icons'
+import { clamp, home, maxZoom, minZoom, move, zoomAt, type Size } from './Camera'
+import { countLabel, span, title } from './landmarks'
+
+type Site = World['sites'][number]
+type Position = { x: number; y: number }
+
+function useSize() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState<Size>({ width: 0, height: 0 })
+  useLayoutEffect(() => {
+    const node = ref.current!
+    const read = () => setSize({ width: node.clientWidth, height: node.clientHeight })
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  return { ref, size }
+}
+
+function useMotion() {
+  const [playing, setPlaying] = useState(
+    () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setPlaying(!media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  return { playing, toggle: () => setPlaying((value) => !value) }
+}
+
+function Drawing({ scene, playing }: { scene: Scene; playing: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const time = useRef(0)
+  useLayoutEffect(() => {
+    const p = canvas.current!.getContext('2d')!
+    let frame = 0
+    let last = performance.now()
+    scene.draw(p, time.current / FPS)
+    if (!playing) return
+    const tick = (now: number) => {
+      if (now - last >= 1000 / FPS) {
+        time.current++
+        scene.draw(p, time.current / FPS)
+        last = now - ((now - last) % (1000 / FPS))
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, scene])
+  return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" />
+}
+
+function Note({ site, x, y, close }: { site: Site; x: number; y: number; close: () => void }) {
+  const { kind, chapter } = site
+  return (
+    <div role="status" className="note paper" style={{ left: x, top: y }}>
+      <button onClick={close} className="bare close" aria-label="Close landmark details">
+        <XIcon size={18} />
+      </button>
+      <div className="note-title">
+        <Mini kind={kind} size={32} />
+        <div>
+          <strong>{title(kind)}</strong>
+          <small>{span(chapter)}</small>
+        </div>
+      </div>
+      <div className="day-strip">
+        {chapter.days.map((day) => (
+          <i
+            key={day.date}
+            data-level={
+              day.count === 0 ? 0 : day.count < 4 ? 1 : day.count < 9 ? 2 : day.count < 22 ? 3 : 4
+            }
+            title={day.date + ' · ' + countLabel(day.count)}
+          />
+        ))}
+      </div>
+      {countLabel(chapter.total)} · {countLabel(chapter.active, 'active day')}
+    </div>
+  )
+}
+
+interface ViewProps {
+  scene: Scene
+  focus: boolean
+  onFocus: () => void
+}
+
+export function WorldView({ scene, focus, onFocus }: ViewProps) {
+  const { ref, size } = useSize()
+  const { playing, toggle } = useMotion()
+  const [camera, setCamera] = useState(home)
+  const [selected, select] = useState<Site | null>(null)
+  const pointers = useRef(new Map<number, Position>())
+  const dragged = useRef(false)
+  const start = useRef<Position>({ x: 0, y: 0 })
+  const world = scene.world
+  // Fit the whole silhouette and reserve space for desktop controls. Prefer
+  // integer device pixels where a small adjustment suffices.
+  const reserve =
+    size.width > 800 && window.innerWidth > window.innerHeight
+      ? Math.max(118, 118 + Math.max(0, size.width - 1175) * 0.14)
+      : 0
+  const available = size.width - reserve
+  const limit = Math.min(available / WIDTH, size.height / HEIGHT)
+  const nearest = Math.floor(limit * devicePixelRatio) / devicePixelRatio
+  const fit = nearest > limit * 0.91 ? nearest : limit
+  const image = { width: Math.round(WIDTH * fit), height: Math.round(HEIGHT * fit) }
+  const { x, y, zoom } = camera
+  const w = Math.round(image.width * zoom)
+  const h = Math.round(image.height * zoom)
+  const left = Math.round((size.width - w) / 2 + x)
+  const top = Math.round((size.height - h) / 2 + y)
+  const sx = (site: Site) => (world.mirrored ? WIDTH - site.at[0] : site.at[0])
+
+  useLayoutEffect(() => {
+    setCamera(home)
+    select(null)
+  }, [scene, focus, size.width, size.height])
+
+  useEffect(() => {
+    const node = ref.current!
+    function wheel(e: WheelEvent) {
+      if (Math.abs(e.deltaY) < 0.5) return
+      e.preventDefault()
+      const rect = node.getBoundingClientRect()
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1)
+      const scale = Math.exp(clamp(-delta * (e.ctrlKey ? 0.009 : 0.002), -0.35, 0.35))
+      setCamera((c) =>
+        zoomAt(
+          c,
+          scale,
+          image,
+          e.clientX - rect.left - rect.width / 2,
+          e.clientY - rect.top - rect.height / 2,
+        ),
+      )
+      select(null)
+    }
+    node.addEventListener('wheel', wheel, { passive: false })
+    return () => node.removeEventListener('wheel', wheel)
+  }, [ref, image.width, image.height])
+
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      if (selected) select(null)
+      else if (focus) onFocus()
+      else setCamera(home)
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [focus, onFocus, selected])
+
+  function down(e: PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0) return
+    const current = { x: e.clientX, y: e.clientY }
+    const node = e.target as Element
+    node.setPointerCapture(e.pointerId)
+    if (!pointers.current.size) {
+      start.current = current
+      dragged.current = false
+    }
+    pointers.current.set(e.pointerId, current)
+  }
+
+  function drag(e: PointerEvent<HTMLDivElement>) {
+    const prev = pointers.current.get(e.pointerId)
+    if (!prev) return
+    const x = e.clientX,
+      y = e.clientY
+    if (
+      !dragged.current &&
+      pointers.current.size === 1 &&
+      Math.hypot(x - start.current.x, y - start.current.y) < 4
+    )
+      return
+    dragged.current = true
+    select(null)
+    pointers.current.set(e.pointerId, { x, y })
+    const other = Array.from(pointers.current).find(([id]) => id !== e.pointerId)?.[1]
+    if (!other) {
+      setCamera((c) => move(c, x - prev.x, y - prev.y, image))
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const ratio =
+        Math.hypot(x - other.x, y - other.y) /
+        Math.max(1, Math.hypot(prev.x - other.x, prev.y - other.y))
+      const mx = (prev.x + other.x) / 2 - rect.left - rect.width / 2
+      const my = (prev.y + other.y) / 2 - rect.top - rect.height / 2
+      setCamera((c) =>
+        move(zoomAt(c, ratio, image, mx, my), (x - prev.x) / 2, (y - prev.y) / 2, image),
+      )
+    }
+  }
+
+  const zoomBy = (factor: number) => {
+    select(null)
+    setCamera((c) => zoomAt(c, factor, image))
+  }
+  const reset = () => {
+    setCamera(home)
+    select(null)
+  }
+  const key = (key: string) => {
+    const step = 42
+    if (key === '+' || key === '=') zoomBy(1.3)
+    else if (key === '-') zoomBy(1 / 1.3)
+    else if (key === 'Home' || key === '0') reset()
+    else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) {
+      select(null)
+      setCamera((c) =>
+        move(
+          c,
+          key === 'ArrowLeft' ? step : key === 'ArrowRight' ? -step : 0,
+          key === 'ArrowUp' ? step : key === 'ArrowDown' ? -step : 0,
+          image,
+        ),
+      )
+    } else return false
+    return true
+  }
+  const anchor = selected ? top + (h * (selected.at[1] - frames[selected.kind][3])) / HEIGHT : 0
+  return (
+    <main className="world-view" aria-label="Explore your valley">
+      <div
+        className="viewport"
+        ref={ref}
+        role="group"
+        aria-label="Interactive pixel village"
+        aria-describedby="explore-help"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (key(event.key)) event.preventDefault()
+        }}
+        onPointerDown={down}
+        onPointerMove={drag}
+        onPointerUp={(e) => pointers.current.delete(e.pointerId)}
+        onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
+        onClick={(e) => {
+          if (!(e.target as Element).closest('button')) select(null)
+        }}
+      >
+        <div className="map" style={{ left, top, width: w, height: h }}>
+          <Drawing key={world.seed} scene={scene} playing={playing} />
+          {world.sites.map((site) => {
+            const [, , sw, sh] = frames[site.kind]
+            const label =
+              title(site.kind) + ', ' + span(site.chapter) + ', ' + countLabel(site.chapter.total)
+            return (
+              <button
+                key={site.chapter.index}
+                className="site"
+                aria-label={label}
+                aria-pressed={selected === site}
+                style={{
+                  left: (sx(site) / WIDTH) * 100 + '%',
+                  top: (site.at[1] / HEIGHT) * 100 + '%',
+                  width: (sw / WIDTH) * 100 + '%',
+                  height: (sh / HEIGHT) * 100 + '%',
+                }}
+                onClick={(e) => {
+                  if (e.detail === 0 || !dragged.current) select(selected === site ? null : site)
+                }}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(':focus-visible')) setCamera(home)
+                }}
+              />
+            )
+          })}
+        </div>
+        <p className="sr-only" id="explore-help">
+          Drag or use arrow keys to pan. Scroll or use plus and minus to zoom. Press zero to reset.
+          Select a landmark to explore its contribution history.
+        </p>
+      </div>
+      {selected && (
+        <Note
+          site={selected}
+          x={clamp(left + (w * sx(selected)) / WIDTH - 126, 8, size.width - 260)}
+          y={clamp(
+            anchor > 132 ? anchor - 126 : top + (h * selected.at[1]) / HEIGHT + 6,
+            8,
+            size.height - 126,
+          )}
+          close={() => select(null)}
+        />
+      )}
+      {!focus && zoom === 1 && !selected && (
+        <div className="touch-help" aria-hidden="true">
+          Tap a landmark · Pinch to zoom
+        </div>
+      )}
+      <div className="tools" role="group" aria-label="View controls">
+        <div className="tool-group paper">
+          <button
+            aria-label="Zoom in"
+            title="Zoom in (+)"
+            disabled={zoom >= maxZoom}
+            onClick={() => zoomBy(1.35)}
+          >
+            <PlusIcon size={21} />
+          </button>
+          <button
+            aria-label="Zoom out"
+            title="Zoom out (−)"
+            disabled={zoom <= minZoom}
+            onClick={() => zoomBy(1 / 1.35)}
+          >
+            <DashIcon size={21} />
+          </button>
+          <button aria-label="Reset view" title="Reset view (0)" onClick={reset}>
+            <CrosshairsIcon size={19} />
+          </button>
+        </div>
+        <div className="tool-group paper">
+          <button
+            aria-label={playing ? 'Pause animation' : 'Play animation'}
+            title={playing ? 'Pause animation' : 'Play animation'}
+            onClick={toggle}
+          >
+            {playing ? <PauseIcon size={18} /> : <PlayIcon size={19} />}
+          </button>
+          <button
+            aria-label={focus ? 'Exit focus view' : 'Focus view'}
+            title={focus ? 'Exit focus view (Esc)' : 'Focus view'}
+            onClick={onFocus}
+          >
+            {focus ? <ScreenNormalIcon size={19} /> : <ScreenFullIcon size={19} />}
+          </button>
+        </div>
+      </div>
+    </main>
+  )
+}

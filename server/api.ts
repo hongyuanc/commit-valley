@@ -32,12 +32,16 @@ export function calendarLookup(token?: string) {
 export function middleware(token?: string): Connect.NextHandleFunction {
   const lookup = calendarLookup(token)
   return async (req, res, next) => {
-    const url = new URL('http://localhost' + (req.url ?? '/'))
-    if (url.pathname !== '/api/calendar') return next()
+    const raw = req.url ?? '/'
+    if (raw.split('?', 1)[0] !== '/api/calendar') return next()
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     try {
-      if (req.method !== 'GET') throw new LookupError(405)
+      if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET')
+        throw new LookupError(405)
+      }
+      const url = new URL(raw, 'http://localhost')
       const data = await lookup(url.searchParams.get('username') ?? '')
       res.end(JSON.stringify(data))
     } catch (e) {

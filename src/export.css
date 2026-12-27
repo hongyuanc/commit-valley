@@ -30,7 +30,30 @@
   padding-top: 10px;
   gap: 5px;
 }
+.include-still {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 780;
+  min-height: 28px;
+  cursor: pointer;
+}
+.include-still input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--leaf);
+  cursor: pointer;
+}
+.include-still input:focus-visible {
+  outline: 3px solid #2356aa;
+  outline-offset: 3px;
+}
 .export-dialog .snippet {
+  white-space: pre-wrap;
   padding: 9px 12px;
   margin: 3px 0 6px;
 }

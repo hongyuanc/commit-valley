@@ -1,14 +1,10 @@
 import type { Film } from './film'
-import type { Scene } from '../render/scene'
 import { surface } from '../render/pixels'
 
-export function png(scene: Scene, movie?: Film) {
-  const card = movie?.style === 'card'
-  const tile = card ? surface(movie.width, movie.height) : surface()
-  if (card) movie.draw(tile, 0)
-  else scene.draw(tile, 0)
-  const scale = card ? 2 : 3
-  const image = surface(tile.canvas.width * scale, tile.canvas.height * scale)
+export function png(movie: Film, scale: number, frame = 0) {
+  const tile = surface(movie.width, movie.height)
+  movie.draw(tile, frame)
+  const image = surface(movie.width * scale, movie.height * scale)
   image.drawImage(tile.canvas, 0, 0, image.canvas.width, image.canvas.height)
   return new Promise<Blob>((resolve, reject) =>
     image.canvas.toBlob(

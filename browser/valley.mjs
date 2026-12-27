@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
+import { unzipSync } from 'fflate'
 import { chromium, webkit } from 'playwright'
 import { preview } from 'vite'
 
@@ -219,6 +220,49 @@ async function embed(page) {
   assert.deepEqual(dimensions, [1680, 906])
 }
 
+async function reducedEmbed(page) {
+  await page.goto(base)
+  await button(page, 'Export').click()
+  await page.locator('.formats button').filter({ hasText: 'SVG' }).click()
+  await page.getByRole('checkbox', { name: /Include a still/ }).check()
+  const snippet = await page.locator('code.snippet').textContent()
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30000 }),
+    button(page, 'Download ZIP').click(),
+  ])
+  assert.equal(download.suggestedFilename(), 'commit-valley-svg-readme.zip')
+  const files = unzipSync(await readFile(await download.path()))
+  const still = 'commit-valley-svg-still.png'
+  const animation = 'commit-valley.svg'
+  assert.deepEqual(Object.keys(files).sort(), [still, animation, 'embed.md'])
+  assert.equal(new TextDecoder().decode(files['embed.md']).trim(), snippet.trim())
+
+  // Test the downloaded snippet as a reader would see it in a separate document.
+  await page.route(base + 'reader/', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html>' + snippet }),
+  )
+  for (const [name, contentType] of [
+    [still, 'image/png'],
+    [animation, 'image/svg+xml'],
+  ]) {
+    await page.route(base + 'reader/' + name, (route) =>
+      route.fulfill({ contentType, body: Buffer.from(files[name]) }),
+    )
+  }
+  for (const [reducedMotion, expected] of [
+    ['reduce', still],
+    ['no-preference', animation],
+  ]) {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto(base + 'reader/')
+    const result = await page.locator('picture img').evaluate(async (img) => {
+      await img.decode()
+      return [img.currentSrc, img.naturalWidth, img.naturalHeight]
+    })
+    assert.deepEqual(result, [base + 'reader/' + expected, 1120, 604])
+  }
+}
+
 for (const engine of [chromium, webkit]) {
   test(engine.name(), async (t) => {
     const browser = await engine.launch()
@@ -253,5 +297,6 @@ for (const engine of [chromium, webkit]) {
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check('open the README download with a browser image decoder', embed)
+    await check('pick the correct image from the optional reduced motion ZIP', reducedEmbed, true)
   })
 }

@@ -34,6 +34,29 @@ describe('image exports', () => {
     ])
   })
 
+  it('packages a motion-aware image pair for every animation, leaving single PNGs alone', () => {
+    const names = new Set<string>()
+    for (const style of ['world', 'card', 'evolution'] as const) {
+      for (const format of choices[style]) {
+        const plain = embed(format, style)
+        const bundle = embed(format, style, true)
+        if (format === 'png') {
+          expect(bundle).toEqual(plain)
+          continue
+        }
+        expect(bundle.filename).toMatch(/-readme\.zip$/)
+        expect(bundle.still).toMatch(/-still\.png$/)
+        expect(bundle.markdown).toContain(
+          'media="(prefers-reduced-motion: reduce)" srcset="./' + bundle.still + '"',
+        )
+        expect(bundle.markdown).toContain('<img src="./' + plain.filename + '"')
+        names.add(bundle.filename)
+        names.add(bundle.still!)
+      }
+    }
+    expect(names.size).toBe(8)
+  })
+
   it('enlarges each source pixel exactly and only skips unchanged pixels', () => {
     const frame = Uint8Array.of(6, 0, 1, 4)
     const first = expand(frame, undefined, 2, 255)

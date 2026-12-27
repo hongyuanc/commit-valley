@@ -24,11 +24,12 @@ export function Export({ scene, owner, initial, close }: Props) {
   const [movie, setMovie] = useState<Film | 'failed' | null>(null)
   const [attempt, retry] = useState(0)
   const cutout = style === 'world' && format !== 'gif'
+  const [pair, setPair] = useState(false)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const active = useRef<AbortController | null>(null)
-  const { filename, markdown } = embed(format, style)
+  const { filename, markdown, still } = embed(format, style, pair)
   const { label, info, size } = details(style, format)
   const working = progress !== null
   const options = choices[style]
@@ -74,7 +75,7 @@ export function Export({ scene, owner, initial, close }: Props) {
     setProgress(0)
     setError('')
     try {
-      const blob = await render(scene, format, { signal, progress: setProgress }, movie)
+      const blob = await render(scene, format, { signal, progress: setProgress }, movie, pair)
       if (!signal.aborted) save(blob, filename)
     } catch {
       if (!signal.aborted) setError('Could not prepare this image. Try another format.')
@@ -158,6 +159,21 @@ export function Export({ scene, owner, initial, close }: Props) {
         )}
         {info}
       </p>
+      {format !== 'png' && (
+        <label className="include-still">
+          <input
+            type="checkbox"
+            checked={pair}
+            onChange={(event) => {
+              setPair(event.target.checked)
+              setCopied(false)
+              setError('')
+            }}
+            disabled={working}
+          />
+          Include a still for reduced motion (ZIP)
+        </label>
+      )}
       <button
         className="action green"
         onClick={download}
@@ -165,12 +181,18 @@ export function Export({ scene, owner, initial, close }: Props) {
         aria-live="polite"
       >
         <DownloadIcon size={19} />
-        {working ? 'Rendering ' + progress + '%' : 'Download ' + label}
+        {working ? 'Rendering ' + progress + '%' : 'Download ' + (still ? 'ZIP' : label)}
       </button>
       <div className="embed">
         <h3>Embed in a README</h3>
         <p>
-          Save <code>{filename}</code> beside your README and add this Markdown.
+          {still ? (
+            'Unzip both images beside your README and paste this snippet.'
+          ) : (
+            <>
+              Save <code>{filename}</code> beside your README and add this Markdown.
+            </>
+          )}
         </p>
         <code className="snippet">{markdown}</code>
         <button className="action" onClick={copy} aria-live="polite">

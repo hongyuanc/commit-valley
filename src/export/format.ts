@@ -32,7 +32,7 @@ export function details(style: Style, format: Format) {
   return { label, size: '1280 × 768', info: 'A 12-second journey through your recorded history.' }
 }
 
-export async function render(scene: Scene, format: Format, job: Job, movie: Film) {
+async function encode(scene: Scene, format: Format, job: Job, movie: Film) {
   job.signal.throwIfAborted()
   if (!choices[movie.style].includes(format)) throw new Error('Unsupported image format')
   switch (format) {
@@ -41,17 +41,62 @@ export async function render(scene: Scene, format: Format, job: Job, movie: Film
     case 'svg':
       return (await import('./svg')).svg(scene, job)
     case 'png':
-      return png(scene, movie)
+      return png(movie, movie.style === 'card' ? 2 : 3)
   }
 }
 
-export function embed(format: Format, style: Style = 'world') {
+export function embed(format: Format, style: Style = 'world', includeStill = false) {
   const suffix = style === 'world' ? '' : '-' + style
-  const filename = 'commit-valley' + suffix + '.' + format
+  const stem = 'commit-valley' + suffix
+  const image = stem + '.' + format
   const title = {
     world: 'My Commit Valley',
     evolution: 'How my Commit Valley grew',
     card: 'My Commit Valley adventurer card',
   }[style]
-  return { filename, markdown: '![' + title + '](./' + filename + ')' }
+  if (!includeStill || format === 'png') {
+    return { filename: image, image, still: null, markdown: '![' + title + '](./' + image + ')' }
+  }
+  const base = stem + (format === 'svg' ? '-svg' : '')
+  const still = base + '-still.png'
+  const markdown = [
+    '<picture>',
+    '  <source media="(prefers-reduced-motion: reduce)" srcset="./' + still + '">',
+    '  <img src="./' + image + '" alt="' + title + '">',
+    '</picture>',
+  ].join('\n')
+  return { filename: base + '-readme.zip', image, still, markdown }
+}
+
+/** An external SVG's media query isn't honored by every image decoder.
+ * Let the reader's page choose a still before loading the animation. */
+export async function render(
+  scene: Scene,
+  format: Format,
+  job: Job,
+  movie: Film,
+  includeStill = false,
+) {
+  const file = await encode(scene, format, job, movie)
+  const names = embed(format, movie.style, includeStill)
+  if (!names.still) return file
+  job.signal.throwIfAborted()
+  // The last checkpoint shows the complete village for Evolution. All
+  // other films have a single checkpoint at frame zero.
+  const still = await png(movie, 2, movie.track.stops.at(-1)!)
+  const [{ zipSync }, animation, poster] = await Promise.all([
+    import('fflate'),
+    file.arrayBuffer(),
+    still.arrayBuffer(),
+  ])
+  job.signal.throwIfAborted()
+  const zip = zipSync(
+    {
+      [names.image]: [new Uint8Array(animation), { level: format === 'svg' ? 5 : 0 }],
+      [names.still]: new Uint8Array(poster),
+      'embed.md': new TextEncoder().encode(names.markdown + '\n'),
+    },
+    { level: 0, mtime: new Date(2020, 0, 1) },
+  )
+  return new Blob([zip], { type: 'application/zip' })
 }

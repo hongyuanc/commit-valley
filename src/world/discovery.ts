@@ -1,5 +1,5 @@
 import { frames, type Sprite } from '../art/atlas'
-import { mooring } from './islets'
+import { mooring, type Mooring } from './islets'
 import type { Point, World } from './model'
 import type { Reward } from './progression'
 
@@ -15,9 +15,9 @@ function sprite(kind: Sprite, at: Point) {
   return { at, width, height }
 }
 
-export function airshipPosition([x, y]: Point, t: number): Point {
+export function airshipPosition({ at: [x, y], sway, lift }: Mooring, t: number): Point {
   const a = (t * Math.PI) / 6
-  return [x + Math.round(Math.sin(a) * 13), y + Math.round(Math.cos(a * 2) * 4)]
+  return [x + Math.round(Math.sin(a) * sway), y + Math.round(Math.cos(a * 2) * lift)]
 }
 
 export function dragonPosition([u, v]: Point, t: number) {
@@ -60,7 +60,10 @@ export function place(world: World, id: Highlight, t = 0): Place | undefined {
     const dock = world.outposts.find((o) => o.purpose === 'harbor')
     if (dock) return sprite('harbor', [dock.at[0] + 1, dock.at[1] + 8])
   }
-  if (id === 'airship') return sprite(id, airshipPosition(mooring(world), t))
+  if (id === 'airship') {
+    const dock = mooring(world)
+    return { at: airshipPosition(dock, t), width: dock.width, height: dock.height }
+  }
   if (id === 'dragon') {
     const { x, y } = dragonPosition(world.land.seat, t)
     return { at: [x, y + 18], width: 34, height: 37 }

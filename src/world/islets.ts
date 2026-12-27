@@ -74,26 +74,52 @@ export function approaches(land: Terrain, roads: Path[]) {
   return spurs
 }
 
-/** Find a clear patch of sky for the airship, accounting for the full
- * width of mill sails and for the flight of a streak dragon. */
-export function mooring({ props, land, region }: Pick<World, 'props' | 'land' | 'region'>): Point {
-  let best = 0,
-    anchor: Point = [66, 59]
-  for (let x = 50; x < 514; x += 9) {
-    let ceiling = 100
-    for (const {
-      kind,
-      at: [u, v],
-    } of props) {
-      const [, , w, h] = frames[kind]
-      if (Math.abs(u - x) < (kind === 'mill' ? 32 : w / 2) + 44) ceiling = Math.min(ceiling, v - h)
+export interface Mooring {
+  at: Point
+  width: number
+  height: number
+  sway: number
+  lift: number
+}
+
+/** Reserve the swept area of the balloon and the dragon's whole orbit,
+ * including tail sparks. If the skyline is full, fly farther up the valley. */
+export function mooring({
+  props,
+  land,
+  region,
+  progress,
+}: Pick<World, 'props' | 'land' | 'region' | 'progress'>): Mooring {
+  let best = -Infinity
+  let anchor: Mooring | undefined
+  for (const [width, height, sway, lift] of [
+    [54, 47, 13, 4],
+    [54, 47, 6, 3],
+    [36, 31, 8, 3],
+    [28, 24, 5, 2],
+  ]) {
+    const reach = width / 2 + sway
+    const sky = height + lift + 4
+    for (let x = reach + 4; x <= 556 - reach; x += 5) {
+      const gap = Math.abs(x - land.seat[0])
+      if (progress.earned.dragon && gap < 135 + reach) continue
+      let ceiling = 100
+      for (const {
+        kind,
+        at: [u, v],
+      } of props) {
+        const [, , w, h] = frames[kind]
+        if (Math.abs(u - x) < (kind === 'mill' ? 32 : w / 2) + reach + 3)
+          ceiling = Math.min(ceiling, v - (kind === 'mill' ? 61 : h))
+      }
+      const clearance = ceiling - sky - lift
+      const score = Math.min(clearance, 24) + Math.min(1, gap / 185) * 12 + grain(x, 2, region) * 6
+      if (score > best) {
+        best = score
+        anchor = { at: [x, clamp(ceiling - 17, sky, sky + 16)], width, height, sway, lift }
+      }
     }
-    const distance = Math.min(1, Math.abs(x - land.seat[0]) / 185)
-    const score = ceiling + distance * 27 + grain(x, 2, region) * 12
-    if (score > best) {
-      best = score
-      anchor = [x, clamp(ceiling - 21, 57, 71)]
-    }
+    if (best >= 23) break
   }
-  return anchor
+  return anchor!
 }

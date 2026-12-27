@@ -1,6 +1,6 @@
 import { airshipPosition } from '../world/discovery'
-import type { Islet } from '../world/islets'
-import type { Point, World } from '../world/model'
+import type { Islet, Mooring } from '../world/islets'
+import type { World } from '../world/model'
 import { grain, noise } from '../world/random'
 import { frames, type Sprite } from '../art/atlas'
 import { box, oval, surface, type Pen } from './pixels'
@@ -143,12 +143,15 @@ export function currents(p: Pen, posts: Islet[], t: number) {
   }
 }
 
-export function airship(p: Pen, dock: Point, t: number) {
+export function airship(p: Pen, dock: Mooring, t: number) {
   const a = (t * Math.PI) / 6
   const [x, y] = airshipPosition(dock, t)
   const [u, v, w, h] = frames.airship
-  p.drawImage(sheetFor('airship'), u, v, w, h, x - 27, y - h, w, h)
-  const flicker = Math.round(Math.sin(a * 13) * 4)
-  box(p, x + 18, y - 11, 2, 1, '#ffdb67')
-  box(p, x + 18, y - 11 - Math.abs(flicker), 1, Math.abs(flicker) * 2 + 1, '#ffe076')
+  const { width, height } = dock
+  p.drawImage(sheetFor('airship'), u, v, w, h, x - width / 2, y - height, width, height)
+  const flicker = Math.round((Math.abs(Math.sin(a * 13)) * 4 * width) / w)
+  const fx = x + Math.round(width / 3),
+    fy = y - Math.round((height * 11) / h)
+  box(p, fx, fy, 2, 1, '#ffdb67')
+  box(p, fx, fy - flicker, 1, flicker * 2 + 1, '#ffe076')
 }

@@ -1,3 +1,5 @@
+import { frames } from '../src/art/atlas'
+import { mooring } from '../src/world/islets'
 import { describe, expect, it } from 'vitest'
 import { examples, fixture } from '../src/data/examples'
 import { sample } from '../src/data/books'
@@ -66,4 +68,30 @@ describe('Chronicle pins', () => {
       if (m.highlight) expect(place(atMoment(world, m), m.highlight), m.highlight).toBeDefined()
     }
   })
+})
+
+it('leaves room for a full dragon orbit, balloon drift and turning sails', () => {
+  for (const seed of [2, 3, 40, 54, 102, 106, 179, 214, 227, 456, 1926]) {
+    const world = generate({ ...fixture('busy'), login: 'ripple-' + seed })
+    const {
+      at: [x, y],
+      width,
+      height,
+      sway,
+      lift,
+    } = mooring(world)
+    const reach = width / 2 + sway
+    expect(x - reach).toBeGreaterThanOrEqual(0)
+    expect(x + reach).toBeLessThanOrEqual(WIDTH)
+    expect(y - height - lift).toBeGreaterThanOrEqual(0)
+    expect(Math.abs(x - world.land.seat[0]) - reach).toBeGreaterThan(108 + 25)
+    for (const {
+      kind,
+      at: [u, v],
+    } of world.props) {
+      const [, , w, h] = frames[kind]
+      if (Math.abs(u - x) < (kind === 'mill' ? 32 : w / 2) + reach)
+        expect(y + lift, kind + ' on ' + world.login).toBeLessThan(v - (kind === 'mill' ? 61 : h))
+    }
+  }
 })

@@ -7,6 +7,7 @@ export function screenX(world: World, x: number) {
 }
 
 const touch = 24
+const guard = 2
 
 /** Give each pair a shared boundary along its better separated axis. If three
  * small buildings are packed together, allow extra reach into the gaps, but
@@ -20,18 +21,22 @@ function span(center: number, size: number) {
     const edge = center + separation * size
     if (separation < 0) {
       lo = Math.max(lo, edge)
-      before = Math.max(before, other + 3)
+      before = Math.max(before, other + guard)
     } else {
       hi = Math.min(hi, edge)
-      after = Math.min(after, other - 3)
+      after = Math.min(after, other - guard)
     }
   }
   function fit() {
-    if (hi - lo < touch) {
+    // At 1:1 a high-density display can fit the whole map into 140 CSS
+    // pixels. Keep even the button center inside its own reserved area.
+    const shift = guard - 1
+    if (hi - lo < touch || Math.min(center - lo, hi - center) + shift < touch / 2) {
       lo = before
       hi = after
     }
-    const length = Math.min(hi - lo, size)
+    const reach = Math.min(center - lo, hi - center) + shift
+    const length = Math.min(hi - lo, size, 2 * reach)
     return [clamp(center, lo + length / 2, hi - length / 2), length] as const
   }
   return { limit, fit }

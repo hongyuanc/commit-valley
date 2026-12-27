@@ -29,9 +29,9 @@ async function recover(page) {
   await page.locator('.map canvas').waitFor()
 }
 
-async function visitSites(page) {
+async function visitSites(page, native = false) {
   await page.goto(base)
-  await button(page, 'Zoom out').click()
+  await button(page, native ? '1:1 native pixels' : 'Zoom out').click()
   const sites = page.locator('.site')
   assert.equal(await sites.count(), 13)
   for (const site of await sites.all()) {
@@ -88,7 +88,7 @@ async function pixels(page) {
     assert.equal(errors, 0)
   }
   await compare(2)
-  await button(page, 'Native pixels').click()
+  await button(page, '1:1 native pixels').click()
   await compare(1)
   await page.locator('.viewport').focus()
   await page.keyboard.press('+')
@@ -291,6 +291,12 @@ for (const engine of [chromium, webkit]) {
     }
     await check('retry after two missing atlas responses', recover, true)
     await check('tap all landmarks at minimum zoom', visitSites, true)
+    await check(
+      'tap all landmarks on a dense screen at 1:1',
+      (page) => visitSites(page, true),
+      true,
+      3,
+    )
     await check('match every opaque pixel on a high-density phone at fit and 1:1', pixels, true, 3)
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
     await check('keep a castle through a quiet year and scrub its history', chronicle)

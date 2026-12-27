@@ -460,7 +460,8 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
         <div className="tool-group paper">
           <button
             className="native"
-            aria-label="Native pixels"
+            aria-label="1:1 native pixels"
+            aria-keyshortcuts="1"
             title="One screen pixel per artwork pixel (1)"
             onClick={native}
           >

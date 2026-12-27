@@ -404,8 +404,14 @@ input::placeholder {
   color: var(--muted);
   font-size: 13px;
 }
+.note:focus-visible,
+.day-strip:has(input:focus-visible) {
+  outline: 3px solid #2356aa;
+  outline-offset: 4px;
+}
 .day-strip {
-  margin: 10px 0 6px;
+  position: relative;
+  margin: 12px 0 9px;
   display: flex;
   gap: 2px;
 }
@@ -414,6 +420,24 @@ input::placeholder {
   height: 10px;
   background: #e0e3cc;
   border-radius: 1px;
+}
+.day-strip i.current {
+  outline: 2px solid var(--ink);
+  transform: scaleY(1.28);
+}
+.day-strip input {
+  position: absolute;
+  width: 100%;
+  height: 28px;
+  top: -9px;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.detail {
+  font-size: 12.5px;
+  font-weight: 750;
 }
 .day-strip [data-level='1'] {
   background: #a8d767;

@@ -264,6 +264,17 @@
     padding: 23px 20px 26px;
   }
 }
+@media (max-width: 599px) {
+  .note {
+    padding: 9px 12px 11px;
+  }
+  .note-title strong {
+    font-size: 16px;
+  }
+  .day-strip {
+    margin: 9px 0 7px;
+  }
+}
 @media (max-width: 450px) {
   .top-links {
     top: 20px;

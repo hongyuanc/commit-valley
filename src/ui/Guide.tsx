@@ -23,8 +23,8 @@ export function Guide({ close }: { close: () => void }) {
         <div>
           <strong>Four weeks at a time</strong>
           <p>
-            Select a landmark to see its part of the year. Busier stretches bring cottages and
-            workshops. Long streaks widen the roads.
+            Select a landmark and slide across its green strip to inspect each day. Busy stretches
+            bring workshops and longer streaks widen the roads.
           </p>
         </div>
       </div>

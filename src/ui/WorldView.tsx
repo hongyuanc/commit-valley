@@ -7,13 +7,12 @@ import {
   PlusIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
-  XIcon,
 } from '@primer/octicons-react'
 import { frames } from '../art/atlas'
 import { HEIGHT, WIDTH, type World } from '../world/model'
 import { type Scene } from '../render/scene'
 import { FPS } from '../render/ambient'
-import { Mini } from './icons'
+import { Landmark } from './Landmark'
 import { targets, screenX } from './targets'
 import { clamp, home, maxZoom, minZoom, move, zoomAt, type Size } from './Camera'
 import { countLabel, span, title } from './landmarks'
@@ -71,36 +70,6 @@ function Drawing({ scene, playing }: { scene: Scene; playing: boolean }) {
   return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" />
 }
 
-function Note({ site, x, y, close }: { site: Site; x: number; y: number; close: () => void }) {
-  const { kind, chapter } = site
-  return (
-    <div role="status" className="note paper" style={{ left: x, top: y }}>
-      <button onClick={close} className="bare close" aria-label="Close landmark details">
-        <XIcon size={18} />
-      </button>
-      <div className="note-title">
-        <Mini kind={kind} size={32} />
-        <div>
-          <strong>{title(kind)}</strong>
-          <small>{span(chapter)}</small>
-        </div>
-      </div>
-      <div className="day-strip">
-        {chapter.days.map((day) => (
-          <i
-            key={day.date}
-            data-level={
-              day.count === 0 ? 0 : day.count < 4 ? 1 : day.count < 9 ? 2 : day.count < 22 ? 3 : 4
-            }
-            title={day.date + ' · ' + countLabel(day.count)}
-          />
-        ))}
-      </div>
-      {countLabel(chapter.total)} · {countLabel(chapter.active, 'active day')}
-    </div>
-  )
-}
-
 interface ViewProps {
   scene: Scene
   focus: boolean
@@ -114,6 +83,14 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
   const [selected, select] = useState<Site | null>(null)
   const pointers = useRef(new Map<number, Position>())
   const dragged = useRef(false)
+  function closeNote() {
+    if (document.activeElement?.closest('#landmark')) {
+      ref.current
+        ?.querySelector<HTMLButtonElement>('.site[aria-pressed="true"]')
+        ?.focus({ preventScroll: true })
+    }
+    select(null)
+  }
   const start = useRef<Position>({ x: 0, y: 0 })
   const world = scene.world
   // Fit the whole silhouette and reserve space for desktop controls. Prefer
@@ -169,11 +146,11 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
     const escape = (e: KeyboardEvent) => {
       if (
         e.key !== 'Escape' ||
-        e.target instanceof HTMLInputElement ||
+        (e.target instanceof HTMLInputElement && e.target.type !== 'range') ||
         document.querySelector('dialog[open]')
       )
         return
-      if (selected) select(null)
+      if (selected) closeNote()
       else if (focus) onFocus()
       else setCamera(home)
     }
@@ -249,7 +226,21 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
     } else return false
     return true
   }
-  const anchor = selected ? top + (h * (selected.at[1] - frames[selected.kind][3])) / HEIGHT : 0
+  function notePosition(site: Site) {
+    const center = left + (w * screenX(world, site.at[0])) / WIDTH
+    const foot = top + (h * site.at[1]) / HEIGHT
+    const crown = foot - (h * frames[site.kind][3]) / HEIGHT
+    const room = size.width < 600 ? 113 : 128
+    let y = crown > room + 20 ? crown - room - 15 : foot + 8
+    // On a phone, use the open sky opposite the selected landmark.
+    if (size.width < 600 && size.height - h > 130) {
+      y = foot < size.height / 2 ? top + h + 3 : top - room
+    }
+    return {
+      x: clamp(center - 126, 8, size.width - 260),
+      y: clamp(y, 9, size.height - room),
+    }
+  }
   return (
     <main className="world-view" aria-label="Explore your valley">
       <div
@@ -281,9 +272,15 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
                 className="site"
                 aria-label={label}
                 aria-pressed={selected === site}
+                aria-controls={selected === site ? 'landmark' : undefined}
                 style={{ left: x, top: y, width, height }}
                 onClick={(e) => {
-                  if (e.detail === 0 || !dragged.current) select(selected === site ? null : site)
+                  if (e.detail !== 0 && dragged.current) return
+                  select(selected === site ? null : site)
+                  if (e.detail === 0)
+                    requestAnimationFrame(() =>
+                      document.getElementById('landmark')?.focus({ preventScroll: true }),
+                    )
                 }}
                 onFocus={(e) => {
                   if (e.currentTarget.matches(':focus-visible')) setCamera(home)
@@ -298,15 +295,11 @@ export function WorldView({ scene, focus, onFocus }: ViewProps) {
         </p>
       </div>
       {selected && (
-        <Note
+        <Landmark
+          key={selected.chapter.index}
           site={selected}
-          x={clamp(left + (w * screenX(world, selected.at[0])) / WIDTH - 126, 8, size.width - 260)}
-          y={clamp(
-            anchor > 132 ? anchor - 126 : top + (h * selected.at[1]) / HEIGHT + 6,
-            8,
-            size.height - 126,
-          )}
-          close={() => select(null)}
+          {...notePosition(selected)}
+          close={closeNote}
         />
       )}
       {!focus && zoom === 1 && !selected && size.height - h > 92 && (

@@ -49,6 +49,8 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 export const span = (c: Chapter) =>
   dateFormat.format(new Date(c.days[0].date)) +
   ' – ' +
-  dateFormat.format(new Date(c.days.at(-1)!.date))
+  dateFormat.format(new Date(c.days.at(-1)!.date)) +
+  ', ' +
+  c.days.at(-1)!.date.slice(0, 4)
 export const countLabel = (n: number, word = 'contribution') =>
   n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's')

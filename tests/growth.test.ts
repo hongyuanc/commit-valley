@@ -126,3 +126,30 @@ it('extends kingdoms with a harbor, then links a second shelf and sends up an ai
     }
   }
 })
+
+it('retains gardens and orchards on densely settled headlands', () => {
+  for (const i of [1813, 1849, 3445, 4908]) {
+    const w = generate(profile(5340, 365, 'ripple-' + i))
+    expect(w.fields.map((f) => f.crop)).toEqual(expect.arrayContaining(['wheat', 'greens']))
+    expect(w.props.filter((p) => p.reward === 'orchard').length).toBeGreaterThanOrEqual(2)
+    expect(w.flock.length).toBeGreaterThan(0)
+  }
+})
+
+it('makes room for rewards earned over many quiet years on a small homestead', () => {
+  const earlier = Array.from({ length: 9 }, (_, i) => ({ date: 2016 + i + '-01-01', count: 1 }))
+  const tiny = profile(1, 1)
+  const home = generate(tiny, [...earlier, ...tiny.days])
+  expect(home.progress.stage.level).toBe(1)
+  expect(home.sites.map((s) => s.reward)).toEqual(
+    expect.arrayContaining(['district', 'ancient', 'cottage']),
+  )
+  const sparse = profile(41, 41)
+  sparse.days[0].count = 50
+  const world = generate(sparse, [...earlier, ...sparse.days])
+  expect(world.progress.scores.total).toBe(99)
+  expect(world.sites.map((s) => s.reward)).toEqual(
+    expect.arrayContaining(['tower', 'ancient', 'mill', 'observatory', 'district']),
+  )
+  for (const site of world.sites) expect(dry(world.land, ...site.at, 0)).toBe(true)
+})

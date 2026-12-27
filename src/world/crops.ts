@@ -69,6 +69,21 @@ export function farms(
         best = { at: [x, y], size: r, crop }
       }
     }
+    // On a crowded harbor the sampled lots can all be spoken for. Search
+    // for a small kitchen plot before conceding any of the earned crops.
+    if (!best && i < 2) {
+      for (let y = 111; y <= 229; y += 4)
+        for (let x = 28; x <= 532; x += 5) {
+          if (!fits(x, y, 5)) continue
+          let size = 5
+          while (size < aim && fits(x, y, size + 1)) size++
+          const value = size * 12 - Math.abs(y - 179) * 0.27
+          if (value > score) {
+            best = { at: [x, y], size, crop }
+            score = value
+          }
+        }
+    }
     if (!best) break
     fields.push(best)
   }

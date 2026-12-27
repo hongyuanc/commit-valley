@@ -19,7 +19,7 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
     ? grazingSpots(land, fields, props, routes, region, world.progress.scores.weeks >= 6 ? 5 : 3)
     : []
 
-  function plant(kind: Sprite, x: number, y: number) {
+  function plant(kind: Sprite, x: number, y: number, orchard = false) {
     const [, , w, h] = frames[kind]
     if (flock.some(([u, v]) => Math.abs(u - x) < w / 2 + 7 && y >= v - 6 && y - h < v + 3)) return
     const margin = h <= 14 ? 2 : 4
@@ -58,13 +58,33 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
       const [a, b] = prop.at
       const [, , pw, ph] = frames[prop.kind]
       if (Math.abs(a - x) > (w + pw) / 2) continue
-      const fixed = world.props.includes(prop)
+      const fixed = world.props.includes(prop) || Boolean(prop.reward)
       if (fixed && y < b && b - y < pw * 0.23) return
       if (fixed && y >= b && y - b < h * 0.87) return
       if (Math.hypot(a - x, (b - y) * 1.45) < (pw + w) * 0.28) return
       if (!fixed && Math.abs(x - a) < 4 && y - b < ph * 0.4 && b - y < h * 0.4) return
     }
-    props.push({ kind, at: [x, y], flip: rng.next() < 0.35 })
+    if (orchard) props.push({ kind, at: [x, y], reward: 'orchard', flip: (x + y) % 2 === 1 })
+    else props.push({ kind, at: [x, y], flip: rng.next() < 0.35 })
+    return true
+  }
+
+  // Reserve a short row of fruit trees before the wild groves go in.
+  // Look near the garden first, then around a successful planting.
+  if (world.progress.earned.orchard) {
+    const fruit = random(region + 782)
+    let [u, v] = fields.find((f) => f.crop === 'greens')?.at ?? land.seat
+    let count = 0
+    for (let i = 0; i < 480 && count < 3; i++) {
+      const nearby = i % 6 !== 5
+      const reach = count ? 29 : 66
+      const x = nearby ? u + fruit.int(-reach, reach) : fruit.int(35, 525)
+      const y = nearby ? v + fruit.int(-20, 20) : fruit.int(106, 224)
+      if (!plant('apple', x, y, true)) continue
+      count++
+      u = x
+      v = y
+    }
   }
 
   // Follow this seed's headlands. Dense forests wrap around the back of

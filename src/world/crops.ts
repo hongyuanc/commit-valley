@@ -1,0 +1,65 @@
+import { frames } from '../art/atlas'
+import type { Stats } from '../data/calendar'
+import { dry, reserved } from './lots'
+import { WIDTH, type Field, type Prop } from './model'
+import { random } from './random'
+import type { Terrain } from './terrain'
+
+/** Fit diamonds into clearings. Inspect the whole perimeter since a corner
+ * test alone can miss a bend in the river or a narrow causeway. */
+export function farms(land: Terrain, grid: Float32Array, props: Prop[], year: Stats, seed: number) {
+  const fields: Field[] = []
+  if (!year.total) return fields
+  const rng = random(seed + 142)
+  const count = 1 + Number(year.total >= 40) + Number(year.total >= 135) + Number(year.active > 95)
+  const capacity =
+    land.kind === 'islands' || land.kind === 'town' ? 2 : land.kind === 'forest' ? 3 : 4
+  const barn = props.find((p) => p.kind === 'barn')?.at
+
+  function free(x: number, y: number) {
+    return dry(land, x, y, 3) && grid[y * WIDTH + x] > 1 && !reserved(land, x, y, 2)
+  }
+  function fits(x: number, y: number, r: number) {
+    if (!free(x, y)) return false
+    if (
+      fields.some(
+        ({ at: [u, v], size }) => Math.abs(u - x) + 2 * Math.abs(v - y) < 2 * (size + r) + 4,
+      )
+    )
+      return false
+    for (const {
+      at: [u, v],
+      kind,
+    } of props) {
+      const [, , w, h] = frames[kind]
+      const dy = v > y ? Math.max(0, v - y - h * 0.72) : Math.max(0, y - v - 3)
+      if (Math.abs(x - u) + dy * 2 < r * 2 + w * 0.36) return false
+    }
+    for (let j = -r; j <= r; j++) {
+      const d = (r - Math.abs(j)) * 2
+      if (!free(x - d, y + j) || !free(x + d, y + j)) return false
+    }
+    return true
+  }
+  const plots = Array.from({ length: 520 }, () => ({ x: rng.int(31, 529), y: rng.int(104, 234) }))
+  for (let i = 0; i < Math.min(count, capacity); i++) {
+    let best: Field | undefined,
+      score = -Infinity
+    const crop = i === 0 ? 'wheat' : rng.pick(['wheat', 'greens', 'pumpkins'] as const)
+    const aim = i === 0 && year.total >= 40 ? 15 : rng.int(10, 13)
+    for (const { x, y } of plots) {
+      if (!fits(x, y, 7)) continue
+      let r = 7
+      while (r < aim && fits(x, y, r + 1)) r++
+      const near = barn ? Math.abs(x - barn[0]) + Math.abs(y - barn[1]) : 0
+      const cost = r * 10 - Math.abs(y - 185) * 0.34 - Math.min(near, 220) * 0.08 + rng.next() * 16
+      if (cost > score) {
+        score = cost
+        best = { at: [x, y], size: r, crop }
+      }
+    }
+    if (!best) break
+    fields.push(best)
+  }
+  return fields
+}

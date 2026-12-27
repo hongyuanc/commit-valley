@@ -7,8 +7,8 @@ import { random } from './random'
 export const regional: Partial<Record<Region, Sprite>> = {
   town: 'clockHall',
   lake: 'lighthouse',
-  islands: 'skyPalace',
-  forest: 'palaceOak',
+  islands: 'inn',
+  forest: 'treehouse',
 }
 const homes = ['homestead', 'gables', 'cabin', 'thatch', 'inn', 'bakery'] as const
 const trees = ['blossom', 'ancient', 'spruce', 'apple', 'oak'] as const
@@ -65,7 +65,7 @@ export function landmarks(kind: Region, progress: Progress, spans: Chapter[], se
     level === 3 ? Math.max(list.length, 7 + Math.min(3, Math.floor(scores.active / 31))) : 13
   const extra: Record<Region, Sprite> = {
     lake: 'inn',
-    forest: 'treehouse',
+    forest: 'gables',
     town: 'bakery',
     islands: 'cabin',
     river: 'barn',

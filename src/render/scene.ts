@@ -131,7 +131,7 @@ export function makeScene(world: World) {
     for (const prop of props) {
       while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
       sprite(p, sheet, identity, prop, t, mask)
-      if (t !== null && prop === world.sites[0] && prop.kind !== 'keep') {
+      if (t !== null && prop === world.sites[0] && !flags[prop.kind]) {
         const [x, y] = prop.at
         standard(p, x - Math.floor(frames[prop.kind][2] / 2) + 2, y, identity, t)
       }

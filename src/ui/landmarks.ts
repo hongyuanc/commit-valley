@@ -4,14 +4,14 @@ import type { Sprite } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 
 const names: Record<Sprite, string> = {
-  citadel: 'Imperial citadel',
-  forge: 'Grand forge',
+  library: 'Lakeside academy',
+  forge: 'Artisan forge',
   worldTree: 'Ancient world tree',
-  airship: 'Royal airship',
+  airship: 'Valley airship',
   camp: 'Campsite',
   scaffold: 'Castle under construction',
   dragon: 'Sky dragon',
-  harbor: 'Fortified harbor',
+  harbor: 'Fishing village',
   keep: 'Hilltop castle',
   clockHall: 'Village clock tower',
   lighthouse: 'Lighthouse',
@@ -26,7 +26,7 @@ const names: Record<Sprite, string> = {
   smithy: 'Blacksmith',
   market: 'Market stall',
   well: 'Wishing well',
-  cottage: 'Rose cottage',
+  cottage: 'First cottage',
   gables: 'Ivy cottage',
   watermill: 'Watermill',
   thatch: 'Honey cottage',
@@ -88,7 +88,7 @@ export const countLabel = (n: number, word = 'contribution') =>
 export const requirement = ([key, n]: readonly [Metric, number]) =>
   n.toLocaleString('en-US') +
   (key === 'best' ? '-' : ' ') +
-  (key === 'total' && n === 1 ? 'contribution' : units[key])
+  (key === 'active' && n === 1 ? 'active day' : units[key])
 
 export function spotlight({ highlight }: Moment) {
   if (!highlight) return ''

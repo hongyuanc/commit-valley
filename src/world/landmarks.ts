@@ -1,7 +1,7 @@
 import type { Sprite } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 import type { Region } from './regions'
-import type { Progress, Reward } from './progression'
+import { findReward, type Progress, type Reward, type Scores } from './progression'
 import { random } from './random'
 
 export const regional: Partial<Record<Region, Sprite>> = {
@@ -13,12 +13,16 @@ export const regional: Partial<Record<Region, Sprite>> = {
 const homes = ['homestead', 'gables', 'cabin', 'thatch', 'inn', 'bakery'] as const
 const trees = ['blossom', 'ancient', 'spruce', 'apple', 'oak'] as const
 
-export function castleWork(total: number, active: number) {
-  return total >= 800 && active >= 80 && (total < 1000 || active < 100) && total < 5000
+export function castleWork(scores: Scores) {
+  const { needs } = findReward('castle')
+  return (
+    needs.every(([key, value]) => scores[key] >= 0.8 * value) &&
+    needs.some(([key, value]) => scores[key] < value)
+  )
 }
 
-/** Earned trades take precedence over extra cottages and woodland. The
- * forge and citadel are upgrades. A missing streak leaves the tower locked. */
+/** Preserve the original cottage on every map. The archive, harbor
+ * and later gardens grow out on the riverbanks, away from this seat. */
 export function landmarks(kind: Region, progress: Progress, spans: Chapter[], seed: number) {
   const rng = random(seed + 47)
   const {
@@ -28,16 +32,15 @@ export function landmarks(kind: Region, progress: Progress, spans: Chapter[], se
   } = progress
   const civic = level >= 4 ? regional[kind] : undefined
   const list: { kind: Sprite; reward?: Reward; chapter: Chapter }[] = []
-  const ranked = spans.toSorted((a, b) => b.total - a.total || b.active - a.active)
+  const ranked = spans.toSorted((a, b) => b.active - a.active || b.total - a.total)
   const used = new Set<Sprite>()
   function add(kind: Sprite, reward?: Reward) {
     if (used.has(kind)) return
     list.push({ kind, reward, chapter: ranked[list.length] })
     used.add(kind)
   }
-  if (earned.citadel) add('citadel', 'citadel')
-  else if (earned.castle) add('keep', 'castle')
-  else if (castleWork(scores.total, scores.active)) add('scaffold')
+  if (earned.castle) add('keep', 'castle')
+  else if (castleWork(scores)) add('scaffold')
   else if (civic) add(civic)
   else if (earned.observatory) add('observatory', 'observatory')
   else if (earned.forge) add('forge', 'forge')

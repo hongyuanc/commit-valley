@@ -264,16 +264,16 @@ export default function App() {
               <small>
                 Chronicle <ChevronRightIcon size={12} />
               </small>
-              <strong>{stage.name}</strong>
+              <strong className={stage.level === 5 ? 'long-stage' : undefined}>{stage.name}</strong>
               <i>
-                <i style={{ width: (next ? (100 * stats.total) / next.at : 100) + '%' }} />
+                <i style={{ width: (next ? (100 * stats.growth) / next.at : 100) + '%' }} />
               </i>
             </span>
           </button>
           <div className="stats" role="group" aria-label="All recorded activity">
             <Stat icon="sprout" value={stats.total} label="Contributions" />
             <Stat icon="sun" value={stats.active} label="Active days" />
-            <Stat icon="flame" value={stats.best} label="Longest streak" />
+            <Stat icon="flame" value={stats.weeks} label="Active weeks" />
           </div>
           <button
             className="action export"

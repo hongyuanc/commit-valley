@@ -31,7 +31,7 @@ export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: nu
   }
   const skyline = sites
     .filter(Boolean)
-    .map((s, i): Prop => (i ? s : { ...s, kind: land.young ? 'observatory' : 'citadel' }))
+    .map((s, i): Prop => (i ? s : { ...s, kind: land.young ? 'observatory' : 'keep' }))
   const plots = parcels(land, paths, seed, [...skyline, ...ridges])
   // Survey before placing filler houses or trees. Keep room for the
   // regional landmark to move off the hill when the castle is built,

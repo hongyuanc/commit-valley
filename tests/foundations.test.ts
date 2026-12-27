@@ -25,11 +25,11 @@ it('rejects a dry doorway when a single corner projects over the cliff', () => {
   expect(supported(land, 'keep', x, y)).toBe(false)
 })
 
-it('reserves both hilltop upgrades and keeps the mill on land with paddles in the river', () => {
+it('reserves the castle plot during and after construction and keeps the mill on land with paddles in the river', () => {
   const bad: number[] = []
   for (const i of [...Array.from({ length: 180 }, (_, i) => i), 199, 216, 1562]) {
     const land = terrain(hash('meadow:2:ripple-' + i), i % 364)
-    for (const id of ['keep', 'citadel'] as const)
+    for (const id of ['keep', 'scaffold'] as const)
       if (!supported(land, id, ...land.seat)) bad.push(i)
     if (land.river) {
       const [x, y] = millDoor(land.river)
@@ -56,11 +56,14 @@ it('grounds the whole footprint of every fixed and surveyed building, including 
 })
 
 it('sets each end of a diagonal bridge on the correct island and supports the boathouse', () => {
-  const empire = progression(fixture('busy').days)
+  const grand = progression([
+    ...fixture('busy').days.map((d) => ({ ...d, date: d.date.replace('2025', '2024') })),
+    ...fixture('busy').days,
+  ])
   const errors: number[] = []
   for (let seed = 0; seed < 256; seed++) {
     const land = terrain(seed, seed)
-    for (const isle of islets(land, empire, seed)) {
+    for (const isle of islets(land, grand, seed)) {
       const { bridge, landing } = isle
       const { edge, length } = span(bridge)
       const start = landing === bridge.from
@@ -72,9 +75,9 @@ it('sets each end of a diagonal bridge on the correct island and supports the bo
         if (!dry(land, ...edge(start ? 0 : length, side), 0)) errors.push(seed)
         if (!fits(...edge(start ? length : 0, side))) errors.push(seed)
       }
-      if (isle.purpose === 'harbor') {
+      if (isle.purpose === 'harbor' || isle.purpose === 'campus') {
         const [u, v] = outpostDoor(isle)
-        const [offset, ...feet] = foundations.harbor!
+        const [offset, ...feet] = foundations[isle.purpose === 'campus' ? 'library' : 'harbor']!
         if (!feet.every((h, i) => fits(u + offset + i, v - h - 1))) errors.push(seed)
       }
     }

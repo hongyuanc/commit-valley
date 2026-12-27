@@ -19,14 +19,14 @@ function profile(total: number, active: number, login = 'example-steady') {
   }
 }
 const area = (total: number) => {
-  const { north, south } = generate(profile(total, Math.min(total, 20))).land
+  const { north, south } = generate(profile(total, total)).land
   return north.reduce((a, v, i) => a + (v === HEIGHT ? 0 : south[i] - v), 0)
 }
 
 it('grows a second island, a village and a town instead of filling the same footprint', () => {
-  expect(area(7)).toBeLessThan(area(40))
-  expect(area(40)).toBeLessThan(area(250))
-  expect(area(250)).toBeLessThan(area(670))
+  expect(area(4)).toBeLessThan(area(20))
+  expect(area(20)).toBeLessThan(area(60))
+  expect(area(60)).toBeLessThan(area(155))
   const camp = generate(profile(7, 3))
   expect(camp.sites.map((s) => s.kind)).toEqual(['camp'])
   expect(camp.land.fire).toBeDefined()
@@ -37,29 +37,29 @@ it('grows a second island, a village and a town instead of filling the same foot
   expect(settlement.flock).toHaveLength(0)
 })
 
-it('ties bridge construction to streaks, even before a major expansion', () => {
+it('ties bridge construction to active weeks and the watchtower to five days', () => {
   for (const [days, surface] of [
-    [6, 'rock'],
-    [7, 'timber'],
-    [29, 'timber'],
-    [30, 'stone'],
+    [10, 'rock'],
+    [13, 'timber'],
+    [170, 'timber'],
+    [195, 'stone'],
   ] as const) {
-    const world = generate(profile(92, days))
-    expect(world.land.crossings[0].surface).toBe(surface)
-    expect(world.sites.some((s) => s.kind === 'tower')).toBe(days >= 14)
+    const w = generate(profile(days * 5, days))
+    expect((w.land.crossings[0] ?? w.outposts[0].bridge).surface).toBe(surface)
+    expect(w.sites.some((s) => s.kind === 'tower')).toBe(true)
   }
+  expect(generate(profile(100000, 3)).sites.map((s) => s.kind)).toEqual(['camp'])
 })
 
-it('puts the crane on the actual building site and upgrades it into a castle and citadel', () => {
-  const first = generate(profile(810, 90)),
-    second = generate(profile(1000, 100)),
-    last = generate(profile(5000, 100))
+it('builds the little keep on its scaffold plot and retains it at the final stage', () => {
+  const [first, second, last] = [120, 180, 300].map((n) => generate(profile(n * 11, n)))
   expect(first.sites[0].kind).toBe('scaffold')
   expect(second.sites[0].kind).toBe('keep')
-  expect(last.sites[0].kind).toBe('citadel')
+  expect(last.sites[0].kind).toBe('keep')
   expect(first.land.seat).toEqual(last.land.seat)
   expect(second.land.seat).toEqual(last.land.seat)
   expect(second.identity).toEqual(last.identity)
+  expect(last.outposts).toHaveLength(2)
 })
 
 it('holds buildings and roads through a quiet year while updating daily details', () => {
@@ -108,19 +108,19 @@ it('keeps early sites, fields and approach roads on solid ground', () => {
   }
 })
 
-it('extends kingdoms with a harbor, then links a second shelf and sends up an airship', () => {
+it('extends the valley with a harbor, then links a second shelf and sends up an airship', () => {
   for (const { id } of examples) {
     const user = fixture(id).login
-    const kingdom = generate(profile(1500, 120, user))
-    const empire = generate(profile(3000, 160, user))
-    expect(kingdom.outposts.map((d) => d.purpose)).toEqual(['harbor'])
-    expect(empire.outposts.map((d) => d.purpose)).toEqual(['harbor', 'cascade'])
-    expect(empire.progress.earned.airship).toBeDefined()
-    for (const post of empire.outposts) {
-      expect(dry(empire.land, ...post.landing, 0)).toBe(true)
+    const valley = generate(profile(2200, 200, user))
+    const grand = generate(profile(3660, 300, user))
+    expect(valley.outposts.map((d) => d.purpose)).toEqual(['harbor'])
+    expect(grand.outposts.map((d) => d.purpose)).toEqual(['harbor', 'cascade'])
+    expect(grand.progress.earned.airship).toBeDefined()
+    for (const post of grand.outposts) {
+      expect(dry(grand.land, ...post.landing, 0)).toBe(true)
       expect(post.bridge.surface).toEqual('stone')
       expect(
-        empire.paths.some((p) =>
+        grand.paths.some((p) =>
           p.points.some(([u, v]) => Math.hypot(u - post.landing[0], v - post.landing[1]) < 2),
         ),
       ).toBe(true)
@@ -137,20 +137,20 @@ it('retains gardens and orchards on densely settled headlands', () => {
   }
 })
 
-it('makes room for rewards earned over many quiet years on a small homestead', () => {
+it('lets a few days over ten years grow a village with an ancient tree', () => {
   const earlier = Array.from({ length: 9 }, (_, i) => ({ date: 2016 + i + '-01-01', count: 1 }))
   const tiny = profile(1, 1)
   const home = generate(tiny, [...earlier, ...tiny.days])
-  expect(home.progress.stage.level).toBe(1)
+  expect(home.progress.stage.level).toBe(3)
   expect(home.sites.map((s) => s.reward)).toEqual(
-    expect.arrayContaining(['district', 'ancient', 'cottage']),
+    expect.arrayContaining(['market', 'ancient', 'cottage']),
   )
   const sparse = profile(41, 41)
   sparse.days[0].count = 50
   const world = generate(sparse, [...earlier, ...sparse.days])
   expect(world.progress.scores.total).toBe(99)
   expect(world.sites.map((s) => s.reward)).toEqual(
-    expect.arrayContaining(['tower', 'ancient', 'mill', 'observatory', 'district']),
+    expect.arrayContaining(['tower', 'ancient', 'mill', 'observatory', 'market']),
   )
   for (const site of world.sites) expect(dry(world.land, ...site.at, 0)).toBe(true)
 })
@@ -164,7 +164,7 @@ it('uses active-day intensity for brass lanterns and seasonal activity for harve
 })
 
 it('keeps established enterprises on their plots while the hilltop is upgraded', () => {
-  const worlds = [840, 1000, 2600, 5000].map((n) => generate(profile(n, 120)))
+  const worlds = [120, 145, 210, 320].map((n) => generate(profile(n * 11, n)))
   for (const reward of ['cottage', 'market', 'fountain', 'mill', 'tower']) {
     const locations = worlds.map((w) => w.sites.find((s) => s.reward === reward)?.at.join('/'))
     expect(locations.every(Boolean)).toBe(true)
@@ -180,13 +180,14 @@ it('gives two 1,500-contribution records different buildings even on the exact s
   expect(green.land.north).toEqual(stars.land.north)
   expect(green.stats).toMatchObject({ total: 1500, active: 250, best: 45 })
   expect(stars.stats).toMatchObject({ total: 1500, active: 65, best: 7 })
-  expect(green.progress.stage.name).toEqual('Kingdom')
-  expect(stars.progress.stage).toEqual(green.progress.stage)
+  expect(green.progress.stage.name).toEqual('Flourishing Valley')
+  expect(stars.progress.stage.name).toEqual('Township')
   const buildings = (w: typeof stars) => w.sites.map((s) => s.kind)
   expect(buildings(green)).toContain('keep')
   expect(buildings(stars)).not.toContain('keep')
-  expect(buildings(green)).not.toContain('observatory')
-  expect(buildings(stars)).toEqual(expect.arrayContaining(['forge', 'observatory']))
+  expect(buildings(green)).toContain('forge')
+  expect(buildings(stars)).toContain('observatory')
+  expect(buildings(stars)).not.toContain('forge')
   expect(green.outposts[0].bridge.surface).toBe('stone')
   expect(stars.outposts[0].bridge.surface).toBe('timber')
 })

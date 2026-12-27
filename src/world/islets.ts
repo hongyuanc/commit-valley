@@ -9,7 +9,7 @@ import { clamp, grain, noise } from './random'
 export interface Islet {
   at: Point
   landing: Point
-  purpose: 'grove' | 'harbor' | 'cascade'
+  purpose: 'grove' | 'harbor' | 'cascade' | 'campus'
   radius: number
   bridge: Crossing
 }
@@ -80,7 +80,8 @@ export function islets(land: Terrain, progress: Progress, region: number): Islet
     }
   }
   const out = [attach(left, earned.harbor ? 'harbor' : 'grove')]
-  if (earned.airship) out.push(attach(!left, 'cascade'))
+  if (earned.airship || earned.library)
+    out.push(attach(!left, earned.library ? 'campus' : 'cascade'))
   return out
 }
 

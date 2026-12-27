@@ -121,9 +121,15 @@ export function Examples({
         <div className="examples">
           {examples.map((e) => (
             <Fragment key={e.id}>
+              {e.id === 'single' && (
+                <div className="matched">
+                  <h3>Time in the valley</h3>
+                  <p>Compare 20,000 on one day with one contribution every Friday.</p>
+                </div>
+              )}
               {e.id === 'grove' && (
                 <div className="matched">
-                  <h3>Two kingdoms, 1,500 contributions each</h3>
+                  <h3>Two valleys, 1,500 contributions each</h3>
                   <p>Compare 250 active days with 65 days of sprints.</p>
                 </div>
               )}

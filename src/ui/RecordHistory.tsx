@@ -29,6 +29,7 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
   const { login, history, days } = data
   const saved = source === 'github' || source === 'saved'
   const year = missingYear(data)
+  const { weeks, months, years, best } = world.progress.scores
   const { average, lanterns } = season(world.stats)
   const request = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
@@ -90,6 +91,10 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
         <strong>{span({ days: history })}</strong>
         <p>
           {countLabel(world.progress.scores.total)} · {countLabel(history.length, 'day')} on record
+        </p>
+        <p>
+          {countLabel(weeks, 'active week')} · {countLabel(months, 'active month')} ·{' '}
+          {countLabel(years, 'active year')} · {best}-day best streak
         </p>
         <p>
           Territory and achievements use the highest count saved for each date. Gaps break streaks.

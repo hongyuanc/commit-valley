@@ -57,9 +57,9 @@ export function place(world: World, id: Highlight, t = 0): Place | undefined {
     }
   }
   if (id === 'sheep' && world.flock.length) return { at: world.flock[0], width: 14, height: 10 }
-  if (id === 'harbor') {
-    const dock = world.outposts.find((o) => o.purpose === 'harbor')
-    if (dock) return sprite('harbor', outpostDoor(dock))
+  if (id === 'harbor' || id === 'library') {
+    const dock = world.outposts.find((o) => o.purpose === (id === 'library' ? 'campus' : 'harbor'))
+    if (dock) return sprite(id, outpostDoor(dock))
   }
   if (id === 'airship') {
     const dock = mooring(world)

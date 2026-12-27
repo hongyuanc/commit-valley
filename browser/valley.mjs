@@ -133,20 +133,20 @@ async function chronicle(page) {
   await page.route('**/api/calendar?*', (route) => {
     const days = Array.from({ length: 365 }, (_, i) => ({
       date: new Date(Date.UTC(season === 2 ? 2026 : 2025, 0, i + 1)).toISOString().slice(0, 10),
-      count: season === 2 || i >= 100 ? 0 : i === 0 ? 9 + season : 10,
+      count: season === 2 || i >= (season ? 160 : 100) ? 0 : 8,
     }))
     return route.fulfill({ json: { login: 'valley-test', days } })
   })
   await page.goto(base + '?user=valley-test')
   const chronicle = page.locator('.chronicle-open')
-  await chronicle.filter({ hasText: 'Town' }).waitFor()
+  await chronicle.filter({ hasText: 'Township' }).waitFor()
   season++
   await button(page, 'Generate').click()
-  await chronicle.filter({ hasText: 'Kingdom' }).click()
+  await chronicle.filter({ hasText: 'Flourishing Valley' }).click()
   assert.match(await page.locator('.welcome-back').innerText(), /Hilltop castle/)
   season++
   await page.reload()
-  await chronicle.filter({ hasText: 'Kingdom' }).click()
+  await chronicle.filter({ hasText: 'Flourishing Valley' }).click()
   await button(page, 'History').click()
   assert.match(await page.locator('dialog').innerText(), /0 contributions · 0 active days/)
   await button(page, 'Overview').click()
@@ -155,7 +155,7 @@ async function chronicle(page) {
   const track = page.getByRole('slider', { name: 'Preview position' })
   assert.equal(await track.inputValue(), '0')
   await track.press('End')
-  assert.match(await track.getAttribute('aria-valuetext'), /1,000 contributions/)
+  assert.match(await track.getAttribute('aria-valuetext'), /1,280 contributions/)
   await page.keyboard.press('Escape')
   await page.locator('dialog').waitFor({ state: 'hidden' })
   assert(await focused(chronicle))
@@ -165,10 +165,10 @@ async function pin(page) {
   await page.goto(base)
   await page.locator('.chronicle-open').click()
   await button(page, 'View all achievements').click()
-  await button(page, 'Find Wooden bridge on the map').click()
+  await button(page, 'Find Stone bridge on the map').click()
   await page.locator('.pin').waitFor()
-  assert.equal(await page.locator('.note-title strong').innerText(), 'Wooden bridge')
-  assert.match(await page.locator('.reason').innerText(), /7-day streak/)
+  assert.equal(await page.locator('.note-title strong').innerText(), 'Stone bridge')
+  assert.match(await page.locator('.reason').innerText(), /26 active weeks/)
   const date = page.locator('.award-day')
   await date.tap()
   assert.ok(

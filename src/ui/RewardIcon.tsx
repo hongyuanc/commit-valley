@@ -23,7 +23,7 @@ const motifs: Record<Exclude<Reward, Painted>, Sprite> = {
   castle: 'keep',
   dragon: 'dragon',
   airship: 'airship',
-  citadel: 'citadel',
+  library: 'library',
   ancient: 'worldTree',
 }
 

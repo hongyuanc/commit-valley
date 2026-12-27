@@ -10,6 +10,8 @@ export const examples = [
   { id: 'bursts', name: 'Sprint wizard', description: 'Five sprints' },
   { id: 'busy', name: 'Power coder', description: 'Daily work' },
   { id: 'legacy', name: 'Old timer', description: 'Ten years' },
+  { id: 'single', name: 'Release day', description: '20,000 on one day' },
+  { id: 'weekly', name: 'Every Friday', description: 'One a week for a year' },
   { id: 'grove', name: 'Garden keeper', description: '250 active days, 45-day streak' },
   { id: 'stargazer', name: 'Stargazer', description: '65 active days, 7-day streak' },
 ] as const
@@ -26,6 +28,12 @@ export function fixture(id: Example) {
     const r = rng.next()
     let count = 0
     switch (id) {
+      case 'single':
+        if (i === 221) count = 20000
+        break
+      case 'weekly':
+        if (weekday === 5) count = 1
+        break
       case 'new':
         if (i >= 359) count = [1, 0, 2, 0, 1, 3][i - 359]
         break
@@ -34,7 +42,7 @@ export function fixture(id: Example) {
           count = (i % 5) + 1
         break
       case 'casual':
-        if ((i < 94 || i > 140) && r < (weekend ? 0.39 : 0.09)) count = rng.int(1, 5)
+        if (weekend && i < 7 * 25) count = active++ % 4 === 0 ? 4 : 3
         break
       // A matched pair. Two years of fictional activity with exactly
       // 1,500 contributions each, one steady and one in short releases.
@@ -65,9 +73,7 @@ export function fixture(id: Example) {
           count = rng.int(3, weekend ? 18 : 39) + (i % 23 === 0 ? 23 : 0)
         break
       case 'market':
-        if (weekday === 5 || weekend) {
-          if (r > 0.14) count = rng.int(2, weekday === 5 ? 13 : 9)
-        } else if (r < 0.16) count = rng.int(1, 4)
+        if (i < 7 * 33 && (weekday === 5 || weekend)) count = active++ < 80 ? 9 : 8
         break
       case 'bursts':
         if ([4, 88, 162, 217, 332].some((start) => i >= start && i < start + 8))
@@ -77,7 +83,8 @@ export function fixture(id: Example) {
     }
     return { date, count }
   })
-  return calendar('example-' + id, days)
+  const handle = id === 'weekly' ? 'friday' : id === 'legacy' ? 'decade' : id
+  return calendar('example-' + handle, days)
 }
 
 export function exampleHistory(id: Example, days: ReturnType<typeof fixture>['days']) {

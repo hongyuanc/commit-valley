@@ -71,7 +71,13 @@ export function Playback({ scene, movie, format, working }: Props) {
             aria-label="Preview position"
             aria-valuetext={
               moment
-                ? [fullDate(moment.date), spotlight(moment), countLabel(moment.total), time]
+                ? [
+                    fullDate(moment.date),
+                    spotlight(moment),
+                    countLabel(moment.growth, 'growth point'),
+                    countLabel(moment.total),
+                    time,
+                  ]
                     .filter(Boolean)
                     .join(' · ')
                 : time

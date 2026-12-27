@@ -56,14 +56,12 @@ describe('Chronicle pins', () => {
       }
     }
   })
-  it('does not point at a castle already superseded by a citadel', () => {
-    const { login, days } = fixture('busy')
-    const world = generate({
-      login,
-      days: days.map(({ date }, i) => ({ date, count: i === 0 ? 5000 : i < 100 ? 1 : 0 })),
-    })
-    expect(world.progress.earned.castle).toBeTruthy()
-    expect(locate(world, 'castle')).toBeUndefined()
+  it('keeps the original cottage and castle visitable beside the academy', () => {
+    const { data } = sample('legacy')
+    const world = generate(data, data.history)
+    for (const reward of ['cottage', 'castle', 'library'] as const)
+      expect(locate(world, reward)?.reward).toBe(reward)
+    expect(world.outposts.some((o) => o.purpose === 'campus')).toBe(true)
     for (const m of evolution(world)) {
       if (m.highlight) expect(place(atMoment(world, m), m.highlight), m.highlight).toBeDefined()
     }

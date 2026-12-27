@@ -5,7 +5,7 @@ export type Region = (typeof regions)[number]
 
 export const regionName: Record<Region, string> = {
   river: 'Riverside Village',
-  mountain: 'Mountain Kingdom',
+  mountain: 'Mountain Village',
   forest: 'Forest Sanctuary',
   town: 'Trading Town',
   lake: 'Lakeside Settlement',

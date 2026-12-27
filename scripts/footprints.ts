@@ -30,7 +30,7 @@ const rise: Partial<Record<Sprite, number>> = {
   clockHall: 9,
   lighthouse: 7,
   watermill: 8,
-  citadel: 14,
+  library: 10,
   harbor: 10,
   forge: 8,
   worldTree: 7,

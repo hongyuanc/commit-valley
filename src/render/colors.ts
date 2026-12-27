@@ -51,7 +51,7 @@ export function localAtlas(source: HTMLImageElement, region: number) {
   const p = surface(source.naturalWidth, source.naturalHeight, true)
   p.drawImage(source, 0, 0)
   // The flags are painted at run time so the tips can move independently.
-  for (const kind of ['keep', 'citadel', 'tower'] as const) {
+  for (const kind of ['keep', 'tower'] as const) {
     const [x, y] = frames[kind]
     for (const [u, v, w, , mask] of flags[kind]!) p.clearRect(x + u, y + v, w, mask)
   }

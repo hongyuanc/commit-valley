@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { shiftDay } from '../src/data/calendar'
 import {
   catalog,
+  dailyGrowth,
   findReward,
   fraction,
   progression,
@@ -23,49 +24,97 @@ it('expands territory precisely on the six boundaries', () => {
   expect(territory(1_000_000)).toBe(stages[5])
 })
 
-it('unlocks a castle only when both goals have been reached and records the actual day', () => {
-  const partial = progression(year(Array(99).fill(11)))
-  expect(partial.stage.name).toBe('Kingdom')
-  expect(partial.earned.castle).toBeUndefined()
-  expect(fraction(partial, findReward('castle'))).toBe(0.99)
-  expect(upcoming(partial).map((goal) => goal.id)).toContain('castle')
-  const full = progression(year(Array(120).fill(11)))
-  expect(full.earned.castle).toBe('2024-04-09')
-  expect(full.earned.dragon).toBe('2024-04-09')
-  expect(full.earned.cottage).toBe('2024-01-01')
-  expect(full.earned.bridge).toBe('2024-01-07')
-  expect(full.earned.tower).toBe('2024-01-14')
-  expect(full.earned.stone).toBe('2024-01-30')
-  expect(full.earned.sheep).toBe('2024-01-30')
-  expect(full.earned.mill).toBe('2024-02-19')
-  expect(full.earned.smithy).toBe('2024-01-23')
+it('caps intensity while keeping each daily step precise', () => {
+  expect([0, 1, 2, 3, 4, 7, 8, 15, 16, 30, 31, 20000].map(dailyGrowth)).toEqual([
+    0, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10,
+  ])
+  const burst = progression(year([20000]))
+  expect(burst.scores).toMatchObject({ growth: 10, total: 20000, active: 1, weeks: 1, months: 1 })
+  expect(burst.stage.name).toBe('Homestead')
+  expect(burst.earned).toEqual({ camp: '2024-01-01' })
+  expect(progression(year([31])).earned).toEqual(burst.earned)
+  expect(progression(year(Array(20).fill(1))).scores).toMatchObject({ daily: 100, growth: 120 })
 })
 
-it('gives equal totals different architecture', () => {
-  const steady = progression(year(Array(250).fill(6)))
-  const bursts = progression(
-    year(Array.from({ length: 365 }, (_, i) => (i % 12 === 0 && i < 360 ? 50 : 0))),
-  )
-  expect(steady.scores.total).toBe(1500)
-  expect(bursts.scores.total).toBe(1500)
-  expect(steady.earned.castle).toBeDefined()
-  expect(steady.earned.observatory).toBeUndefined()
-  expect(bursts.earned.castle).toBeUndefined()
-  expect(bursts.earned.observatory).toBeDefined()
-  expect(bursts.earned.forge).toBeDefined()
-})
-
-it('does not award streaks through missing days or pool separate UTC weeks', () => {
-  const pairs = remember(year([1, 1, 1, 1], '2024-02-27'), year([1, 1, 1, 1], '2024-03-04'))
-  const p = progression(pairs)
-  expect(p.scores).toMatchObject({ total: 8, best: 4, active: 8, months: 2, weeks: 2 })
+it('awards points on returns across week and month boundaries, including gaps and leap days', () => {
+  const work = year([1, 1, 1, 0, 0, 1], '2024-02-28')
+  const p = progression(work)
+  expect(p.scores).toMatchObject({
+    total: 4,
+    best: 3,
+    active: 4,
+    months: 2,
+    weeks: 2,
+    daily: 20,
+    growth: 50,
+  })
+  expect(progression(remember(work, work))).toEqual(p)
   expect(p.earned.bridge).toBeUndefined()
-  expect(progression(year([1, 1, 1], '2024-01-06')).scores.weeks).toBe(0)
+  expect(progression(year([1, 1, 1], '2024-01-06')).scores.weeks).toBe(2)
+})
+
+it('tracks the actual date both castle conditions hold', () => {
+  const busy = progression(year(Array(140).fill(11)))
+  expect(busy.stage.name).toBe('Township')
+  expect(busy.earned.castle).toBeUndefined()
+  expect(fraction(busy, findReward('castle'))).toBe(busy.scores.growth / 1400)
+  expect(upcoming(busy).map((goal) => goal.id)).toContain('castle')
+  const full = progression(year(Array(365).fill(11)))
+  expect(full.earned).toMatchObject({
+    cottage: '2024-01-05',
+    tower: '2024-01-05',
+    bridge: '2024-01-15',
+    mill: '2024-01-30',
+    smithy: '2024-04-29',
+    castle: '2024-05-20',
+    stone: '2024-06-24',
+    dragon: '2024-09-30',
+  })
+  const sparse = Array.from({ length: 80 }, (_, i) => ({
+    date: shiftDay('2020-01-01', i * 21),
+    count: 1,
+  }))
+  expect(progression(sparse.slice(0, 79)).earned.castle).toBeUndefined()
+  expect(progression(sparse).earned.castle).toBe(sparse[79].date)
+})
+
+it('rewards a year of Fridays without encouraging weekend work', () => {
+  const fridays = Array.from({ length: 52 }, (_, i) => ({
+    date: shiftDay('2023-09-01', i * 7),
+    count: 1,
+  }))
+  const p = progression(fridays)
+  expect(p.scores).toMatchObject({ total: 52, active: 52, best: 1, weeks: 52, annual: 52 })
+  expect(p.earned.dragon).toBe(fridays[39].date)
+  expect(p.earned.harbor).toBeDefined()
+  expect(p.earned.tower).toBeUndefined()
+  expect(p.stage.name).toBe('Township')
+  const fewer = fridays.slice(0, 39)
+  const after = Array.from({ length: 3 }, (_, i) => ({
+    date: shiftDay(fridays[0].date, (52 + i) * 7),
+    count: 1,
+  }))
+  expect(progression([...fewer, ...after]).earned.dragon).toBeUndefined()
+  expect(progression([...fewer, ...fridays.slice(51)]).earned.dragon).toBe(fridays[51].date)
+  expect(progression(year(Array(100).fill(7))).earned.dragon).toBeUndefined()
+  expect(progression([...fridays, ...year([1], '2026-01-01')]).earned.dragon).toBe(fridays[39].date)
+})
+
+it('makes the passage of years count for a quiet maintainer', () => {
+  const monthly = Array.from({ length: 96 }, (_, i) => ({
+    date: new Date(Date.UTC(2017, i, 14)).toISOString().slice(0, 10),
+    count: 1,
+  }))
+  const p = progression(monthly)
+  expect(p.stage.name).toBe('Grand Valley')
+  expect(p.earned.library).toBeDefined()
+  expect(p.earned.cottage).toBe(monthly[4].date)
+  expect(p.earned.dragon).toBeUndefined()
 })
 
 it('remembers achievements across a quiet year and can account for every reward', () => {
   const long = Array.from({ length: 10 }, (_, i) =>
-    year(Array(120).fill(50), 2010 + i + '-01-01'),
+    year(Array(300).fill(1), 2010 + i + '-01-01'),
   ).flat()
   const result = progression(long.concat(year(Array(365).fill(0))))
   expect(result.scores.years).toBe(10)

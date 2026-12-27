@@ -412,6 +412,6 @@ export function terrain(seed: number, quietDays: number): Terrain {
       shape = archipelago(ridge, rng)
       break
   }
-  hillside(land.north, 'citadel', shape.seat)
+  hillside(land.north, 'keep', shape.seat)
   return { kind, ...land, ...shape }
 }

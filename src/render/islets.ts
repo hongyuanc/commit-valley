@@ -100,6 +100,24 @@ export function foreground({ outposts, region, land, mirrored }: World) {
       prop(p, mirrored, 'harbor', u, v)
       prop(p, mirrored, 'rock', x - direction * 24, y + 8)
       prop(p, mirrored, 'shrub', x + direction * 16, y + 7)
+    } else if (purpose === 'campus') {
+      // A flower-lined reading garden with room to walk from the bridge.
+      prop(p, mirrored, 'blossom', x - direction * 28, y - 6)
+      prop(p, mirrored, 'library', u, v)
+      prop(p, mirrored, 'shrub', x - direction * 25, y + 5)
+      oval(p, x + direction * 8, y + 11, 16, 6, '#518742')
+      oval(p, x + direction * 8, y + 10, 15, 5, '#faeAB0')
+      oval(p, x + direction * 8, y + 10, 13, 4, '#3988aa')
+      oval(p, x + direction * 8, y + 11, 12, 3, '#64d6c8')
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 8; i++) {
+          const a = x + direction * 8 + side * (16 - i)
+          const b = y + 9 + i
+          box(p, a, b, 4, 2, '#367042')
+          box(p, a, b - 1, 3, 2, '#86b834')
+          box(p, a + 1, b - 1, 1, 1, i % 2 ? '#ffe43f' : '#fa6081')
+        }
+      }
     } else {
       const summit: Sprite =
         land.kind === 'forest'
@@ -141,7 +159,7 @@ export function currents(p: Pen, posts: Islet[], t: number) {
     purpose,
   } of posts) {
     if (purpose === 'grove') continue
-    if (purpose === 'harbor') {
+    if (purpose === 'harbor' || purpose === 'campus') {
       for (let i = 0; i < 3; i++)
         box(p, x + 6 + i * 4 + Math.sin(t * Math.PI + i) * 2, y + 12 + (i % 2), 3, 1, '#e3fffb')
     } else {

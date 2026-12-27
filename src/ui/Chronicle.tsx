@@ -10,6 +10,9 @@ import { provenance, type WorldSelection } from '../data/books'
 import type { World } from '../world/model'
 import {
   catalog,
+  dailyBands,
+  weekBonus,
+  monthBonus,
   findReward,
   nextStage,
   upcoming,
@@ -91,40 +94,89 @@ function Territory({ world, source, name }: { world: World; source: string; name
   const { identity, land, progress } = world
   const {
     stage,
-    scores: { total },
+    scores: { growth, daily, active, weeks, months },
   } = progress
   const next = nextStage(progress)
   return (
-    <div className="ribbon">
-      <div className="heraldry">
-        <Crest value={identity} scale={3} />
-        <div>
-          <small>
-            {source} · {name}
-          </small>
-          <h3>{identity.name}</h3>
+    <>
+      <div className="ribbon">
+        <div className="heraldry">
+          <Crest value={identity} scale={3} />
           <div>
-            {stage.name} · {regionName[land.kind]}
+            <small>
+              {source} · {name}
+            </small>
+            <h3>{identity.name}</h3>
+            <div>
+              {stage.name} · {regionName[land.kind]}
+            </div>
           </div>
         </div>
-      </div>
-      <div className="expansion">
-        <div>
-          <strong>{countLabel(total)}</strong>
-          <span>{next ? fmt(next.at) + ' for ' + next.name : 'All six stages'}</span>
-        </div>
-        <div className="meter">
-          <i style={{ width: (next ? (100 * total) / next.at : 100) + '%' }} />
-        </div>
-        {next ? (
+        <div className="expansion">
           <div>
-            {next.reward} in {countLabel(next.at - total)}.
+            <strong>{countLabel(growth, 'growth point')}</strong>
+            <span>{next ? fmt(next.at) + ' for ' + next.name : 'All six stages'}</span>
           </div>
-        ) : (
-          <div>Your empire has reached its full extent.</div>
-        )}
+          <div className="meter">
+            <i style={{ width: (next ? (100 * growth) / next.at : 100) + '%' }} />
+          </div>
+          {next ? (
+            <div>
+              {next.reward} in {countLabel(next.at - growth, 'point')}.
+            </div>
+          ) : (
+            <div>Your valley is connected. Keep exploring its discoveries.</div>
+          )}
+        </div>
       </div>
-    </div>
+      <details className="growth-guide">
+        <summary>How your valley grew</summary>
+        <dl>
+          <div>
+            <dt>{countLabel(active, 'active day')}</dt>
+            <dd>{fmt(daily)} pts</dd>
+          </div>
+          <div>
+            <dt>{countLabel(weeks, 'active week')}</dt>
+            <dd>+{fmt(Math.max(0, weeks - 1) * weekBonus)} pts</dd>
+          </div>
+          <div>
+            <dt>{countLabel(months, 'active month')}</dt>
+            <dd>+{fmt(Math.max(0, months - 1) * monthBonus)} pts</dd>
+          </div>
+        </dl>
+        <p>
+          Each active day earns up to ten points. After your first week and month, earn {weekBonus}{' '}
+          more per active week and {monthBonus} per active month. Weeks start on Monday.
+        </p>
+        <table aria-label="Daily growth points">
+          <tbody>
+            <tr>
+              <th scope="row">Daily count</th>
+              {dailyBands.map(({ min }, i) => {
+                const max = (dailyBands[i + 1]?.min ?? Infinity) - 1
+                return (
+                  <th scope="col" key={min}>
+                    {min}
+                    {max === Infinity ? '+' : max === min ? '' : '–' + max}
+                  </th>
+                )
+              })}
+            </tr>
+            <tr>
+              <th scope="row">Points</th>
+              {dailyBands.map(({ min, points }) => (
+                <td key={min}>{points}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Breaks cost nothing. Your valley reflects when you contributed and what you’ve already
+          earned.
+        </p>
+      </details>
+    </>
   )
 }
 

@@ -11,10 +11,10 @@ export function Guide({ close }: { close: () => void }) {
       <div className="guide-row">
         <Mini kind="camp" />
         <div>
-          <strong>From campsite to empire</strong>
+          <strong>Grow at your own pace</strong>
           <p>
-            Contributions expand your land. Seven active days plant wheat, a seven-day streak builds
-            a bridge, and a single day with 50 contributions reveals an observatory.
+            A day with any activity earns 5–10 growth points. Coming back in another week adds 10
+            points. A new active month adds 20. Take time away whenever you need it.
           </p>
         </div>
       </div>
@@ -23,8 +23,9 @@ export function Guide({ close }: { close: () => void }) {
         <div>
           <strong>Open the Valley Chronicle</strong>
           <p>
-            Check your next milestone or add earlier years in History. At 1,000 contributions and
-            100 active days you’ll earn a castle.
+            Find your first cottage after five active days, then a bridge after three active weeks.
+            Forty active weeks in a year bring a flying visitor. Check your goals or add earlier
+            years in History.
           </p>
         </div>
       </div>

@@ -7,7 +7,6 @@ import { LOOP, FPS } from '../src/render/ambient'
 import { place } from '../src/world/discovery'
 import { atMoment, evolution } from '../src/world/evolution'
 import { generate } from '../src/world/generate'
-import { territory } from '../src/world/progression'
 
 it.each(examples)(
   'plays every actual expansion in $name without invented achievements',
@@ -15,12 +14,7 @@ it.each(examples)(
     const { data } = sample(id)
     const world = generate(data, data.history)
     const moments = evolution(world)
-    let sum = 0
-    const levels = new Set<number>()
-    for (const d of data.history) {
-      sum += d.count
-      if (sum) levels.add(territory(sum).level)
-    }
+    const levels = new Set(Array.from({ length: world.progress.stage.level }, (_, i) => i + 1))
     expect(moments.length).toBeLessThanOrEqual(13)
     expect(evolution(world)).toEqual(moments)
     expect(new Set(moments.map((m) => m.level))).toEqual(levels)
@@ -34,6 +28,7 @@ it.each(examples)(
       expect(frame.history.at(-1)!.date).toBe(moment.date)
       expect(frame.history.length).toBe(moment.index + 1)
       expect(frame.progress.scores.total).toBe(moment.total)
+      expect(frame.progress.scores.growth).toBe(moment.growth)
       expect(frame.progress.stage.level).toBe(moment.level)
       expect(frame.identity).toEqual(world.identity)
       if (moment.highlight) {

@@ -18,11 +18,11 @@ export function millDoor({ bend: [, bend], center, radius }: NonNullable<Terrain
 
 /** Towns grow along the roads. Choose junctions from the surrounding terrain
  * before placing the buildings. Each bridge is its own walkable segment. */
-export function routes(land: Terrain, seed: number, year: Pick<Stats, 'best' | 'active'>) {
+export function routes(land: Terrain, seed: number, year: Pick<Stats, 'active'>) {
   const rng = random(seed + 16)
   const { seat, kind, crossings, north, south } = land
   const [hx, hy] = seat
-  const main = (year.best >= 20 ? 7 : year.active >= 36 ? 5 : 3) + (kind === 'town' ? 1 : 0)
+  const main = (year.active >= 110 ? 7 : year.active >= 36 ? 5 : 3) + (kind === 'town' ? 1 : 0)
   const lane = Math.max(3, main - 2)
   const paths: Path[] = []
   const street = (width: number, ...points: Point[]) => {

@@ -6,7 +6,6 @@ import { box, type Pen } from './pixels'
 type Flag = readonly [x: number, y: number, length: number, height: number, mask: number]
 export const flags: Partial<Record<Sprite, Flag[]>> = {
   keep: [[39, 2, 14, 5, 9]],
-  citadel: [[38, 3, 17, 6, 10]],
   tower: [[16, 2, 12, 4, 5]],
 }
 

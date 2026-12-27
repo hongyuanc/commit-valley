@@ -65,7 +65,7 @@ describe('Meadow', () => {
     expect(dated).toEqual(cal.days)
     expect(dated).toHaveLength(YEAR)
     expect(w.stats).toEqual(stats(cal.days))
-    expect(w.sites[0].chapter.total).toBe(Math.max(...w.periods.map((s) => s.total)))
+    expect(w.sites[0].chapter.active).toBe(Math.max(...w.periods.map((s) => s.active)))
     const bounds = Object.values(frames)
     expect(bounds.every(([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0)).toBe(true)
   })

@@ -25,7 +25,7 @@ export function Landmark({
   const earned = reward && world.progress.earned[reward]
   const castleNeeds = findReward('castle').needs.flatMap(([key, target]) => {
     const left = target - world.progress.scores[key]
-    return left > 0 ? [countLabel(left, key === 'total' ? 'contribution' : 'active day')] : []
+    return left > 0 ? [countLabel(left, key === 'growth' ? 'growth point' : 'active day')] : []
   })
   const award = earned ? world.periods.find((p) => p.days.some((d) => d.date === earned)) : null
   const [period, show] = useState(site.chapter.index)

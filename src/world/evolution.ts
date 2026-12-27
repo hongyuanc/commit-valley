@@ -3,19 +3,20 @@ import { shiftDay, YEAR, type Day } from '../data/calendar'
 import { generate } from './generate'
 import { castleWork } from './landmarks'
 import type { World } from './model'
-import { catalog, territory, upgrades, type Reward } from './progression'
+import { catalog, progression, territory, upgrades, type Reward } from './progression'
 
 export interface Moment {
   index: number
   date: string
   total: number
+  growth: number
   level: number
   rewards: Reward[]
   highlight?: Highlight
 }
 
 const important: Reward[] = [
-  'citadel',
+  'library',
   'castle',
   'dragon',
   'ancient',
@@ -40,37 +41,35 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
     byDate.set(date, ids)
   }
   const last = history.length - 1
-  let total = 0,
-    active = 0,
-    works = false,
+  let works = false,
     level = 0
   const picked: Moment[] = []
   const options: Moment[] = []
-  history.forEach(({ date, count }, index) => {
-    total += count
-    if (!count && index !== last) return
-    if (count) active++
-    const stage = territory(total)
-    const construction = castleWork(total, active)
+  progression(history, (index, scores) => {
+    const { date } = history[index]
+    const { total, growth } = scores
+    const stage = territory(growth)
+    const construction = castleWork(scores)
     const moment: Moment = {
       index,
       date,
       total,
+      growth,
       level: stage.level,
       rewards: byDate.get(date) ?? [],
     }
     if (construction && !works) moment.highlight = 'scaffold'
     if (stage.level !== level || index === last || (construction && !works)) picked.push(moment)
-    else if (total !== progress.scores.total || moment.rewards.length) options.push(moment)
+    else if (growth !== progress.scores.growth || moment.rewards.length) options.push(moment)
     works = construction
     level = stage.level
   })
 
   // A long archive gets the same twelve-second reading time as one year.
-  // Blend elapsed days and volume so a decade of bursts remains readable.
+  // Blend elapsed days and growth so a decade of bursts remains readable.
   const start = picked[0].index
   const position = (m: Moment) =>
-    0.55 * Math.sqrt(m.total / (total || 1)) +
+    0.55 * Math.sqrt(m.growth / (progress.scores.growth || 1)) +
     (0.45 * (m.index - start)) / Math.max(1, last - start)
   while (picked.length < 13 && options.length) {
     let best = 0

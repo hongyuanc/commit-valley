@@ -128,6 +128,40 @@ export function makeScene(world: World) {
       if (mask) p.globalCompositeOperation = 'source-over'
       if (t !== null) currents(p, world.outposts, t)
     }
+    if (t !== null) {
+      if (world.stats.active >= 7) {
+        world.outposts.forEach(({ bridge }, i) => {
+          const phase = (t / LOOP + 0.18 + 0.5 * i) % 1
+          const f = 0.1 + 0.8 * Math.abs(2 * phase - 1)
+          const [x, y] = deck(bridge, f)
+          const distance = Math.hypot(bridge.to[0] - bridge.from[0], bridge.to[1] - bridge.from[1])
+          villager(p, {
+            x: Math.round(x),
+            y: Math.round(y),
+            facing: phase < 0.5 ? -1 : 1,
+            step: Math.floor((f * distance) / 1.5) % 4,
+            outfit: i + 1,
+          })
+          if (mask) p.globalCompositeOperation = 'destination-out'
+          frontRail(p, bridge)
+          if (mask) p.globalCompositeOperation = 'source-over'
+        })
+      }
+      const elder = world.sites.find((site) => site.reward === 'ancient')
+      if (elder) {
+        for (let i = 0; i < 11; i++) {
+          const a = (t * Math.PI) / 6 + i * 2.4
+          const x = elder.at[0] + Math.round(33 * Math.cos(a))
+          const y = elder.at[1] - 22 + Math.round(13 * Math.sin(2 * a) + 6 * Math.cos(a + i))
+          if (Math.sin(4 * a + i) > -0.35) {
+            p.fillStyle = '#eddf454f'
+            p.fillRect(x - 1, y - 1, 3, 3)
+            p.fillStyle = '#fffa8b'
+            p.fillRect(x, y, 1, 1)
+          }
+        }
+      }
+    }
     if (t !== null && world.progress.earned.dragon) {
       p.globalCompositeOperation = 'source-over'
       dragon(p, world.land.seat, t, false)

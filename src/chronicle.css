@@ -597,3 +597,80 @@
 .matched p {
   margin-top: 3px;
 }
+
+.growth-guide {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.growth-guide summary {
+  cursor: pointer;
+  font-weight: 850;
+  color: var(--leaf);
+  padding: 6px 0;
+}
+.growth-guide summary:hover {
+  text-decoration: underline;
+}
+.growth-guide dl {
+  padding: 10px 14px;
+  border: 1px solid #ddcc9c;
+  border-radius: 8px;
+  background: #fff4d5;
+  margin: 6px 0;
+}
+.growth-guide dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.growth-guide dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+}
+.growth-guide p {
+  margin: 9px 0;
+}
+.growth-guide table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+}
+.growth-guide th,
+.growth-guide td {
+  padding: 5px 2px;
+  border-bottom: 1px solid #d9caa3;
+  font-weight: 800;
+}
+.growth-guide th:first-child {
+  text-align: left;
+}
+.growth-guide td {
+  color: var(--leaf);
+}
+@media (max-width: 400px) {
+  .growth-guide table {
+    font-size: 11px;
+  }
+}
+.chronicle-open strong.long-stage {
+  font-size: 15px;
+  line-height: 1.1;
+}
+@media (max-width: 1119px) {
+  .chronicle-open strong.long-stage {
+    display: block;
+    white-space: normal;
+    max-width: 85px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 539px), (max-height: 699px) and (max-width: 800px) {
+  .chronicle-open strong.long-stage {
+    font-size: 13px;
+    max-width: 76px;
+  }
+}

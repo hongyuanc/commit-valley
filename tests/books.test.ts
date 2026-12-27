@@ -41,7 +41,7 @@ it('remembers earned progress across a rolling calendar without altering seasona
   expect(stored(old.login)).toEqual(book)
   const world = generate(book, book.history)
   expect(world.stats.total).toBe(0)
-  expect(world.progress.earned.castle).toBe('2025-09-24')
+  expect(world.progress.earned.castle).toBe('2025-07-29')
   expect(fromGitHub(old)).toEqual(book)
   expect(savedHandles()).toEqual([old.login])
   expect(Object.keys(JSON.parse([...items.values()][0]))).toEqual([

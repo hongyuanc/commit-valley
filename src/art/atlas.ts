@@ -1,6 +1,6 @@
 // Native sprite rectangles in meadow.png.
 export const village = {
-  citadel: [0, 0, 62, 66],
+  library: [0, 0, 42, 42],
   chapel: [63, 0, 43, 59],
   keep: [107, 0, 54, 58],
   mill: [162, 0, 34, 58],

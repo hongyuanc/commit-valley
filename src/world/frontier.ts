@@ -71,11 +71,10 @@ export function frontier(seed: number, progress: Progress): Terrain {
         ],
         wide ? 23 : 16,
       )
-      if (wide && earned.ancient) hillside(land.north, 'worldTree', [center, y + 11])
-      else if (earned.tower) hillside(land.north, 'tower', [center, y + 15])
+      if (earned.tower) hillside(land.north, 'tower', [center, y + 15])
       land.crossings.push({ from: [edge - 13, y + 14], to: [west + 16, y + 14], style: 'rope' })
     }
-    if (!wide && earned.ancient) hillside(land.north, 'worldTree', [x + 47, y + 6])
+    if (!wide && earned.tower && !earned.bridge) hillside(land.north, 'tower', [x + 46, y + 6])
     return land
   }
   // Young villages leave room at both sides of the valley for the next expansion.
@@ -145,7 +144,7 @@ export function frontier(seed: number, progress: Progress): Terrain {
 }
 
 /** Room for a tent, an open fire, the first two gardens and their paths.
- * A tiny shelf supports early streak rewards, even before day 25. */
+ * The first bridge can reach a small shelf before the hamlet grows. */
 export function homestead(land: Terrain, progress: Progress, chapters: Chapter[]) {
   const {
     earned,
@@ -154,7 +153,7 @@ export function homestead(land: Terrain, progress: Progress, chapters: Chapter[]
   const [x, y] = land.seat
   const wide = level === 2
   const sites: World['sites'] = []
-  const order = chapters.toSorted((a, b) => b.total - a.total || b.active - a.active)
+  const order = chapters.toSorted((a, b) => b.active - a.active || b.total - a.total)
   const props: Prop[] = []
   const paths: Path[] = []
   const fields: Field[] = []
@@ -168,10 +167,7 @@ export function homestead(land: Terrain, progress: Progress, chapters: Chapter[]
   else site('tent', [x, y])
   if (wide || earned.bridge) {
     const cx = x - (wide ? 136 : 148)
-    if (wide && earned.ancient) {
-      site('worldTree', [cx, y + 11], 'ancient')
-      if (earned.tower) site('tower', [x + 40, y + 6], 'tower')
-    } else if (earned.tower) site('tower', [cx, y + 15], 'tower')
+    if (earned.tower) site('tower', [cx, y + 15], 'tower')
     else if (wide) site('apple', [cx, y + 11])
     else props.push({ kind: 'fir', at: [cx - 5, y + 15] })
     const crossing = land.crossings[0]
@@ -179,15 +175,11 @@ export function homestead(land: Terrain, progress: Progress, chapters: Chapter[]
     paths.push({ width: 3, points: [crossing.to, [x - 29, y + 14], [x - 12, y + 5], [x, y + 2]] })
   }
   if (wide) {
-    const together = Boolean(earned.ancient && earned.tower)
-    const right: Point = [x + (together ? 85 : 73), y + 6]
+    const right: Point = [x + 73, y + 6]
     if (earned.mill) site('mill', right, 'mill')
     else site('cabin', right)
-    if (earned.observatory)
-      site('observatory', together ? [x + 124, y + 20] : [x + 114, y + 27], 'observatory')
     fields.push({ at: [x - 136, y + 31], size: 7, crop: 'greens' })
-  } else if (earned.ancient) site('worldTree', [x + 47, y + 6], 'ancient')
-  if (earned.district) site('homestead', [x - 43, y + 6], 'district')
+  } else if (earned.tower && !earned.bridge) site('tower', [x + 46, y + 6], 'tower')
   if (earned.wheat) fields.push({ at: [x - 24, y + 36], size: 10, crop: 'wheat' })
   paths.push({
     width: level === 1 ? 1 : 3,

@@ -99,7 +99,7 @@ export function cardArt(p: Pen, world: World, owner: string) {
   text(p, stage.name, 617, 27, 31, gold, 'right', 175, true)
   text(p, regionName[land.kind], 617, 47, 13, cream, 'right', 200)
   p.font = '31px "Jersey 10", monospace'
-  const end = 617 - p.measureText(stage.name).width
+  const end = 617 - Math.min(175, p.measureText(stage.name).width)
   for (let i = 0; i < 6; i++) jewel(p, Math.round(end) - 78 + i * 13, 25, i < stage.level)
   rule(p, 59)
 
@@ -112,7 +112,7 @@ export function cardArt(p: Pen, world: World, owner: string) {
   }
   score(39, 'sprout', scores.total, 'Contributions')
   score(247, 'sun', scores.active, 'Active days')
-  score(449, 'flame', scores.best, 'Best streak')
+  score(449, 'flame', scores.weeks, 'Active weeks')
   for (const x of [214, 424]) {
     box(p, x, 382, 2, 36, '#e6cd91')
     box(p, x + 2, 382, 1, 36, '#fffced')
@@ -120,9 +120,9 @@ export function cardArt(p: Pen, world: World, owner: string) {
   const next = nextStage(progress)
   const goal = upcoming(progress)[0]
   const discovered = Object.keys(progress.earned).length
-  const fill = next ? scores.total / next.at : goal ? fraction(progress, goal) : 1
+  const fill = next ? scores.growth / next.at : goal ? fraction(progress, goal) : 1
   const target = next
-    ? 'Next expansion  ·  ' + next.name + ' at ' + num(next.at)
+    ? 'Next expansion  ·  ' + next.name + ' at ' + num(next.at) + ' pts'
     : goal
       ? 'Next discovery  ·  ' + goal.name
       : 'All discoveries earned'
@@ -184,5 +184,5 @@ export function evolutionArt(
     }
   }
   text(p, stage.name, 23, 363, 30, deep, 'left', 144, true)
-  text(p, countLabel(scores.total), 618, 363, 14, deep, 'right', 138)
+  text(p, countLabel(scores.growth, 'growth point'), 618, 363, 14, deep, 'right', 138)
 }

@@ -57,7 +57,7 @@ export function farms(
     let best: Field | undefined,
       score = -Infinity
     const crop = crops[i]
-    const aim = i === 0 && scores.total >= 40 ? 15 : rng.int(10, 13)
+    const aim = i === 0 && scores.active >= 40 ? 15 : rng.int(10, 13)
     for (const { x, y } of plots) {
       if (!fits(x, y, 7)) continue
       let r = 7

@@ -281,6 +281,55 @@ async function reducedEmbed(page) {
   }
 }
 
+async function picker(page) {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(base + '?example=legacy&theme=neon')
+  const map = page.locator('.map canvas')
+  await map.waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForFunction(
+    () => document.querySelector('.map canvas').getBoundingClientRect().width === 1120,
+  )
+  const bounds = await map.boundingBox()
+  assert.equal(bounds.height, 604)
+  const header = await page.locator('.theme-switch').boundingBox()
+  const dock = await page.locator('.dock').boundingBox()
+  assert.ok(bounds.y >= header.y + header.height + 3)
+  assert.ok(dock.y >= bounds.y + bounds.height)
+  const picker = page.locator('.selection')
+  await picker.click()
+  const option = (name) => page.locator('.examples button').filter({ hasText: name })
+  assert.equal(await page.locator('.examples button').count(), 12)
+  assert.match(await option('Release day').innerText(), /10 pts/)
+  assert.match(await option('Every Friday').innerText(), /990 pts/)
+  await option('Release day').click()
+  await page.locator('.chronicle-open').filter({ hasText: 'Homestead' }).waitFor()
+  assert.equal(await page.locator('.stat b').first().innerText(), '20,000')
+  await picker.click()
+  await page.waitForFunction(() => {
+    const tiles = Array.from(document.querySelectorAll('.examples canvas'))
+    return (
+      tiles.length === 12 &&
+      tiles.every((c) =>
+        c
+          .getContext('2d')
+          .getImageData(0, 0, c.width, c.height)
+          .data.some((v) => v),
+      )
+    )
+  })
+  const thumbnails = await page
+    .locator('.examples canvas')
+    .evaluateAll((list) => list.map((c) => c.toDataURL()))
+  assert.equal(new Set(thumbnails).size, 12)
+  await option('Every Friday').click()
+  await page.locator('.chronicle-open').filter({ hasText: 'Township' }).click()
+  await page.getByRole('button', { name: /^Collection/ }).click()
+  await button(page, 'Find Mecha dragon on the map').click()
+  assert.equal(await page.locator('.note-title strong').innerText(), 'Mecha dragon')
+  assert.equal(new URL(page.url()).searchParams.get('theme'), 'neon')
+}
+
 async function switchSkins(page) {
   await page.goto(base + '?example=steady&theme=sakura')
   const selected = page.locator('.theme-switch button[aria-pressed=true]')
@@ -420,6 +469,10 @@ for (const engine of [chromium, webkit]) {
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
+    await check(
+      'fit 2× on a laptop and compare a single burst with every Friday in the picker',
+      picker,
+    )
     await check('keep zoom, selected trophy, date and active day when switching skins', switchSkins)
     await check(
       'change theme during a lookup and reopen a themed file without refetching',

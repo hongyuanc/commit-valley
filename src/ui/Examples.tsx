@@ -1,4 +1,5 @@
 import type { Theme } from '../world/themes'
+import { progression } from '../world/progression'
 import { useTheme } from './Theme'
 import { Fragment, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { CheckIcon, UploadIcon } from '@primer/octicons-react'
@@ -11,46 +12,62 @@ import { surface } from '../render/pixels'
 import { Modal } from './Modal'
 import { countLabel } from './landmarks'
 
-// Generate a thumbnail once per example. Keep only the small canvas, so
-// opening the picker doesn't retain every full scene.
-const previews = new Map<string, { image: HTMLCanvasElement; stage: string; total: number }>()
-function preview(id: Example, theme: Theme) {
-  const key = theme + ':' + id
-  const ready = previews.get(key)
-  if (ready) return ready
+// Keep the calendar and caption common to all three skins. The picker
+// retains the small rasters, never the full generated worlds.
+function summary(id: Example) {
   const { data } = sample(id)
-  const world = generate(data, data.history, theme)
-  const tile = surface()
-  makeScene(world).draw(tile, 1.5)
-  const p = surface(280, 151)
-  p.drawImage(tile.canvas, 0, 0, 280, 151)
-  const item = {
-    image: p.canvas,
-    stage: world.progress.stage.name,
-    total: world.progress.scores.total,
+  const { stage, scores } = progression(data.history)
+  return {
+    data,
+    stage: stage.name,
+    growth: scores.growth,
+    total: scores.total,
+    pictures: new Map<Theme, HTMLCanvasElement>(),
   }
-  previews.set(key, item)
-  return item
+}
+const menu = new Map<Example, ReturnType<typeof summary>>()
+function example(id: Example) {
+  const cached = menu.get(id)
+  if (cached) return cached
+  const fresh = summary(id)
+  menu.set(id, fresh)
+  return fresh
 }
 
-function Thumbnail({ id }: { id: Example }) {
+// Painting a dozen worlds in the first frame can stall the dialog for
+// half a second. Let the user select a world as soon as the labels appear.
+function usePreviews() {
   const theme = useTheme()
-  const ref = useRef<HTMLCanvasElement>(null)
-  const [caption, setCaption] = useState('')
+  const slots = useRef(new Map<Example, HTMLCanvasElement>())
   useLayoutEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const { image, stage, total } = preview(id, theme)
-      ref.current!.getContext('2d')!.drawImage(image, 0, 0)
-      setCaption(stage + ' · ' + total.toLocaleString('en-US'))
-    })
+    const pending: (() => void)[] = []
+    for (const [id, canvas] of slots.current) {
+      const { data, pictures } = example(id)
+      const saved = pictures.get(theme)
+      const pen = canvas.getContext('2d')!
+      pen.imageSmoothingEnabled = false
+      if (saved) {
+        pen.drawImage(saved, 0, 0)
+        continue
+      }
+      pending.push(() => {
+        const tile = surface()
+        makeScene(generate(data, data.history, theme)).draw(tile, 1.5)
+        const stamp = surface(canvas.width, canvas.height)
+        stamp.drawImage(tile.canvas, 0, 0, canvas.width, canvas.height)
+        pictures.set(theme, stamp.canvas)
+        pen.drawImage(stamp.canvas, 0, 0)
+      })
+    }
+    let frame = 0
+    function paint() {
+      pending.shift()?.()
+      if (pending.length) frame = requestAnimationFrame(paint)
+    }
+    if (pending.length) frame = requestAnimationFrame(paint)
     return () => cancelAnimationFrame(frame)
-  }, [id, theme])
-  return (
-    <>
-      <canvas aria-hidden="true" ref={ref} width={280} height={151}></canvas>
-      <small>{caption}</small>
-    </>
-  )
+  }, [theme])
+  return slots
 }
 
 export function Examples({
@@ -62,6 +79,7 @@ export function Examples({
   pick: (value: WorldSelection, theme?: Theme) => void
   close: () => void
 }) {
+  const slots = usePreviews()
   const [error, setError] = useState('')
   const [fallback, showPaste] = useState(false)
   const pasted = useRef<HTMLTextAreaElement>(null)
@@ -120,30 +138,48 @@ export function Examples({
       )}
       <section>
         <h3>Example worlds</h3>
-        <p>Fictional contribution histories, available offline.</p>
+        <p>Offline examples use fictional calendars. Active days, weeks and months earn points.</p>
         <div className="examples">
-          {examples.map((e) => (
-            <Fragment key={e.id}>
-              {e.id === 'single' && (
-                <div className="matched">
-                  <h3>Time in the valley</h3>
-                  <p>Compare 20,000 on one day with one contribution every Friday.</p>
-                </div>
-              )}
-              {e.id === 'grove' && (
-                <div className="matched">
-                  <h3>Two valleys, 1,500 contributions each</h3>
-                  <p>Compare 250 active days with 65 days of sprints.</p>
-                </div>
-              )}
-              <button aria-pressed={current.example === e.id} onClick={() => pick(sample(e.id))}>
-                <strong>{e.name}</strong>
-                <Thumbnail id={e.id} />
-                <span className="sr-only">{e.description}</span>
-                {current.example === e.id && <CheckIcon size={18} />}
-              </button>
-            </Fragment>
-          ))}
+          {examples.map((e) => {
+            const { stage, growth, total } = example(e.id)
+            return (
+              <Fragment key={e.id}>
+                {e.id === 'single' && (
+                  <div className="matched">
+                    <h3>Time in the valley</h3>
+                    <p>Compare 20,000 on one day with one contribution every Friday.</p>
+                  </div>
+                )}
+                {e.id === 'grove' && (
+                  <div className="matched">
+                    <h3>Two valleys, 1,500 contributions each</h3>
+                    <p>Compare 250 active days with 65 days of sprints.</p>
+                  </div>
+                )}
+                <button aria-pressed={current.example === e.id} onClick={() => pick(sample(e.id))}>
+                  <strong>{e.name}</strong>
+                  <canvas
+                    aria-hidden="true"
+                    ref={(node) => {
+                      if (node) slots.current.set(e.id, node)
+                      else slots.current.delete(e.id)
+                    }}
+                    width={280}
+                    height={151}
+                  />
+                  <small>
+                    {stage}
+                    <br />
+                    {growth.toLocaleString('en-US')} pts
+                  </small>
+                  <span className="sr-only">
+                    {e.description} · {countLabel(total)}
+                  </span>
+                  {current.example === e.id && <CheckIcon size={18} />}
+                </button>
+              </Fragment>
+            )
+          })}
         </div>
       </section>
       <input

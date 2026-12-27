@@ -116,6 +116,23 @@ header form {
     width: 100%;
   }
 }
+@media (min-width: 1240px) and (min-height: 720px) and (max-height: 764px) {
+  .theme-switch {
+    padding-block: 2px 4px;
+  }
+  .theme-switch button {
+    padding-block: 2px;
+    min-height: 34px;
+  }
+  header .paper {
+    box-shadow:
+      inset 0 -3px var(--rim),
+      0 3px var(--shadow);
+  }
+  .app:not(.focus) .world-view {
+    margin-top: 4px;
+  }
+}
 @media (max-width: 539px) and (max-height: 740px) {
   .theme-switch {
     margin-top: 10px;

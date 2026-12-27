@@ -156,14 +156,19 @@
     padding-block: 7px;
   }
   .dock {
-    padding-block: 3px 5px;
+    padding-block: 2px 4px;
   }
   .dock .selection,
   .dock .chronicle-open {
     padding-block: 1px;
   }
   .dock .chronicle-open {
-    min-height: 40px;
+    min-height: 36px;
+    line-height: 1.08;
+  }
+  .dock .crest {
+    height: 34px;
+    width: auto;
   }
   .dock .mini {
     width: 38px;
@@ -227,7 +232,8 @@
 /* On tall screens the controls sit below the image, within reach of either thumb. */
 @media (max-width: 800px), (orientation: portrait) {
   .world-view {
-    margin: 6px 0 0;
+    /* Keep the seven-pixel panel shadow outside the clipping area. */
+    margin: 10px 0 0;
   }
   .viewport {
     bottom: 54px;
@@ -443,7 +449,10 @@
 }
 @media (max-width: 539px) and (max-height: 640px) {
   .brand p {
-    margin-block: 6px 11px;
+    display: none;
+  }
+  .brand {
+    margin-bottom: 14px;
   }
   footer {
     padding-block: 13px;
@@ -513,7 +522,7 @@
     gap: 6px;
   }
   .world-view {
-    margin: 3px 0;
+    margin: 6px 0 3px;
   }
   .viewport {
     bottom: 0;

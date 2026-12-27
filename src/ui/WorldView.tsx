@@ -178,7 +178,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   const reserve = compact
     ? 116
     : size.width > 800 && landscape
-      ? 118 + Math.max(0, size.width - 1175) * 0.14
+      ? 120 + Math.max(0, size.width - 1240) * 0.14
       : 0
   const available = size.width - reserve
   const stage = world.progress.stage.level

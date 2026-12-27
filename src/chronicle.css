@@ -403,7 +403,7 @@
 .examples button {
   display: grid;
   grid-template-columns: 42% minmax(0, 1fr);
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto 1fr;
   align-items: end;
   column-gap: 8px;
   row-gap: 0;
@@ -424,6 +424,8 @@
 .examples button small {
   align-self: start;
   font-weight: 750;
+  line-height: 1.24;
+  margin-top: 1px;
 }
 .examples button > svg {
   position: absolute;

@@ -2,95 +2,110 @@
 
 **Grow a little world, one commit at a time.**
 
-Turn a year of GitHub contributions into a living pixel-art village. Follow a villager across the mill bridge, find the stretch of work that built the castle, then take the whole valley home to your README.
+Seven days in a row build a bridge. Fifty active days set a windmill turning. Come back after a quiet month and your little hilltop castle will still be there.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/example/commit-valley.png">
-  <img src="./docs/example/commit-valley.gif" alt="A hilltop castle above a village, a spinning windmill, a duck pond and a river tumbling over the edge of a floating meadow">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/example/commit-valley-evolution-still.png">
+  <img src="./docs/example/commit-valley-evolution.gif" alt="A campsite grows into a riverside kingdom with a red-roofed keep, a working mill and a waterfall">
 </picture>
 
-**Steady builder** · 1,386 contributions · 251 active days · 26-day streak
+**Steady builder** · 1,386 contributions · 251 active days · 26-day streak · [See all six downloads](./docs/example/README.md)
 
-[Desktop](./docs/images/viewer.png) · [Phone](./docs/images/mobile.png) · [Try the README example](./docs/example/README.md) · [Making the artwork](./docs/art.md)
+Commit Valley turns GitHub contribution calendars into animated pixel-art villages. Run it locally, look up a username and take the village home to your README. There are no chores to do in the app. Your work on GitHub shapes the land.
+
+[Desktop](./docs/images/viewer.png) · [Phone](./docs/images/mobile.png) · [Valley Chronicle](./docs/images/journal.png) · [Art notes](./docs/art.md)
 
 ## Grow your first valley
 
-Use Node.js 22.13 or newer and npm. Run these commands from the project root.
+Use Node.js 22.13 or newer and npm. From the project root, run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [127.0.0.1:5173](http://127.0.0.1:5173/) or the address Vite prints. The example is ready as soon as the page opens.
+Open [Commit Valley on your computer](http://127.0.0.1:5173/) or the loopback address Vite prints. The first village and all ten fictional examples work without a token or a network connection once dependencies are installed.
 
-1. **Select the castle.** Move along the green strip to see the contribution count for each day.
-2. **Make it yours.** Enter a public GitHub username and choose **Generate**. Or open **Steady builder** at the bottom to switch between five fictional calendars. All five work locally without internet access or credentials once the dependencies are installed.
-3. **Explore.** Drag to pan, scroll or pinch to zoom, and use **Focus view** for an unobstructed look around. With the map focused, use arrow keys to pan, `+` and `-` to zoom and `0` to reset. Tab to a landmark, press Enter, then Tab to explore its days with the arrow keys.
-4. **Export** the full scene as an animation or a still. The app starts paused and defaults to PNG when your device requests reduced motion.
+1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
+2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
+3. **Watch it grow** in the Chronicle. Pause on a new island or scrub back to your first recorded workday.
+4. **Export** a village, a framed card or a replay. The preview and download include the whole landscape at any camera position.
 
-## A year in Meadow
+Drag or use the arrow keys to pan. Pinch, scroll or use `+` and `−` to zoom. With the map focused, `1` shows one device pixel per artwork pixel and `0` restores the overview. The viewer starts paused if you prefer reduced motion.
 
-These screenshots come from the four other built-in examples. The names open each one on the default local server.
+## A place that remembers
 
-| [Newcomer](http://127.0.0.1:5173/?example=new)                                                        | [Casual coder](http://127.0.0.1:5173/?example=casual)                                  |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| ![A treehouse, a small crop of wheat and sheep in open pasture](./docs/images/new.png)                | ![A chapel, windmill and cottages along a path by the river](./docs/images/casual.png) |
-| **7 contributions** over 4 days. A treehouse watches over the flock.                                  | **163 contributions** over 50 days. A little farming village gathers around a chapel.  |
-| **[Power coder](http://127.0.0.1:5173/?example=busy)**                                                | **[Sprint wizard](http://127.0.0.1:5173/?example=bursts)**                             |
-| ![A fortified settlement with teal rooftops, planted fields and busy streets](./docs/images/busy.png) | ![An observatory looks out over golden woodland and a lake](./docs/images/bursts.png)  |
-| **6,562 contributions** over 360 days. Broad roads link the castle, market and workshops.             | **1,427 contributions** over 49 days. A telescope peeks above the trees.               |
+![Six villages from a seven-contribution campsite to a mountain empire](./docs/images/stages.png)
 
-### What grows where
+| Contributions | Territory  | Try a local example                                                                               |
+| ------------: | ---------- | ------------------------------------------------------------------------------------------------- |
+|             0 | Homestead  | [Newcomer](http://127.0.0.1:5173/?example=new) · a clearing and a campfire                        |
+|            25 | Settlement | [Hobbyist](http://127.0.0.1:5173/?example=hobby) · a garden across the gap                        |
+|           100 | Village    | [Casual coder](http://127.0.0.1:5173/?example=casual) · a market by the lake                      |
+|           500 | Town       | [Weekend maker](http://127.0.0.1:5173/?example=market) · a square and a castle under construction |
+|         1,000 | Kingdom    | [Steady builder](http://127.0.0.1:5173/?example=steady) · a harbor below the falls                |
+|         2,500 | Empire     | [Power coder](http://127.0.0.1:5173/?example=busy) · an airship and a dragon above the peaks      |
 
-The generator uses the latest **365 days** in the calendar GitHub returns. It counts contributions, including activity beyond commits. Each username sets the shape of the land, the course of the river and a local color palette. The same username, dated counts, theme and generator version reproduce the same world.
+Total recorded contributions expand the territory. **22 achievements** give it character. A 30-day streak turns the timber bridge to stone. A day with 50 contributions unlocks a telescope. The hilltop castle needs both 1,000 contributions and 100 active days. Open the Chronicle to find your next goal or locate what you earned on the map.
 
-- **Each day** scatters grass or flowers near its landmark. A quiet year leaves more room for woodland and grazing sheep. A long break widens the pond.
-- **Thirteen stretches of time** each get a landmark. Twelve span four weeks and the last includes one extra day. The busiest stretch gets the hilltop. Others help choose what grows along the roads.
-- **Streaks and bursts** tell different stories. A 20-day streak widens the main road. A burst of 35 or more contributions in one day can reveal an observatory in a year with fewer than 100 active days.
-- **The hilltop** can hold old ruins, a treehouse, a chapel, a guild hall, an observatory or a castle. A castle takes at least 1,000 contributions across at least 110 active days.
+### Two ways to reach 1,500
 
-Compare [Steady builder](http://127.0.0.1:5173/?example=steady) with [Sprint wizard](http://127.0.0.1:5173/?example=bursts). The year with the observatory has 41 more contributions spread across 202 fewer active days.
+![A forest with a stone bridge and a lakeside settlement with a timber crossing and observatory](./docs/images/pair.png)
 
-## Put a valley in your GitHub README
+[Garden keeper](http://127.0.0.1:5173/?example=grove) earned the castle and stone bridge. [Stargazer](http://127.0.0.1:5173/?example=stargazer) had bigger days and earned the observatory. Try [Sprint wizard](http://127.0.0.1:5173/?example=bursts) for five short bursts of work, or [Old timer](http://127.0.0.1:5173/?example=legacy) for a tree that takes ten active years to grow.
 
-Choose **Export → GIF → Download GIF**, then **Copy Markdown**. Place `commit-valley.gif` beside your `README.md`, paste this line and commit both files together.
+<details>
+<summary>One calendar in six regions of Meadow</summary>
+
+![The same 1,386 contributions on a river, in a trading town and forest, beside a lake, across islands and in the mountains](./docs/images/regions.png)
+
+The username sets the region, orientation, crest, name and palette. This comparison uses six fictional handles with the same Steady builder calendar. For a fixed generator version, the same handle, record and recent calendar reproduce the same world.
+
+</details>
+
+### The record and the season
+
+**The record** keeps the highest count seen for each date. Repeated lookups and overlapping years count a date once. Gaps break streaks. Territory and achievements stay with the record. Upgrades can replace earlier buildings on the map. The Chronicle keeps their dates.
+
+**The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
+
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data.
+
+## Put your valley in a README
+
+Choose **Export**, download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. For example, **Evolution** produces
 
 ```markdown
-![My Commit Valley](./commit-valley.gif)
+![How my Commit Valley grew](./commit-valley-evolution.gif)
 ```
 
-GitHub resolves [relative image paths](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) from the README. See the [working example](./docs/example/README.md) for all three formats.
+| Style           | Downloads                                                                                                                   | Contents                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Pure World      | [GIF](./docs/example/commit-valley.gif) · [PNG](./docs/example/commit-valley.png) · [SVG](./docs/example/commit-valley.svg) | An animated sky or a transparent cutout                                   |
+| Adventurer Card | [GIF](./docs/example/commit-valley-card.gif) · [PNG](./docs/example/commit-valley-card.png)                                 | Your crest, handle, village, statistics and discoveries                   |
+| Evolution       | [GIF](./docs/example/commit-valley-evolution.gif)                                                                           | A 12-second replay of actual recorded dates, ending in the living village |
 
-| Download                                | Dimensions | Best for                                                                           |
-| --------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| [GIF](./docs/example/commit-valley.gif) | 1280 × 720 | An animated README with the morning sky and a 12-second loop                       |
-| [PNG](./docs/example/commit-valley.png) | 1680 × 906 | A transparent still of the first frame                                             |
-| [SVG](./docs/example/commit-valley.svg) | 1120 × 604 | Transparent, scalable pixel art with native stepped animation and a still fallback |
-
-The browser renders the entire valley at export time, regardless of your zoom. Each file is a self-contained snapshot. Replace it and commit again to update your picture. GitHub's [file viewer](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files) has limits on SVG animation. Use GIF for motion on GitHub or PNG for a guaranteed still.
+For motion-sensitive readers, select **Include a still for reduced motion (ZIP)**. Extract the two images alongside your README and paste the content of `embed.md`. The [working example](./docs/example/README.md) uses this option. GIF works well for motion. PNG always stays still. Some viewers show only the first frame of an animated SVG.
 
 ## Local development
 
-React and TypeScript handle interaction. A small Vite plugin reads calendars. A seeded generator builds the world, and one Canvas renderer draws both the live view and the frames for every export.
-
 ```sh
+npm run typecheck
 npm test
-npm run format:check
 npm run build
+npm run format:check
 npm run preview
 ```
 
-The build includes type checking. Use `npm run typecheck` to run it separately. Both local servers provide `GET /api/calendar?username=octocat`. Serving `dist/` alone only provides the client.
+Both Vite servers include the calendar API. Serving `dist/` alone supports examples and files but cannot fetch a username. See the [development guide](./docs/development.md) for browser tests, calendar formats and generation rules.
 
-### GitHub access and limits
+### Limits and privacy
 
-- **Public mode** needs no token. The server reads GitHub’s public contribution calendar. GitHub can change the page markup, limit requests or withhold activity. Failed lookups leave your last world in view.
-- **Optional GraphQL mode** uses the [contribution calendar API](https://docs.github.com/en/graphql/reference/users). Set `COMMIT_VALLEY_GITHUB_TOKEN` in an ignored `.env.local` file and restart Vite. Keep the token server-side and the server on loopback. Never use a `VITE_` prefix. Visibility and daily counts may differ between sources.
-- The local server keeps up to 128 successful results in memory for 15 minutes. It returns the username, dates and counts. There is no database, visitor login, hosted image URL or automatic refresh.
-
-See the [development guide](./docs/development.md) for the code layout and browser checks, and [AGENTS.md](./AGENTS.md) for project conventions.
+- The default server reads the public GitHub contribution graph. Changes in GitHub's markup, rate limits or visibility settings can affect results. Counts follow the calendar and can include activity beyond commits. [GitHub's contribution guide](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/viewing-contributions-on-your-profile)
+- For the optional [GraphQL calendar](https://docs.github.com/en/graphql/reference/users), put `COMMIT_VALLEY_GITHUB_TOKEN` in an ignored `.env.local` and restart Vite. Keep the server on loopback. Keep credentials out of `VITE_` variables, files you share and browser code. Review which counts are visible before sharing a snapshot.
+- The first lookup covers 365 days. Earlier activity must be added from History. Counts in your saved record can exceed current public counts after corrections. The world picker identifies examples, live GitHub results, saved records and imports.
+- An address like [`?user=octocat`](http://127.0.0.1:5173/?user=octocat) starts a lookup on a running local server. It does not transfer your history. Downloaded pictures are self-contained snapshots. Refreshing a README means exporting and committing a new file.
 
 ## Next in the valley
 
-Meadow is the first and only theme. The next ideas are an opt-in way to refresh a README image, a view of earlier years and more regional landmarks. [Follow the roadmap](./ROADMAP.md).
+Try it on a real profile, compare how different histories feel and test touch controls on physical phones. An opt-in image refresh and a hosted generator are future decisions. See the [roadmap](./ROADMAP.md).

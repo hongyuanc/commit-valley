@@ -1,20 +1,47 @@
 # Making Meadow
 
-[The atlas](../src/art/meadow.png) is the editable, native pixel master. It packs the [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Keep alpha binary and the image lossless. All coordinates use the top left of a source rectangle. The world positions each sprite by its bottom center.
+Start with a path, a patch of grass and a place to put the door. From above, a player should recognize a building by its roof before they pick out a window. Keep a little breathing room between the market, farms and trees.
 
-The source drawings were made for this project with the built-in OpenAI image generator. Landmarks and woodland use the first sheet as their visual reference. The tool did not expose a model ID or a price estimate. Each drawing was cropped to its silhouette, sampled at game resolution with an alpha-weighted filter, mapped onto a shared palette, and given a darkened edge. The village favicon is an enlargement of the cottage.
+[![A campfire and a canvas tent in a small meadow](./images/new.png)](./images/new.png)
 
-## From a sheet to a village
+## The size of a village
 
-The [renderer](../src/render/scene.ts) draws a 560 × 302 transparent scene. The cliffs, river, waterfall, planted rows, timber bridge and paths are drawn in code. The [local palettes](../src/render/colors.ts) shift foliage, flags, slate and water together. Stone, skin and timber stay consistent. Sort each sprite by the point where it touches the ground. A walker behind a roof should disappear until they reach the other side.
+The mill has turning sails, the forge a single warm opening and the inn a red roof. The hilltop keep has a gate, a low tower and one flag. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse.
 
-The animation runs at 12 frames per second over 12 seconds. Each pose depends only on the scene and the time in the loop. At the bridge, the walk follows the arch and the front rail covers the walkers’ feet. The windmill sails are redrawn on the pixel grid to keep the ribs solid as they turn. The sheep lower their heads, the flags ripple, and ducklings follow the leader around the pond.
+| A lakeside village                                                          | An island colony                                                          |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![The path follows the water around a fishing village](./images/casual.png) | ![Rope bridges link three hills and a little harbor](./images/bursts.png) |
 
-[SVG export](../src/export/svg.ts) draws the same scene in two passes. Static scenery masks the moving pixels behind it. The exporter groups horizontal runs of identical color, traces each group as a path and animates only the paths that change. A complete first frame keeps the image usable in a still viewer.
+![A small keep and a stone bridge below a mountain ridge](./images/busy.png)
 
-## Source drawings
+## Native art
 
-These prompts document the source direction. Rendering the app only needs the checked-in pixels. No model or image API is part of world generation.
+The editable raster masters live in [meadow.png](../src/art/meadow.png), [landmarks.png](../src/art/landmarks.png), [rewards.png](../src/art/rewards.png) and [flight.png](../src/art/flight.png). Keep the sheets lossless. The first three pack [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Flight holds the four wing poses. Use the bottom center of each rectangle for its ground anchor.
+
+1. Draw on the native grid with fully opaque or transparent sprite pixels. Keep the highlight on the upper left, chromatic outlines and cooler shadows. Use 2:1 diagonals on the ground. Check the silhouette against both grass and sky.
+2. Update the atlas rectangle and any sockets for flags, turning wheels, lights or smoke. A new building also needs a wall height in [the measurement script](../scripts/footprints.ts). Exclude eaves and antennae from the wall base.
+3. Run `npm run art:measure`. This checks alpha on all four sheets and rewrites [the foundation contours](../src/art/foundations.ts). Commit those contours alongside any changed artwork. Run `npm test` and check the production preview.
+4. Inspect both orientations and the edge of the narrowest island at **1:1** and at a larger zoom. A roof may project over water or sky. The entire wall base needs turf beneath it. Check a busy and a quiet example. Use the Export slider to inspect individual frames, then play the loop at normal speed.
+
+## Where the pixels meet
+
+The [renderer](../src/render/scene.ts) composites the world at **560 × 302**. Each cell holds one final RGBA value. The [local palettes](../src/render/colors.ts) shift related color ramps together. The shadows, smoke and light use deliberate opacity on this same grid. The scene is independent of screen size and browser zoom.
+
+[Placement](../src/world/foundations.ts) checks every column at the foot of the wall, including the far corners. Fixed plots get a bank shaped to support the full base before neighboring lots are placed. [Shadows](../src/render/shadows.ts) follow that contour, start dark and extend a few steps down and right. Clipping keeps shade off the sky. Sort by ground contact to hide a walker passing behind a building.
+
+[Bridge geometry](../src/world/bridges.ts) projects a perpendicular in ground space. Both rails, the deck, walking feet and the Chronicle pin follow a single curve. Fill every column between the rails and finish the deck on solid ground at both ends. [Rails](../src/render/bridges.ts) pass in front of a walker's feet and behind nearer rooftops.
+
+The [camera](../src/ui/Camera.ts) chooses whole device-pixel scales for the artwork whenever it fits. **1:1** displays each grid cell on one device pixel. The smallest overview can discard samples when a screen is narrower than the scene. Use the native control for inspection. Other image viewers can resize a downloaded picture independently.
+
+## Motion and export
+
+The loop has 144 poses over 12 seconds. The windmill sails are drawn on the grid, the sheep graze and the dragon changes wing pose along its path. Every pose depends on scene data and loop time. The PNG cutout repeats each native pixel in a 3 × 3 block. GIF uses a limited palette. [SVG](../src/export/svg.ts) splits scenery and movement, masks hidden details, traces runs of identical color and animates changing paths. It includes a complete first frame.
+
+## Art provenance
+
+The early source drawings were made for this project with the built-in OpenAI image generator. It did not expose a model ID or a price estimate. The initial drawings were cropped, sampled to game resolution, mapped onto a coordinated palette and given darkened edges. The current keep, citadel, observatory, lighthouse, clock hall, forge and boathouse were drawn directly on the native grid during a later simplification pass. Terrain, roads, crops, bridges, shading and much of the motion are drawn in code.
+
+The source prompts below document the exploration, including discarded large palaces. Use the checked-in village and the proportions above as the reference for future work. No image service is involved at runtime.
 
 ## Buildings
 
@@ -64,3 +91,47 @@ All nine separately visible within frame. No overlaid artifacts or excess clutte
 The [portrait sky](../src/art/phone.png) uses the horizontal sky as its reference. It is a 240 × 512 indexed plate.
 
 Use case: stylized-concept. Using the supplied sky as style and color palette reference, create a matching PORTRAIT TALL PHONE wallpaper, aspect 1:2.15. The SKY ONLY in an elegant 16-bit pixel art cozy game. Pure empty sky, softly graded from the same beautiful light blue at top through airy robin's egg to pale luminous icy cyan at the bottom. Very restrained framing with a few groups of stepped hand pixelled CUMULUS CLOUDS in pastel warm white with pale cyan bases, intruding from left and right into the frame. Clouds are biggest near the bottom 18%, and one or two soft white fluffy formations near the top quarter on left & right edges. A few small elegant horizontal streaks of thin feathery white pixel wisps. The central third across the whole image is to be left as clean empty sky for our own app's scenery. No land, no scenery, no text, no objects, no UI, no logo, no birds or sun. Calm warm late morning. Bold graphic intentional square pixel CLUSTERS as if a low resolution pixel-art game background at 200 pixels wide, no antialiased lines, no hyperdetail. Essential to make the clouds look fluffy without becoming busy. Maintain authentic pixel art.
+
+## Regional landmarks
+
+Use case: stylized-concept. The reference is our own original Commit Valley pixel art atlas. Match the existing art, especially the blue castle and observatory. Make ONE companion SQUARE sprite sheet of EXACTLY FOUR NEW, distinct and equally glorious architectural centerpieces for the same cozy medieval isometric village game. Arrange 2 by 2, one centered in each invisible square. Completely separate sprites with wide TRANSPARENT gutters and TRANSPARENT outside padding. Each of the FOUR landmarks is a freestanding structure CUT OUT at its foundation, no base, no tile, no terrain, no water, no cast shadow, no smoke, no people, no surrounding scenery. Each one works on its own. No text or grid lines. Show each in full.
+Render as if each sprite is an enlarged 80x86 pixel 16-bit game piece. Gorgeous hand-clustered pixel art. Crisp stepped pixels, chunky deep plum colored outlines, broad clean color blocks. Minimal tiny detail, very legible silhouettes. Bright warm sun from upper left, cooler dark purplish right sides, sunny golden edges. Isometric 2:1 view looking down 30 degrees showing roofs and side planes. NO smooth 3D, no gradients or antialias.
+TOP LEFT: Enchanted ROYAL OAK treehouse palace. An enormous fairy tale ancient oak, beautifully knotted huge trunk with a glowing round arched oak door and a little staircase at its base. THREE whimsical white plaster and rich timber treehouses with steep scarlet tile roofs and gold finials nestling in and rising above the bright green chunky tiered foliage canopy, connected by wooden balconies and rope ladder. A single spectacular cohesive giant living tree palace, sunny yellow-green and teal.
+TOP RIGHT: Grand merchant CLOCK HALL. Tall distinguished Renaissance medieval guild palace, a high central clock tower with one BIG visible round gold clock face and ornate steep teal spire. Rich brick red steep gabled roof wings, ivory plaster with dark half-timbering and golden trim. Open arched arcade with little striped red and cream awnings. Large square footprint.
+BOTTOM LEFT: Coastal LIGHTHOUSE. Bold single tall round well-proportioned ivory lighthouse tower with two bold wide red horizontal stripes, gallery railing and a very bright golden lantern under a red pointy cupola. Attached cozy blue slate gabled keeper's cottage and arched oak door at the base. No rocks or ground.
+BOTTOM RIGHT: The SKY PALACE, a majestic whimsical airy palace with three curvy turquoise onion domes of various heights, a very high main pointed dome decorated with a gold star at the top, pale stone arcaded open balconies with golden railings and an arched portal. No wings, no clouds, no base. A romantic palace of the air.
+All four are equally lovingly designed. No flags or banners, these will be added later. Make only these four new designs, in a cohesive 2x2 transparent sheet.
+
+## Regional camera study
+
+Precise camera-angle correction for a transparent pixel art game sprite sheet. Reference 1 (oak, clock hall, lighthouse and sky palace) is the sheet to edit. Preserve all four exact designs, color schemes, dark outlines, order, their 2 by 2 grid and transparent backgrounds. ONLY CHANGE THE VIEW ANGLE of each building individually. Reference 2 (blue castle) is ONLY the exact orientation, lighting and projection guide.
+Rotate EACH building around its vertical axis to an angle of 45 degrees, so a CORNER of the building is pointing DIRECTLY TOWARDS the viewer, windows receding diagonally on the left and on the right faces, TWO FACADES are equally visible, front door facing viewer's LEFT. Then lift the camera UP to look DOWN from 32 degrees above! Each of the four miniature buildings must look like a three dimensional isometric game sprite with 2:1 DIAGONALS. Every foundation should form an isometric DIAMOND pointing toward us, with 2 to 1 pixel step slopes, each building has side walls, fully modelled roof, a clear sunlit left facade and a strongly shaded right side, show the TOP of each as in second reference. Most important is turning the clock hall and palace, make both MUCH more isometric than input. Absolutely no front or flat elevations, avoid symmetry. No base, no ground, no tile, no cast shadows, no captions. Preserve all 4 freestanding buildings in full. Beautiful vibrant chunky 16-bit PIXEL ART for a cozy isometric village building game. SQUARE image with true transparent alpha, visible gutters of transparency between all four.
+
+## Rewards and airship
+
+Use case: stylized-concept. Produce ONE companion SQUARE sprite sheet of FOUR original glorious high-achievement rewards for this cozy medieval isometric village game. Image 1 (landmark sheet) is a style and angle reference only, our own original game art. Keep the same scale and viewing angle, dark plum stepped pixel outlines, toasted golden sunlight upper left, clear light and cool shadow planes, vibrant saturated colors and bright highlights. A tightly crafted 16-bit 72-pixel sprite for each of 4 items. Each is freestanding, fully isolated and separate in its own quadrant. Transparent background with real alpha. Arrange neatly in a 2x2 invisible grid with a FULL CLEAR GUTTER of transparency both horizontally and vertically. NO scenery, tile, no earth, no base platform, shadows, no text or frames. Each cutout tight against the foundation. No extra objects or people.
+Orthographic isometric game camera looking DOWN from above at 30 degrees, a corner facing the viewer, facade facing viewer's LEFT and side wall on right. Left facade lit, right side cool shadow, lots of roof visible. 2:1 diagonals. Bold clean pixel clusters. Avoid realism, smooth surfaces and anti-aliasing.
+TOP LEFT: Imperial CITADEL. Very imposing magnificent fantastical fortress, a massive tiered sunlit ivory stone stronghold with a high central tower crowned with a large golden star and golden conical roof with gold and deep amethyst violet tiled stripes, four shorter turret spires with deep purple conical roofs and golden trim on the corners, beautiful ruby banners, a high arched gateway. Readable magically regal silhouette.
+TOP RIGHT: Grand industrial FORGE. Strong squat fantasy medieval blacksmith guild workshop of dark timber, blocky charcoal stone, two tall brick chimneys without smoke. Bold copper pipework, large copper cog on the side, bright glowing orange open arched furnace projecting from the front. A dark slate roof with red trim. No people, no smoke.
+BOTTOM LEFT: An enormous ANCIENT WORLD TREE. An extremely beautiful broad majestic magical tree of life with a thick pale twisting trunk enclosing a glowing bright aqua diamond, deeply fluted roots, several great rounded clusters of luminous golden yellow and vivid orange autumn leaves, red raspberry shadows. NO buildings or structures in the tree. Show the tree alone, cropped at roots.
+BOTTOM RIGHT: A small whimsical fantasy AIRSHIP pointing to the LEFT. A plump horizontal oval classic zeppelin balloon with alternating rich crimson and cream vertical stripes and gold trim. An elegant small wooden boat-shaped flying gondola hangs directly below on very short ropes, with a brass propeller at rear, little gold lanterns and tiny scarlet tail fins. No lettering, no ground, entire airship visible including the balloon, beautiful strong silhouette.
+These are an iconic matching set of four medieval pixel sprites. No flags or flying particles. Transparent margins on all sides, no overlapping!
+
+## Campsite and workshops
+
+Create ONE SQUARE transparent PNG sprite sheet for our original cozy medieval pixel art floating village. Reference 1 is the style and camera guide only. EXACTLY FOUR isolated sprites in a regular 2 by 2 invisible grid, with wide clear transparent gutters. Match the existing art. Chunky 16-bit pixel art sprites at 44x48 native pixels enlarged, dark chromatic plum outlines, strong graphic clusters of color, strong golden upper left sunlight, cool right shadows. Cheerful, iconic, clear silhouettes. Each structure stands by itself. Tight cutout at its base. NO grass or ground, no water, no drawn shadows, no people, no text, no background. All fully within their quadrants.
+Camera looking DOWN from above 30 degrees, precise 2:1 isometric diagonals showing two sides of each building, door facing viewer left.
+TOP LEFT: A half-completed little castle turret under construction. An unfinished thick cylindrical white limestone tower with a crenelated top half built, dark arched entrance, wrapped with red-brown wooden scaffolding with crossbeams, wooden planks and a ladder. No roof. A small wooden lifting crane above the tower holding a single stone block from a rope.
+TOP RIGHT: A cutout of a medieval fortified harbor WATER GATE. A stocky walled, ivory stone gatehouse with two stout round towers with pointed blue slate roofs, arched brown gate between them. A short wooden pier sticks out of the gate toward lower left, 4 wood bollards, stacked barrels and a white rolled fishing net. No water.
+BOTTOM LEFT: Charming wanderer's CAMPSITE, a single inviting triangular pitched ivory canvas tent with a big open arched entrance, oak ridgepole, little red pennant, rope stakes and a little wooden travel chest next to it. NO fire, no smoke.
+BOTTOM RIGHT: A tiny original friendly flying DRAGON, facing LEFT in side view, little smiling snout, big bright eyes, rich red scales and little golden horns, warm buttery yellow tummy, a curled tail with small spade on the right, a pair of swept-back red and gold bat wings raised UP and back. Short hanging legs. The whole flying cute little character sharply readable in silhouette. No shadow. NO FIRE or particles.
+Give each object all its own comfortable transparent space. NO terrain or base, no gradient or painterly textures.
+
+## Dragon wing poses
+
+Edit the bottom-right sprite of the supplied original game sheet into an animation sheet for the same character. Discard all buildings. Show JUST that same tiny cute scarlet and golden yellow FLYING DRAGON facing LEFT, repeated exactly four times on one SQUARE transparent canvas. They are 4 FRAMES OF ONE WINGBEAT, a strict two by two evenly spaced grid. One complete profile view per quadrant, perfectly isolated on true transparent background with clear padding. Lock the snout, smiling face, horns, yellow belly, feet, body and curled tail in EXACTLY the same position and scale for all 4 frames, matching the proportions in the reference, classic pixel art sprites at 38px wide enlarged with bold consistent dark plum outlines. Do not change the camera. ALL characters are flying horizontally facing LEFT, legs tucked under them. All the same size. WINGS are the only things to change.
+TOP LEFT: wings swept UP high and extended above the creature's head, like the reference.
+TOP RIGHT: wings halfway up, pointing backward at 30 degree angle.
+BOTTOM LEFT: wings straight out, horizontally foreshortened in flight, nearly edge-on, as if seen from the side.
+BOTTOM RIGHT: wings extended completely DOWN below belly in a downstroke, tips pointing down, below the feet, near wing covering the hind leg, NO raised wings.
+A clear raise and lower flight animation, from fully up, to halfway up, to horizontal, to fully down. Prioritize dramatically different wing angles. Beautifully clear pixel clusters for a cozy handcrafted isometric fantasy village. High contrast light from upper left, the same warm ochre, red, orange and maroon as in the reference. No labels, grid lines, frames, text, smoke, scenery, fire or ground. No other objects, ONLY FOUR separate flying dragon sprites on genuine transparent alpha, all fully in frame.

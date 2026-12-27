@@ -1,23 +1,42 @@
 # A valley in a README
 
-These are three unmodified downloads of the **Steady builder** example. All three live beside this file, just as they would in a profile repository. The image below uses the exact Markdown from **Export → GIF → Copy Markdown**.
+These are the six unmodified downloads of **Steady builder**, a fictional calendar. The replay below uses the **Evolution** ZIP option. A browser with reduced motion enabled can show the finished village immediately.
 
-![My Commit Valley](./commit-valley.gif)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png">
+  <img src="./commit-valley-evolution.gif" alt="How my Commit Valley grew">
+</picture>
+
+## Use this in a profile
+
+1. [Run Commit Valley locally](../../README.md), look up your username and add any earlier years you want to include.
+2. Choose **Export → Evolution → Include a still for reduced motion (ZIP)**. Download and open the archive.
+3. Put both images beside your `README.md`. Paste the contents of `embed.md` into the README. Commit your images and README together.
+
+```html
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png" />
+  <img src="./commit-valley-evolution.gif" alt="How my Commit Valley grew" />
+</picture>
+```
+
+These files work without a server. To refresh the picture, replace the files with new downloads under the same names. If you move the images into a folder, update both relative paths.
+
+## Pure World
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley.png">
+  <img src="./commit-valley.gif" alt="My Commit Valley">
+</picture>
+
+The [GIF](./commit-valley.gif) runs for 12 seconds at 1280 × 720. The [transparent PNG](./commit-valley.png) captures the complete scene at 1680 × 906. If you only want one image, use the Markdown copied by the app.
 
 ```markdown
 ![My Commit Valley](./commit-valley.gif)
 ```
 
-## Try your own
-
-1. [Start Commit Valley locally](../../README.md) and generate a world.
-2. Choose **Export**, download the GIF, and copy the Markdown.
-3. Put `commit-valley.gif` beside the destination `README.md`. Paste the Markdown and preview it. Commit both files together.
-
-If your browser adds a number to the filename, rename it or update the path. A new download with the same name will refresh the picture after you commit it. The file is a snapshot. It requires no app, token or image service to display.
-
 <details>
-<summary>Compare the transparent PNG</summary>
+<summary>See the transparent cutout</summary>
 
 ![My Commit Valley](./commit-valley.png)
 
@@ -25,21 +44,35 @@ If your browser adds a number to the filename, rename it or update the path. A n
 ![My Commit Valley](./commit-valley.png)
 ```
 
-Choose PNG for a guaranteed still. It captures the full valley even when you are zoomed in.
-
 </details>
 
 <details>
-<summary>Compare the self-contained SVG</summary>
+<summary>Try the animated SVG</summary>
 
-![My Commit Valley](./commit-valley.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley.png">
+  <img src="./commit-valley.svg" alt="My Commit Valley">
+</picture>
 
 ```markdown
 ![My Commit Valley](./commit-valley.svg)
 ```
 
-Open the [SVG file](./commit-valley.svg) directly in a modern browser to see the stepped animation. The entire valley is drawn with native SVG paths. [Discrete animation](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/keyTimes) advances those paths through the loop. The first frame is visible without animation support. The file uses no scripts, fonts, bitmaps or network requests.
-
-GitHub documents limits on SVG animation in its [file viewer](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files). Embedding software also varies in how it handles animation and motion preferences. Use GIF when motion matters on GitHub.
+The [1120 × 604 SVG](./commit-valley.svg) uses colored paths and discrete animation. It contains no scripts, fonts, embedded bitmaps or external resources. A complete first frame remains visible when animation is unavailable. GitHub describes limitations in its [file viewer](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files). For readers who prefer reduced motion, use the paired embed. Standalone SVG and SVG inside an image element can behave differently.
 
 </details>
+
+## Adventurer Card
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-card.png">
+  <img src="./commit-valley-card.gif" alt="My Commit Valley adventurer card">
+</picture>
+
+[GIF](./commit-valley-card.gif) · [PNG](./commit-valley-card.png) · 1280 × 960
+
+```markdown
+![My Commit Valley adventurer card](./commit-valley-card.png)
+```
+
+The card includes the handle, world name and statistics. Check them before posting. The replay at the top of this page is [1280 × 768](./commit-valley-evolution.gif). The [finished village](./commit-valley-evolution-still.png) has the same dimensions.

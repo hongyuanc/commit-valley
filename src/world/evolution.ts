@@ -1,3 +1,4 @@
+import type { Highlight } from './discovery'
 import { shiftDay, YEAR, type Day } from '../data/calendar'
 import { generate } from './generate'
 import { castleWork } from './landmarks'
@@ -10,19 +11,20 @@ export interface Moment {
   total: number
   level: number
   rewards: Reward[]
+  highlight?: Highlight
 }
 
 const important: Reward[] = [
-  'castle',
   'citadel',
+  'castle',
   'dragon',
   'ancient',
   'airship',
-  'cottage',
   'mill',
   'observatory',
-  'bridge',
   'stone',
+  'bridge',
+  'cottage',
 ]
 
 /** Keep actual dates. Never spread a productive day across invented weeks.
@@ -50,7 +52,14 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
     if (count) active++
     const stage = territory(total)
     const construction = castleWork(total, active)
-    const moment = { index, date, total, level: stage.level, rewards: byDate.get(date) ?? [] }
+    const moment: Moment = {
+      index,
+      date,
+      total,
+      level: stage.level,
+      rewards: byDate.get(date) ?? [],
+    }
+    if (construction && !works) moment.highlight = 'scaffold'
     if (stage.level !== level || index === last || (construction && !works)) picked.push(moment)
     else if (total !== progress.scores.total) options.push(moment)
     works = construction
@@ -86,15 +95,20 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
     picked.push(...options.splice(choice, 1))
   }
   picked.sort((a, b) => a.index - b.index)
-  return picked.map((m, i) => ({
-    ...m,
-    rewards: catalog
+  return picked.map((m, i) => {
+    const rewards = catalog
       .filter(({ id }) => {
         const date = progress.earned[id]
         return date && date <= m.date && (!i || date > picked[i - 1].date)
       })
-      .map((g) => g.id),
-  }))
+      .map((g) => g.id)
+    // Name one discovery per scene. Prefer the exact day and avoid
+    // calling attention to a smaller version of an upgraded landmark.
+    const candidates = m.rewards.length ? m.rewards : rewards
+    const highlight =
+      m.highlight ?? important.find((id) => candidates.includes(id)) ?? candidates.at(-1)
+    return { ...m, rewards, highlight }
+  })
 }
 
 /** In an interim frame, unobserved calendar squares are empty. Only the

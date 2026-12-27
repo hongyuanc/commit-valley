@@ -1,5 +1,5 @@
 import skyUrl from '../art/morning.png'
-import { frames } from '../art/atlas'
+import { place } from '../world/discovery'
 import { FPS } from '../render/ambient'
 import { box, surface, type Pen } from '../render/pixels'
 import { makeScene, type Scene } from '../render/scene'
@@ -20,12 +20,16 @@ export type Film = Awaited<ReturnType<typeof film>>
 
 /** Six frames of light above a just-earned building. Stay clear of flags
  * and keep effects out of the last three seconds of the finished world. */
-function discovery(p: Pen, world: World, moment: Moment, age: number) {
+function discovery(p: Pen, world: World, moment: Moment, age: number, t: number) {
   if (age > 6 || age === 0) return
-  const site = world.sites.find((s) => s.reward && moment.rewards.includes(s.reward))
-  if (!site) return
-  const [x, y] = site.at
-  const [, , w, h] = frames[site.kind]
+  if (!moment.highlight) return
+  const target = place(world, moment.highlight, t)
+  if (!target) return
+  const {
+    at: [x, y],
+    width: w,
+    height: h,
+  } = target
   const cx = 320 + (world.mirrored ? -1 : 1) * (x - WIDTH / 2)
   for (const [i, side] of [-1, 1, -1, 1].entries()) {
     const phase = age - (i % 3)
@@ -93,11 +97,11 @@ export async function film(scene: Scene, style: Style, owner: string, transparen
     if (painted !== step) {
       layer.clearRect(0, 0, width, height)
       if (style === 'card') cardArt(layer, current.world, owner)
-      else evolutionArt(layer, current.world, owner, step, moments.length)
+      else evolutionArt(layer, current.world, owner, step, moments.length, moment)
       painted = step
     }
     if (moment && step > 0 && step < moments.length - 1)
-      discovery(p, current.world, moment, frame - track.stops[step])
+      discovery(p, current.world, moment, frame - track.stops[step], frame / FPS)
     p.drawImage(layer.canvas, 0, 0)
   }
   return { width, height, style, moments, track, draw }

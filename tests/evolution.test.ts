@@ -4,6 +4,7 @@ import { sample } from '../src/data/books'
 import { shiftDay } from '../src/data/calendar'
 import { timeline } from '../src/export/timeline'
 import { LOOP, FPS } from '../src/render/ambient'
+import { place } from '../src/world/discovery'
 import { atMoment, evolution } from '../src/world/evolution'
 import { generate } from '../src/world/generate'
 import { territory } from '../src/world/progression'
@@ -35,6 +36,10 @@ it.each(examples)(
       expect(frame.progress.scores.total).toBe(moment.total)
       expect(frame.progress.stage.level).toBe(moment.level)
       expect(frame.identity).toEqual(world.identity)
+      if (moment.highlight) {
+        if (moment.highlight !== 'scaffold') expect(moment.rewards).toContain(moment.highlight)
+        expect(place(frame, moment.highlight), moment.date + ' ' + moment.highlight).toBeDefined()
+      }
       expect(frame.periods.flatMap((p) => p.days)).toHaveLength(365)
       expect(moment.date > previous).toBe(true)
       previous = moment.date

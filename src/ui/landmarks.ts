@@ -1,4 +1,5 @@
-import { units, type Metric } from '../world/progression'
+import type { Moment } from '../world/evolution'
+import { findReward, units, type Metric } from '../world/progression'
 import type { Sprite } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 
@@ -35,7 +36,7 @@ const names: Record<Sprite, string> = {
   ruins: 'Old stone ruins',
   treehouse: 'Oak treehouse',
   observatory: 'Observatory',
-  tent: 'Campsite',
+  tent: 'Traveler’s tent',
   fountain: 'Village fountain',
   wagon: 'Merchant cart',
   oak: 'Meadow oak',
@@ -90,3 +91,8 @@ export const requirement = ([key, n]: readonly [Metric, number]) =>
   n.toLocaleString('en-US') +
   (key === 'best' ? '-' : ' ') +
   (key === 'total' && n === 1 ? 'contribution' : units[key])
+
+export function spotlight({ highlight }: Moment) {
+  if (!highlight) return ''
+  return highlight === 'scaffold' ? 'Castle under construction' : findReward(highlight).name
+}

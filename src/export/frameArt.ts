@@ -1,10 +1,11 @@
+import type { Moment } from '../world/evolution'
 import { crest } from '../art/crest'
 import { art, palette } from '../art/symbols'
 import { box, type Pen } from '../render/pixels'
 import type { World } from '../world/model'
 import { catalog, fraction, nextStage, upcoming } from '../world/progression'
 import { regionName } from '../world/regions'
-import { fullDate, countLabel } from '../ui/landmarks'
+import { fullDate, countLabel, spotlight } from '../ui/landmarks'
 
 const ink = '#203543',
   deep = '#173444',
@@ -138,7 +139,14 @@ export function cardArt(p: Pen, world: World, owner: string) {
   binding(p, 480)
 }
 
-export function evolutionArt(p: Pen, world: World, owner: string, step: number, length: number) {
+export function evolutionArt(
+  p: Pen,
+  world: World,
+  owner: string,
+  step: number,
+  length: number,
+  moment: Moment,
+) {
   const {
     identity,
     progress: { stage, scores },
@@ -149,8 +157,16 @@ export function evolutionArt(p: Pen, world: World, owner: string, step: number, 
   text(p, identity.name, 62, 20, 34, deep, 'left', 340, true)
   text(p, owner, 63, 41, 14, deep, 'left', 350)
   const date = fullDate(history.at(-1)!.date)
-  text(p, date, 619, 29, 30, cream, 'right', 205, true)
-  text(p, date, 619, 27, 30, deep, 'right', 205, true)
+  text(p, date, 619, 23, 30, cream, 'right', 205, true)
+  text(p, date, 619, 21, 30, deep, 'right', 205, true)
+  const feature = spotlight(moment)
+  const caption =
+    feature ||
+    (step === length - 1
+      ? Object.keys(world.progress.earned).length + ' / ' + catalog.length + ' discovered'
+      : countLabel(scores.active, 'active day'))
+  text(p, caption, 619, 41, 14, deep, 'right', 178)
+  if (feature) jewel(p, Math.round(606 - Math.min(178, p.measureText(caption).width)), 40)
   // A string of brass waypoints follows the same stops as the scrubber.
   const x = 175,
     w = 290,

@@ -4,7 +4,7 @@ import type { Film } from '../export/film'
 import type { Format } from '../export/format'
 import type { Scene } from '../render/scene'
 import { FPS, LOOP } from '../render/ambient'
-import { fullDate, countLabel } from './landmarks'
+import { fullDate, countLabel, spotlight } from './landmarks'
 
 interface Props {
   scene: Scene
@@ -71,7 +71,9 @@ export function Playback({ scene, movie, format, working }: Props) {
             aria-label="Preview position"
             aria-valuetext={
               moment
-                ? fullDate(moment.date) + ' · ' + countLabel(moment.total) + ' · ' + time
+                ? [fullDate(moment.date), spotlight(moment), countLabel(moment.total), time]
+                    .filter(Boolean)
+                    .join(' · ')
                 : time
             }
             onChange={(e) => {

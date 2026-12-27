@@ -1,3 +1,4 @@
+import { dragonPosition } from '../world/discovery'
 import type { Point } from '../world/model'
 import { flight } from './artwork'
 import { box, type Pen } from './pixels'
@@ -6,16 +7,10 @@ const wing = [0, 0, 1, 2, 3, 3, 2, 1]
 
 /** Two depth passes for one orbit. All four poses share a fixed shoulder
  * and nose so the animal can glide between wingbeats without drifting. */
-export function dragon(p: Pen, [u, v]: Point, t: number, behind: boolean) {
-  const angle = (t * Math.PI) / 6 + 0.42
-  const depth = Math.sin(angle)
-  if (depth < 0 !== behind) return
-  const travel = depth < 0 ? 1 : -1
-  const r = Math.min(108, u - 23, 537 - u)
-  const x = Math.round(u + r * Math.cos(angle))
-  const y = Math.round(
-    Math.max(32, Math.min(37, v - 86)) + 10 * depth + 2 * Math.sin(t * Math.PI * 3),
-  )
+export function dragon(p: Pen, seat: Point, t: number, behind: boolean) {
+  const { x, y, behind: far } = dragonPosition(seat, t)
+  if (far !== behind) return
+  const travel = far ? 1 : -1
   p.save()
   p.translate(x, y)
   p.scale(-travel, 1)

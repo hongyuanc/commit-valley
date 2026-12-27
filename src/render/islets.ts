@@ -7,7 +7,7 @@ import { box, oval, surface, type Pen } from './pixels'
 import { sheetFor } from './artwork'
 import { colorsFor } from './colors'
 import { shadow } from './shadows'
-import { drawBridge, frontRail } from './timber'
+import { drawBridge, frontRail } from './bridges'
 
 const shale = ['#392c46', '#64415a', '#85464b', '#b35d44', '#d4824b', '#e8a958']
 
@@ -62,7 +62,7 @@ export function foreground({ outposts, region, land, mirrored }: World) {
       bridge,
     } = isle
     slab(p, isle, region)
-    drawBridge(p, bridge)
+    drawBridge(p, bridge, true)
     frontRail(p, bridge)
     if (purpose === 'grove') {
       prop(p, mirrored, 'fir', x - 12, y)

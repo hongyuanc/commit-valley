@@ -13,7 +13,8 @@ import { localAtlas } from './colors'
 import { flags, pennants, standard } from './pennants'
 import type { Pen } from './pixels'
 import { shadow } from './shadows'
-import { frontRail } from './timber'
+import { frontRail, drawBridge } from './bridges'
+import { deck } from '../world/bridges'
 import { birds, water, smoke, sails, LOOP } from './ambient'
 import { bunting } from './town'
 import { grazing } from './pasture'
@@ -63,8 +64,15 @@ export function makeScene(world: World) {
   const front = foreground(world)
   const dock = world.progress.earned.airship ? mooring(world) : null
   const pen = base.getContext('2d')!
-  const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
-  for (const prop of props) shadow(pen, prop, world.mirrored)
+  for (const prop of world.props) shadow(pen, prop, world.mirrored)
+  const rails = world.land.crossings.map((crossing) => {
+    drawBridge(pen, crossing)
+    const depth = Math.max(crossing.from[1], crossing.to[1], deck(crossing, 0.5)[1]) + 8
+    return { depth, crossing }
+  })
+  const items = [...world.props.map((prop) => ({ depth: prop.at[1], prop })), ...rails].sort(
+    (a, b) => a.depth - b.depth,
+  )
 
   // Splitting the scene for SVG preserves the same draw order. In the motion
   // pass the landscape and buildings only mask the moving pixels behind them.
@@ -93,8 +101,15 @@ export function makeScene(world: World) {
     }
     const people = t === null ? [] : travelers(world, t)
     let next = 0
-    for (const prop of props) {
-      while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
+    for (const item of items) {
+      while (next < people.length && people[next].y < item.depth) villager(p, people[next++])
+      if ('crossing' in item) {
+        if (mask) p.globalCompositeOperation = 'destination-out'
+        frontRail(p, item.crossing)
+        if (mask) p.globalCompositeOperation = 'source-over'
+        continue
+      }
+      const { prop } = item
       sprite(p, sheet, identity, prop, t, mask)
       if (t !== null && prop === world.sites[0] && !flags[prop.kind]) {
         const [x, y] = prop.at
@@ -107,9 +122,8 @@ export function makeScene(world: World) {
     }
     while (next < people.length) villager(p, people[next++])
     if (world.land.square && t !== null) bunting(p, world.land.square, t, identity.dyes)
-    if (mask) p.globalCompositeOperation = 'destination-out'
-    for (const crossing of world.land.crossings) frontRail(p, crossing)
     if (front) {
+      if (mask) p.globalCompositeOperation = 'destination-out'
       p.drawImage(front, 0, 0)
       if (mask) p.globalCompositeOperation = 'source-over'
       if (t !== null) currents(p, world.outposts, t)

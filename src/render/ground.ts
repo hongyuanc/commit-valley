@@ -7,7 +7,7 @@ import { WIDTH, type Land, type World, type Point } from '../world/model'
 import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
 import { granite, terrace } from './terrace'
-import { drawFarm, drawBridge, pier, scarecrow } from './timber'
+import { drawFarm, pier, scarecrow } from './timber'
 
 const shale = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
 const dirt = ['#c58448', '#de9e52', '#f0b863', '#ffce7c', '#ffdc8f']
@@ -278,7 +278,6 @@ export function ground(world: World) {
     scarecrow(p, [u + 2, v - 1])
   }
   if (world.land.square) town(p, world, world.identity.dyes)
-  for (const bridge of world.land.crossings) drawBridge(p, bridge)
   if (!world.land.young && world.land.kind === 'mountain')
     terrace(p, world.land.seat, world.region, world.identity.dyes[1])
   return p.canvas

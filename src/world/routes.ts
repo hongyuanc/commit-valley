@@ -1,23 +1,8 @@
 import { frontierRoads } from './frontier'
 import type { Stats } from '../data/calendar'
 import type { Path, Point } from './model'
-import { clamp, mix, random } from './random'
-import type { Crossing, Terrain } from './terrain'
-
-/** One curve for the planks, handrails and walking feet. */
-export function deck({ from: [x, y], to: [u, v], style, surface }: Crossing, t: number): Point {
-  const sag =
-    surface === 'rock'
-      ? style === 'arch'
-        ? 0
-        : 4
-      : surface === 'stone'
-        ? -6
-        : style === 'arch'
-          ? -5
-          : 11
-  return [mix(x, u, t), mix(y, v, t) + sag * 4 * t * (1 - t)]
-}
+import { clamp, random } from './random'
+import type { Terrain } from './terrain'
 
 /** The landing below the stair cut into the escarpment. */
 export function stairFoot([x, y]: Point): Point {

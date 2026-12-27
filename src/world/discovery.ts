@@ -1,3 +1,4 @@
+import { deck } from './bridges'
 import { frames, type Sprite } from '../art/atlas'
 import { mooring, type Mooring } from './islets'
 import type { Point, World } from './model'
@@ -49,11 +50,11 @@ export function place(world: World, id: Highlight, t = 0): Place | undefined {
   if (id === 'bridge' || id === 'stone') {
     const crossing = world.land.crossings[0] ?? world.outposts[0]?.bridge
     if (!crossing || crossing.surface !== (id === 'bridge' ? 'timber' : 'stone')) return
-    const {
-      from: [x, y],
-      to: [u, v],
-    } = crossing
-    return { at: [(x + u) / 2, (y + v) / 2], width: Math.abs(x - u) * 0.78, height: 15 }
+    return {
+      at: deck(crossing, 0.5),
+      width: Math.abs(crossing.to[0] - crossing.from[0]) * 0.78,
+      height: 15,
+    }
   }
   if (id === 'sheep' && world.flock.length) return { at: world.flock[0], width: 14, height: 10 }
   if (id === 'harbor') {

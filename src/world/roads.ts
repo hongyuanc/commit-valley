@@ -1,6 +1,6 @@
 import { WIDTH, HEIGHT, type World, type Point, type Path } from './model'
 import { mix } from './random'
-import { deck } from './routes'
+import { deck } from './bridges'
 
 // Trim each bend a few pixels back from the corner. The endpoints stay at the doors.
 function roundBends(points: Point[]) {

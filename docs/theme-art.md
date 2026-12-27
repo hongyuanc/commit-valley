@@ -4,13 +4,13 @@ Each theme has 48 native sprite slots and four dragon poses. Use the source rect
 
 The loose art began as original transparent sheets from the built-in image generation tool, using the prompts below. Packing involved isolating silhouettes, sampling onto the native grid, mapping to a limited palette for each theme, inking the edges and reducing alpha to off or on. Finishing touches included the gate threshold, airship rigging, persimmons and power lines. The dragon poses were drawn on a 34 × 37 grid, with a jointed tail for Sakura and hinged wings for Neon. One of those poses also appears on the matching trophy.
 
-Run `npm run art:measure` after a sprite change. It checks hard edges and records column-by-column ground contact. The generator checks all three shapes when choosing a plot. The renderer paints the shadow of the actual building on that plot.
+Run `npm run art:measure` after a sprite change. It checks hard edges and records column-by-column ground contact. The generator checks all three shapes when choosing a plot. The [doorway table](../src/art/entrances.ts) gives each skin its own opening on the same plot. When a doorway moves, check the landing at the new offset. Follow the front path to the road, then check both shores of the boathouse island.
 
 ## Making the three skins fit
 
 Sakura draws on premodern Japanese mountain villages. Look for cedar homes, a scroll archive, lanterns, cherry petals and deer. Neon trades the grassy banks for industrial platforms. It has rooftop signals, cargo craft, service robots and a light bridge. Both use the same 2:1 projection as [Meadow](./art.md).
 
-Keep the [bridge curve](../src/world/bridges.ts), traveler feet and trophy pin together. Align lights, mill rotors and water wheels at native resolution. A lamp belongs on an eave and a cast shadow begins at the lowest opaque wall pixel. Keep building scale modest even in Grand Valley. Use more neighborhoods to show age.
+Keep the [bridge curve](../src/world/bridges.ts), traveler feet and trophy pin together. Align lights, mill rotors and water wheels at native resolution. A lamp belongs on an eave and a cast shadow begins where the foundation meets the ground. Sakura homes use timber steps and flowers. Neon buildings bolt into metal plates. Keep building scale modest even in Grand Valley. Use more neighborhoods to show age.
 
 The [reward table](./development.md#generation-and-rewards) lists all 22 shared thresholds. Compare the original downloads of [Sakura](./example/commit-valley-sakura-card.png) and [Neon](./example/commit-valley-neon-card.png). The card and in-app crest share their paint code.
 

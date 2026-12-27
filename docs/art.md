@@ -19,7 +19,7 @@ The mill has turning sails, the forge a single warm opening and the inn a red ro
 The editable raster masters live in [meadow.png](../src/art/meadow.png), [landmarks.png](../src/art/landmarks.png), [rewards.png](../src/art/rewards.png) and [flight.png](../src/art/flight.png). Keep the sheets lossless. The first three pack [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Flight holds the four wing poses. Use the bottom center of each rectangle for its ground anchor.
 
 1. Draw on the native grid with fully opaque or transparent sprite pixels. Keep the highlight on the upper left, chromatic outlines and cooler shadows. Use 2:1 diagonals on the ground. Check the silhouette against both grass and sky.
-2. Update the atlas rectangle and any sockets for flags, turning wheels, lights or smoke. A new building also needs a wall height in [the measurement script](../scripts/footprints.ts). Exclude eaves and antennae from the wall base.
+2. Update the atlas rectangle and any sockets for flags, turning wheels, lights or smoke. A new building also needs a wall height in [the measurement script](../scripts/footprints.ts). Exclude eaves and antennae from the wall base. Set the material, step width and the three doorway offsets in [entrances.ts](../src/art/entrances.ts). Measure the center of each opening from the unmirrored anchor.
 3. Run `npm run art:measure`. This checks alpha on four sheets per theme and rewrites [the foundation contours](../src/art/foundations.ts). Commit those contours alongside any changed artwork. Run `npm test` and check the production preview.
 4. Inspect both orientations and the edge of the narrowest island at **1:1** and at a larger zoom. A roof may project over water or sky. The entire wall base needs turf beneath it. Check a busy and a quiet example. Use the Export slider to inspect individual frames, then play the loop at normal speed.
 
@@ -27,9 +27,13 @@ The editable raster masters live in [meadow.png](../src/art/meadow.png), [landma
 
 The [renderer](../src/render/scene.ts) composites the world at **560 × 302**. Each cell holds one final RGBA value. The [local palettes](../src/render/colors.ts) shift related color ramps together. The shadows, smoke and light use deliberate opacity on this same grid. The scene is independent of screen size and browser zoom.
 
-[Placement](../src/world/foundations.ts) checks every column at the foot of the wall, including the far corners. Fixed plots get a bank shaped to support the full base before neighboring lots are placed. [Shadows](../src/render/shadows.ts) follow that contour, start dark and extend a few steps down and right. Clipping keeps shade off the sky. Sort by ground contact to hide a walker passing behind a building.
+[Placement](../src/world/foundations.ts) checks every column at the foot of the wall, including the far corners. Fixed plots get a bank shaped to support the full base before neighboring lots are placed.
 
-[Bridge geometry](../src/world/bridges.ts) projects a perpendicular in ground space. Both rails, the deck, walking feet and the Chronicle pin follow a single curve. Fill every column between the rails and finish the deck on solid ground at both ends. [Rails](../src/render/bridges.ts) pass in front of a walker's feet and behind nearer rooftops.
+The [sill](../src/render/plots.ts) follows the shape of each wall and fills the gaps under steps and beams. The keep gets a paved courtyard, a cottage gets a low foundation and the tent stands on packed earth. Shorten the stair near water. Let the turf grow back over the ends of a terrace. [Shadows](../src/render/shadows.ts) start at the foot of the structure and fall down and right, even in a mirrored valley. The wall and its [plants or clamps](../src/render/footing.ts) hide a walker passing behind them.
+
+Follow the path from the visible door to a lane. Where a field or a steep bank leaves no space, [walk around the corner](../src/render/walks.ts). Keep the clearing around the fire and the [short garden fences](../src/render/gardens.ts) clear of the nearest crop rows.
+
+[Bridge geometry](../src/world/bridges.ts) projects a perpendicular in ground space. Both rails, the deck, walking feet and the Chronicle pin follow a single curve. Fill every column between the rails and finish the deck on solid ground at both ends. [Rails](../src/render/bridges.ts) pass in front of a walker's feet and behind nearer rooftops. Stone returns carry the ends into the banks. Look for the [retaining wall](../src/render/retaining.ts) under an exposed corner and the [boardwalk](../src/render/landings.ts) joining the boathouse to its jetty.
 
 Decorated exports place a 640 × 360 sky at its native resolution. The Adventurer Card and Evolution frames use the same [themed trim](../src/export/mount.ts) and [crest](../src/art/crest.ts) as their previews.
 

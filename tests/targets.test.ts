@@ -31,7 +31,7 @@ describe('landmark calendar', () => {
 describe('landmark buttons', () => {
   it.each(examples)('keeps every $name landmark selectable on small phones', ({ id }) => {
     const world = generate(fixture(id))
-    for (const w of [320, 375, 390, 430]) {
+    for (const w of [240, 260, 280, 300, 320, 375, 390, 430, 560, 1120]) {
       const h = Math.round((w / WIDTH) * HEIGHT)
       const boxes = targets(world, w, h)
       expect(boxes).toHaveLength(13)
@@ -39,14 +39,17 @@ describe('landmark buttons', () => {
         const { site, x, y, width, height } = box
         const centerX = (screenX(world, site.at[0]) * w) / WIDTH
         const centerY = ((site.at[1] - frames[site.kind][3] / 2) * h) / HEIGHT
-        expect(width).toBeGreaterThanOrEqual(24)
-        expect(height).toBeGreaterThanOrEqual(24)
-        expect(Math.abs(x - centerX)).toBeLessThan(width / 2)
-        expect(Math.abs(y - centerY)).toBeLessThan(height / 2)
+        const minimum = w >= 320 ? 24 : 16
+        expect(width).toBeGreaterThanOrEqual(minimum)
+        expect(height).toBeGreaterThanOrEqual(minimum)
+        expect(Math.abs(x - centerX)).toBeLessThan(width / 2 - 1)
+        expect(Math.abs(y - centerY)).toBeLessThan(height / 2 - 1)
         // Tapping the center of a sprite should never select a neighbor.
         expect(
           boxes.filter(
-            (b) => Math.abs(b.x - centerX) < b.width / 2 && Math.abs(b.y - centerY) < b.height / 2,
+            (b) =>
+              Math.abs(b.x - centerX) < b.width / 2 + 1 &&
+              Math.abs(b.y - centerY) < b.height / 2 + 1,
           ),
         ).toHaveLength(1)
       }

@@ -26,10 +26,13 @@ export function Landmark({
 }) {
   const { kind, chapter } = site
   const { days } = chapter
-  const [day, setDay] = useState<number | null>(null)
-  const focused = days[day ?? 0]
-  const date = dayFormat.format(new Date(focused.date))
-  const description = date + ' · ' + countLabel(focused.count)
+  const [selected, select] = useState<number | null>(null)
+  const [hovered, hover] = useState<number | null>(null)
+  const day = hovered ?? selected
+  function describe(index: number) {
+    const { date, count } = days[index]
+    return dayFormat.format(new Date(date)) + ' · ' + countLabel(count)
+  }
   const summary = countLabel(chapter.total) + ' · ' + countLabel(chapter.active, 'active day')
   return (
     <div
@@ -60,22 +63,26 @@ export function Landmark({
           aria-label="Daily contributions"
           min={0}
           max={days.length - 1}
-          value={day ?? 0}
-          aria-valuetext={description}
-          onFocus={() => setDay((d) => d ?? 0)}
-          onBlur={() => setDay(null)}
-          onChange={(event) => setDay(event.currentTarget.valueAsNumber)}
+          value={selected ?? 0}
+          aria-valuetext={describe(selected ?? 0)}
+          onFocus={() => select((d) => d ?? 0)}
+          onBlur={() => select(null)}
+          onChange={(event) => {
+            hover(null)
+            select(event.currentTarget.valueAsNumber)
+          }}
+          onKeyDown={() => hover(null)}
           onPointerMove={(e) => {
             if (e.pointerType !== 'mouse' || e.buttons) return
             const rect = e.currentTarget.getBoundingClientRect()
-            setDay(dayAt(e.clientX - rect.left, rect.width, days.length))
+            hover(dayAt(e.clientX - rect.left, rect.width, days.length))
           }}
           onPointerLeave={(e) => {
-            if (e.pointerType === 'mouse') setDay(null)
+            if (e.pointerType === 'mouse') hover(null)
           }}
         />
       </div>
-      <div className="detail">{day === null ? summary : description}</div>
+      <div className="detail">{day === null ? summary : describe(day)}</div>
       <button onClick={close} className="bare close" aria-label="Close landmark details">
         <XIcon size={18} />
       </button>

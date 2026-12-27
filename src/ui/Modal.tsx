@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { XIcon } from '@primer/octicons-react'
 
 export function Modal({
@@ -11,10 +11,15 @@ export function Modal({
   close: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const trigger = document.activeElement
     const modal = ref.current!
     modal.showModal()
-    return () => modal.close()
+    return () => {
+      modal.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true })
+    }
   }, [])
   return (
     <dialog

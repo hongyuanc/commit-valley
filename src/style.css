@@ -278,6 +278,21 @@ input::placeholder {
   }
 }
 
+.app.welcome {
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 18px;
+  text-align: center;
+}
+.welcome .paper {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px;
+  max-width: 340px;
+}
+
 .world-view {
   flex: 1;
   position: relative;
@@ -314,9 +329,10 @@ input::placeholder {
   border: 0;
   background: transparent;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 .site::before {
+  pointer-events: none;
   content: '';
   position: absolute;
   top: -17px;

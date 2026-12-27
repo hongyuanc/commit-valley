@@ -1,42 +1,67 @@
 import { frames } from '../art/atlas'
 import { HEIGHT, WIDTH, type World } from '../world/model'
+import { clamp } from './Camera'
 
 export function screenX(world: World, x: number) {
   return world.mirrored ? WIDTH - x : x
 }
 
-/** Center generous touch targets on the artwork. Separate neighboring targets on
- * small screens along their least-overlapping axis without moving the sprites. */
+const touch = 24
+
+/** Give each pair a shared boundary along its better separated axis. If three
+ * small buildings are packed together, allow extra reach into the gaps, but
+ * always reserve the actual center of each sprite for that building. */
+function span(center: number, size: number) {
+  let lo = -Infinity,
+    hi = Infinity,
+    before = -Infinity,
+    after = Infinity
+  function limit(other: number, separation: number) {
+    const edge = center + separation * size
+    if (separation < 0) {
+      lo = Math.max(lo, edge)
+      before = Math.max(before, other + 3)
+    } else {
+      hi = Math.min(hi, edge)
+      after = Math.min(after, other - 3)
+    }
+  }
+  function fit() {
+    if (hi - lo < touch) {
+      lo = before
+      hi = after
+    }
+    const length = Math.min(hi - lo, size)
+    return [clamp(center, lo + length / 2, hi - length / 2), length] as const
+  }
+  return { limit, fit }
+}
+
 export function targets(world: World, w: number, h: number) {
-  const locations = world.sites.map((site) => {
+  if (w <= 0 || h <= 0) return []
+  const anchors = world.sites.map((site) => {
     const [, , sw, sh] = frames[site.kind]
     return {
       site,
       x: (screenX(world, site.at[0]) / WIDTH) * w,
       y: ((site.at[1] - sh / 2) / HEIGHT) * h,
-      width: Math.max(25, (sw / WIDTH) * w),
-      height: Math.max(25, (sh / HEIGHT) * h),
+      width: Math.max(touch, (sw / WIDTH) * w),
+      height: Math.max(touch, (sh / HEIGHT) * h),
     }
   })
-  if (w < WIDTH) {
-    for (let pass = 0; pass < 10; pass++) {
-      let clear = true
-      for (let i = 0; i < locations.length; i++) {
-        const a = locations[i]
-        for (let j = i + 1; j < locations.length; j++) {
-          const b = locations[j]
-          const dx = (a.width + b.width) / 2 + 1 - Math.abs(a.x - b.x)
-          const dy = (a.height + b.height) / 2 + 1 - Math.abs(a.y - b.y)
-          if (dx <= 0 || dy <= 0) continue
-          const axis = dx < dy ? 'x' : 'y'
-          const shift = ((Math.min(dx, dy) + 0.2) / 2) * (a[axis] < b[axis] ? -1 : 1)
-          a[axis] += shift
-          b[axis] -= shift
-          clear = false
-        }
-      }
-      if (clear) break
+
+  return anchors.map((a) => {
+    const horizontal = span(a.x, a.width)
+    const vertical = span(a.y, a.height)
+    for (const b of anchors) {
+      if (a === b) continue
+      const dx = (b.x - a.x) / (a.width + b.width)
+      const dy = (b.y - a.y) / (a.height + b.height)
+      if (Math.abs(dx) > Math.abs(dy)) horizontal.limit(b.x, dx)
+      else vertical.limit(b.y, dy)
     }
-  }
-  return locations
+    const [x, width] = horizontal.fit()
+    const [y, height] = vertical.fit()
+    return { site: a.site, x, y, width, height }
+  })
 }

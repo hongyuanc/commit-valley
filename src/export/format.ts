@@ -83,7 +83,7 @@ export async function render(
   job.signal.throwIfAborted()
   // The last checkpoint shows the complete village for Evolution. All
   // other films have a single checkpoint at frame zero.
-  const still = await png(movie, 2, movie.track.stops.at(-1)!)
+  const still = png(movie, 2, movie.track.stops.at(-1)!)
   const [{ zipSync }, animation, poster] = await Promise.all([
     import('fflate'),
     file.arrayBuffer(),

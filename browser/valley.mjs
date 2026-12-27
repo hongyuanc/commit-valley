@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { unzipSync } from 'fflate'
 import { chromium, webkit } from 'playwright'
+import { PNG } from 'pngjs'
 import { preview } from 'vite'
 
 // Run the built site on a private ephemeral port. Use only local artwork,
@@ -218,6 +219,20 @@ async function embed(page) {
     'data:image/png;base64,' + png.toString('base64'),
   )
   assert.deepEqual(dimensions, [1680, 906])
+
+  const url = await page.locator('.playback canvas').evaluate((canvas) => canvas.toDataURL())
+  const preview = PNG.sync.read(Buffer.from(url.split(',')[1], 'base64'))
+  const image = PNG.sync.read(png)
+  assert.equal(image.width, preview.width * 3)
+  assert.equal(image.height, preview.height * 3)
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const source = Math.floor(y / 3) * preview.width + Math.floor(x / 3)
+      const expected = preview.data.readUInt32BE(source * 4)
+      const actual = image.data.readUInt32BE((y * image.width + x) * 4)
+      if (actual !== expected) assert.fail(`PNG differs from its preview at (${x}, ${y})`)
+    }
+  }
 }
 
 async function reducedEmbed(page) {
@@ -302,7 +317,7 @@ for (const engine of [chromium, webkit]) {
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
-    await check('open the README download with a browser image decoder', embed)
+    await check('decode the README PNG and compare every 3×3 block with the original pixel', embed)
     await check('pick the correct image from the optional reduced motion ZIP', reducedEmbed, true)
   })
 }

@@ -56,28 +56,26 @@ it('can replay a snapshot with a gap across years and strips unrelated inputs', 
 })
 
 it('separates historical requests in the cache and uses inclusive UTC limits', async () => {
-  const mock = vi
-    .fn()
-    .mockImplementation(async () =>
-      Response.json({
-        data: {
-          user: {
-            contributionsCollection: {
-              contributionCalendar: {
-                weeks: [
-                  {
-                    contributionDays: previous.map((d) => ({
-                      date: d.date,
-                      contributionCount: d.count,
-                    })),
-                  },
-                ],
-              },
+  const mock = vi.fn().mockImplementation(async () =>
+    Response.json({
+      data: {
+        user: {
+          contributionsCollection: {
+            contributionCalendar: {
+              weeks: [
+                {
+                  contributionDays: previous.map((d) => ({
+                    date: d.date,
+                    contributionCount: d.count,
+                  })),
+                },
+              ],
             },
           },
         },
-      }),
-    )
+      },
+    }),
+  )
   vi.stubGlobal('fetch', mock)
   const lookup = calendarLookup('test-only-marker')
   const { days } = await lookup('test', 2024)

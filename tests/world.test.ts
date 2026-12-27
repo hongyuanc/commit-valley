@@ -49,6 +49,7 @@ describe('Meadow', () => {
     expect(world.sites[0].kind).toBe('ruins')
     expect(world.props.length).toBeGreaterThan(40)
     expect(world.fields).toHaveLength(0)
+    expect(world.flock.length).toBeGreaterThan(0)
   })
 
   it.each(examples)('places a year of activity in $name', ({ id }) => {
@@ -69,6 +70,15 @@ describe('Meadow', () => {
     const issues: string[] = []
     for (const i of [...Array.from({ length: 100 }, (_, i) => i), 2353]) {
       const w = generate({ ...fixture(examples[i % examples.length].id), login: 'valley-' + i })
+      for (const [x, y] of w.flock) {
+        if (!onLand(w.land, x, y, 6) || bank(w.land, x, y) < 9) issues.push(i + ': sheep in water')
+        if (
+          w.fields.some(
+            ({ at: [u, v], size }) => Math.abs(x - u) + 2 * Math.abs(y - v) < 2 * size + 10,
+          )
+        )
+          issues.push(i + ': sheep in crops')
+      }
       for (const path of w.paths) {
         for (const [x, y] of path.points) {
           if (!onLand(w.land, x, y)) issues.push(i + ': road off cliff')

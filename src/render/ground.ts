@@ -5,7 +5,7 @@ import { WIDTH, type Land, type World, type Point } from '../world/model'
 import { grain, hash, noise, random } from '../world/random'
 import { box, oval, surface, type Pen } from './pixels'
 import { terrace } from './terrace'
-import { drawFarm, drawBridge, pier } from './timber'
+import { drawFarm, drawBridge, pier, scarecrow } from './timber'
 
 const stone = ['#493849', '#624052', '#804b4b', '#9b5846', '#b66c47', '#d98b4f', '#eba751']
 const dirt = ['#c58448', '#de9e52', '#f0b863', '#ffce7c', '#ffdc8f']
@@ -195,6 +195,28 @@ function reeds(p: Pen, [x, y]: Point) {
   }
 }
 
+function lilies(p: Pen, land: Land) {
+  const [x, y] = land.pond
+  const edge = x - Math.floor(land.poolSize * 0.62)
+  for (const [u, v, r] of [
+    [edge, y - 6, 3],
+    [edge + 4, y - 9, 2],
+    [x + 7, y - 10, 2],
+    [x - 8, y + 11, 2],
+    [x - 3, y + 12, 3],
+  ]) {
+    if (bank(land, u, v) > -4) continue
+    oval(p, u, v, r, 1, '#136d6a')
+    box(p, u - r + 1, v - 1, r * 2 - 1, 1, '#b7db41')
+    box(p, u - r + 1, v, r, 1, '#66b943')
+    if (r === 3) {
+      box(p, u - 1, v - 2, 3, 1, '#e55186')
+      box(p, u - 1, v - 3, 3, 1, '#feb5bb')
+      box(p, u, v - 4, 1, 2, '#fff3c9')
+    }
+  }
+}
+
 export function ground(world: World) {
   const p = surface()
   const grid = roads(world)
@@ -209,7 +231,12 @@ export function ground(world: World) {
   } = world.land
   reeds(p, [x - poolSize + 6, y + 3])
   reeds(p, [x + poolSize - 3, y - 4])
+  lilies(p, world.land)
   for (const field of world.fields) drawFarm(p, field)
+  if (world.fields.length) {
+    const [u, v] = world.fields[0].at
+    scarecrow(p, [u + 2, v - 1])
+  }
   drawBridge(p, world.land.bridge)
   pier(p, [x, y], poolSize)
   const keep = world.props.find((prop) => prop.kind === 'keep')

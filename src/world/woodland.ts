@@ -8,7 +8,7 @@ const evergreens = ['pine', 'spruce', 'fir', 'fir', 'oak'] as const
 const deciduous = ['oak', 'sapling', 'poplar', 'apple', 'ancient'] as const
 
 /** Plant from the ridge out. Protect entrances and keep open space along the paths. */
-export function populate(world: World): World {
+export function populate(world: Omit<World, 'flock'>): World {
   const { region, land, fields } = world
   const rng = random(region + 24)
   const routes = roads(world)
@@ -101,5 +101,38 @@ export function populate(world: World): World {
       y,
     )
   }
-  return { ...world, props }
+  const flock = grazingSpots(land, fields, props, routes, region, wilderness ? 5 : 2)
+  return { ...world, props, flock }
+}
+
+/** Keep the sheep in visible clearings, away from paths and the crops. */
+function grazingSpots(
+  land: World['land'],
+  fields: World['fields'],
+  props: World['props'],
+  routes: Float32Array,
+  region: number,
+  limit: number,
+) {
+  const rng = random(region + 457)
+  const flock: Point[] = []
+  for (let i = 0; i < 420 && flock.length < limit; i++) {
+    const x = rng.int(45, 515)
+    const y = rng.int(124, 228)
+    if (!onLand(land, x, y, 6) || bank(land, x, y) < 9 || routes[y * WIDTH + x] < 5) continue
+    if (
+      fields.some(({ at: [u, v], size }) => Math.abs(x - u) + 2 * Math.abs(y - v) < 2 * size + 11)
+    )
+      continue
+    if (flock.some(([u, v]) => Math.hypot(x - u, 2 * (y - v)) < 20)) continue
+    if (
+      props.some(({ at: [u, v], kind }) => {
+        const [, , w, h] = frames[kind]
+        return Math.abs(u - x) < w / 2 + 7 && y >= v - h - 2 && y < v + 11
+      })
+    )
+      continue
+    flock.push([x, y])
+  }
+  return flock
 }

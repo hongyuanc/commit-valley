@@ -54,34 +54,72 @@ export function drawFarm(p: Pen, { at: [x, y], size, crop }: Field) {
   rail(p, [x - 2 * r, y], [x, y + r])
 }
 
+export function scarecrow(p: Pen, [x, y]: Point) {
+  const coat = '#41718c'
+  box(p, x, y - 11, 2, 12, wood[0])
+  box(p, x, y - 10, 1, 11, wood[3])
+  box(p, x - 6, y - 9, 13, 2, wood[0])
+  box(p, x - 6, y - 9, 12, 1, wood[3])
+  box(p, x - 4, y - 9, 10, 3, '#2e4051')
+  box(p, x - 3, y - 9, 8, 2, coat)
+  box(p, x - 1, y - 8, 5, 5, '#2e4051')
+  box(p, x - 1, y - 8, 4, 4, coat)
+  box(p, x - 1, y - 9, 5, 2, '#c13630')
+  box(p, x - 2, y - 11, 5, 2, wood[0])
+  box(p, x - 2, y - 12, 4, 2, wood[4])
+  box(p, x - 1, y - 11, 1, 1, wood[0])
+  box(p, x - 4, y - 13, 10, 2, wood[0])
+  box(p, x - 4, y - 13, 9, 1, '#ffdc5d')
+  box(p, x - 2, y - 15, 6, 2, wood[0])
+  box(p, x - 2, y - 15, 5, 2, '#e8982e')
+  box(p, x - 1, y - 16, 3, 1, '#fff482')
+}
+
 export function drawBridge(p: Pen, [x, y]: Point) {
   oval(p, x + 1, y + 3, 20, 8, '#12445b66')
-  for (let i = -20; i <= 20; i++) {
-    const lift = Math.round(4 * (1 - (i / 20) ** 2))
-    const b = y + Math.round(i / 4) - lift
-    box(p, x + i, b - 5, 1, 14, wood[0])
-    box(p, x + i, b - 6, 1, 12, wood[i % 3 === 0 ? 1 : i % 2 === 0 ? 3 : 2])
-    if (i % 3 === 1 || i % 3 === -2) box(p, x + i, b - 6, 1, 11, wood[4])
-    box(p, x + i, b + 5, 1, 1, wood[1])
+  // The south edge of each plank projects three pixels toward the left.
+  for (let v = -6; v <= 6; v++) {
+    for (let u = -20; u <= 20; u++) {
+      const lift = Math.round(4 * (1 - (u / 20) ** 2))
+      const a = x + u - Math.round(v / 2)
+      const b = y + v + Math.round(u / 4) - lift
+      if (v === 6) {
+        box(p, a, b, 1, 4, wood[0])
+        box(p, a, b, 1, 2, wood[1])
+      }
+      const plank = (u + 20) % 4
+      box(p, a, b - 1, 1, 2, plank === 0 ? '#a05836' : plank === 1 ? '#ffce78' : '#e39951')
+    }
   }
-  rail(p, [x - 20, y - 10], [x, y - 9])
-  rail(p, [x, y - 9], [x + 20, y])
+  rail(p, [x - 17, y - 10], [x + 3, y - 9])
+  rail(p, [x + 3, y - 9], [x + 23, y])
+}
+
+export function frontRail(p: Pen, [x, y]: Point) {
+  rail(p, [x - 23, y + 1], [x - 3, y + 2])
+  rail(p, [x - 3, y + 2], [x + 17, y + 11])
 }
 
 export function pier(p: Pen, [x, y]: Point, size: number) {
   const a = x + size - 3
-  for (let i = -15; i <= 4; i++) {
-    const b = y - Math.round(i / 3)
-    box(p, a + i, b - 2, 1, 9, '#1d516f75')
-    box(p, a + i, b - 3, 1, 8, wood[0])
-    box(p, a + i, b - 4, 1, 7, wood[(i + 15) % 3 === 0 ? 2 : 3])
-    if (i % 3 === 0) box(p, a + i, b - 4, 1, 7, wood[4])
+  for (let j = -4; j <= 4; j++) {
+    for (let i = -15; i <= 4; i++) {
+      const b = y - Math.round(i / 3) + j
+      const u = a + i + Math.round(j / 2)
+      if (j === 4) {
+        box(p, u, b, 1, 4, '#1d516f75')
+        box(p, u, b, 1, 2, wood[0])
+      }
+      box(p, u, b - 2, 1, 2, wood[(i + 15) % 4 === 0 ? 2 : 3])
+      if ((i + 15) % 4 === 1) box(p, u, b - 2, 1, 2, wood[4])
+    }
   }
   for (const i of [-14, -3])
     for (const j of [-4, 3]) {
       const b = y - Math.round(i / 3) + j
-      box(p, a + i, b - 3, 3, 6, wood[0])
-      box(p, a + i, b - 3, 2, 5, wood[2])
-      box(p, a + i, b - 3, 3, 1, wood[4])
+      const u = a + i + Math.round(j / 2)
+      box(p, u, b - 4, 3, 7, wood[0])
+      box(p, u, b - 4, 2, 6, wood[2])
+      box(p, u, b - 4, 3, 1, wood[4])
     }
 }

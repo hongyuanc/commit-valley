@@ -43,6 +43,7 @@ export interface Meadow {
   land: Land
   paths: Path[]
   fields: Field[]
+  flock: Point[]
   props: Prop[]
   mirrored: boolean
 }

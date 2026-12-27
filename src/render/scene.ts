@@ -2,15 +2,18 @@ import { frames } from '../art/atlas'
 import atlasUrl from '../art/meadow.png'
 import { type Prop, type World, WIDTH, HEIGHT } from '../world/model'
 import { ground } from './ground'
-import { localAtlas } from './colors'
+import { colorsFor, localAtlas } from './colors'
+import { flags, pennants } from './pennants'
 import { oval, type Pen } from './pixels'
-import { rail } from './timber'
+import { frontRail } from './timber'
 import { birds, water, smoke, sails, LOOP } from './ambient'
+import { grazing } from './pasture'
 import { travelers, villager } from './villagers'
 
 function sprite(
   p: Pen,
   atlas: CanvasImageSource,
+  dyes: string[],
   { kind, at: [x, y], flip }: Prop,
   t: number | null,
 ) {
@@ -21,6 +24,7 @@ function sprite(
     p.scale(-1, 1)
   }
   p.drawImage(atlas, sx, sy, w, h, (flip ? 0 : x) - Math.floor(w / 2), (flip ? 0 : y) - h, w, h)
+  if (flags[kind] && t !== null) pennants(p, flags[kind], x - Math.floor(w / 2), y - h, dyes, t)
   if (flip) p.restore()
   if (kind === 'mill' && t !== null) sails(p, [x - 6, y - 35], t)
 }
@@ -66,6 +70,7 @@ export type Scene = ReturnType<typeof makeScene>
 
 export function makeScene(world: World) {
   const sheet = localAtlas(atlas, world.region)
+  const dyes = colorsFor(world.region).flags
   const base = ground(world)
   const pen = base.getContext('2d')!
   const props = world.props.toSorted((a, b) => a.at[1] - b.at[1])
@@ -85,18 +90,19 @@ export function makeScene(world: World) {
     }
     if (t !== null) birds(p, t)
     p.drawImage(base, 0, 0)
-    if (t !== null) water(p, world.land, t)
+    if (t !== null) {
+      water(p, world.land, t)
+      grazing(p, world.flock, t)
+    }
     const people = t === null ? [] : travelers(world, t)
     let next = 0
     for (const prop of props) {
       while (next < people.length && people[next].y < prop.at[1]) villager(p, people[next++])
-      sprite(p, sheet, prop, t)
+      sprite(p, sheet, dyes, prop, t)
       if (t !== null) smoke(p, prop, t)
     }
     while (next < people.length) villager(p, people[next++])
-    const [x, y] = world.land.bridge
-    rail(p, [x - 20, y + 1], [x, y + 2])
-    rail(p, [x, y + 2], [x + 20, y + 11])
+    frontRail(p, world.land.bridge)
     p.restore()
   }
   return { world, draw }

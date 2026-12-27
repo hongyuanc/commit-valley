@@ -82,5 +82,10 @@ export function makeScene(world: World) {
   for (const prop of props) shadow(target, prop)
   target.globalCompositeOperation = 'source-over'
   for (const prop of props) sprite(target, atlas, prop)
-  return target.canvas
+  if (!world.mirrored) return target.canvas
+  const east = surface()
+  east.translate(target.canvas.width, 0)
+  east.scale(-1, 1)
+  east.drawImage(target.canvas, 0, 0)
+  return east.canvas
 }

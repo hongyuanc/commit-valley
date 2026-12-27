@@ -156,6 +156,33 @@ function scatter(p: Pen, world: World, paths: Float32Array) {
   }
 }
 
+// Each dated entry casts a tiny patch of grass or a flower near its landmark.
+function wildflowers(p: Pen, world: World, paths: Float32Array) {
+  for (const {
+    at: [x, y],
+    chapter,
+  } of world.sites) {
+    const rng = random(world.seed + chapter.index)
+    for (const { count } of chapter.days) {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const a = x + rng.int(-40, 40),
+          b = y + rng.int(-10, 32)
+        if (!onLand(world.land, a, b, 2) || bank(world.land, a, b) < 3 || paths[b * WIDTH + a] <= 1)
+          continue
+        box(p, a - 1, b, 3, 1, '#6aad45')
+        if (count > 0) {
+          const petals =
+            count < 4 ? '#fffdeb' : count < 9 ? '#fff879' : count < 22 ? '#ff8c6a' : '#ff89c2'
+          box(p, a, b - 1, 1, 2, '#428b42')
+          box(p, a, b - 2, count < 4 ? 1 : 2, 1, petals)
+          if (count > 9) box(p, a + 1, b - 3, 1, 1, '#fff4b5')
+        } else box(p, a + 1, b - 1, 1, 1, '#c1e95e')
+        break
+      }
+    }
+  }
+}
+
 function reeds(p: Pen, [x, y]: Point) {
   for (const [a, b] of [
     [-2, 4],
@@ -173,6 +200,7 @@ export function ground(world: World) {
   const grid = roads(world)
   meadow(p, world, grid)
   scatter(p, world, grid)
+  wildflowers(p, world, grid)
   ivy(p, world.land, world.seed)
   waterfalls(p, world)
   const {

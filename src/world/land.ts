@@ -52,7 +52,7 @@ const front: Point[] = [
 ]
 
 /** One connected silhouette. Coarse changes shape the headlands, short waves chip the rock. */
-export function makeLand(seed: number): Land {
+export function makeLand(seed: number, quiet: number): Land {
   const rng = random(seed)
   const north: number[] = [],
     south: number[] = [],
@@ -79,16 +79,16 @@ export function makeLand(seed: number): Land {
   }
   const crossing = rng.int(144, 164)
   const falls = rng.int(177, 195)
-  const source = rng.int(177, 195)
+  const source = rng.int(164, 190)
   const course: Point[] = [
     [0, source],
     [102, source],
-    [116, source - 4],
+    [116, source + rng.int(-10, 1)],
     [136, crossing + 2],
     [155, crossing - 2],
-    [167, crossing + 7],
-    [189, falls + 9],
-    [201, falls + 11],
+    [167, crossing + rng.int(0, 12)],
+    [189, falls + rng.int(-5, 14)],
+    [201, falls + rng.int(-4, 10)],
     [224, falls],
     [HEIGHT, falls],
   ]
@@ -114,8 +114,8 @@ export function makeLand(seed: number): Land {
     river,
     radius,
     bridge: [river[151], 151],
-    pond: [rng.int(398, 422), rng.int(172, 185)],
-    poolSize: rng.int(29, 37),
+    pond: [rng.int(399, 411), rng.int(177, 181)],
+    poolSize: rng.int(28, 33) + Math.min(13, Math.round(Math.sqrt(quiet))),
   }
 }
 

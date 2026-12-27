@@ -8,11 +8,12 @@ const evergreens = ['pine', 'spruce', 'fir', 'fir', 'oak'] as const
 const deciduous = ['oak', 'sapling', 'poplar', 'apple', 'ancient'] as const
 
 /** Plant from the ridge out. Protect entrances and keep open space along the paths. */
-export function populate(world: World) {
+export function populate(world: World): World {
   const { seed, land, fields } = world
   const rng = random(seed + 24)
   const routes = roads(world)
   const props = world.props.slice()
+  const wilderness = world.stats.active < 90
 
   function plant(kind: Sprite, x: number, y: number) {
     const [, , w, h] = frames[kind]
@@ -45,7 +46,9 @@ export function populate(world: World) {
   }
 
   const groves: Point[] = [
-    [50, 150],
+    [46, 156],
+    [48, 165],
+    [117, 115],
     [89, 123],
     [162, 109],
     [201, 98],
@@ -57,19 +60,25 @@ export function populate(world: World) {
     [422, 113],
     [465, 125],
     [503, 152],
+    [515, 162],
+    [380, 127],
     [483, 186],
     [383, 201],
     [340, 212],
     [249, 224],
-    [149, 207],
+    [140, 204],
+    [118, 202],
+    [222, 215],
+    [294, 233],
+    [469, 121],
     [86, 180],
   ]
   for (const [cx, cy] of groves) {
     const choices = cy < 125 || rng.next() < 0.38 ? evergreens : deciduous
-    for (let j = 0; j < 8; j++)
+    for (let j = 0; j < (wilderness ? 17 : 12); j++)
       plant(rng.pick(choices), cx + rng.int(-21, 21), cy + rng.int(-10, 13))
   }
-  for (let j = 0; j < 230; j++) {
+  for (let j = 0; j < 148; j++) {
     const x = rng.int(27, 533),
       y = rng.int(88, 239)
     if (!onLand(land, x, y, 3)) continue
@@ -77,7 +86,7 @@ export function populate(world: World) {
     plant(
       nearWater
         ? rng.pick(['boulder', 'rock', 'bush'])
-        : rng.pick(['bush', 'bush', 'sapling', 'rock', 'shrub']),
+        : rng.pick(['bush', 'sapling', 'bush', 'rock', 'shrub', 'pine']),
       x,
       y,
     )

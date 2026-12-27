@@ -2,7 +2,7 @@ import { WIDTH, HEIGHT, type World } from './model'
 import { mix } from './random'
 
 /** Curves are sampled into a distance map so the two sides of a road weather together. */
-export function roads(world: World) {
+export function roads(world: Pick<World, 'paths'>) {
   const grid = new Float32Array(WIDTH * HEIGHT).fill(99)
   for (const { points, width } of world.paths) {
     for (let i = 1; i < points.length; i++) {

@@ -1,3 +1,4 @@
+import type { Chapter, Stats } from '../data/calendar'
 import type { Sprite } from '../art/atlas'
 
 export const WIDTH = 560
@@ -32,12 +33,22 @@ export interface Prop {
   at: Point
   kind: Sprite
   flip?: boolean
+  chapter?: Chapter
 }
 
-export interface World {
+export interface Meadow {
   seed: number
   land: Land
   paths: Path[]
   fields: Field[]
   props: Prop[]
+  mirrored: boolean
+}
+
+export interface World extends Meadow {
+  version: number
+  theme: 'meadow'
+  login: string
+  stats: Stats
+  sites: (Prop & { chapter: Chapter })[]
 }

@@ -4,7 +4,7 @@
 
 - [x] Private repository, typed client and local server
 - [x] Original isometric terrain and village artwork
-- [ ] Deterministic landscapes for five offline calendars
+- [x] Deterministic landscapes for five offline calendars
 - [ ] Ambient motion, exploration and reduced motion
 - [ ] Public GitHub calendars, validation and caching
 - [ ] Downloadable snapshots and README embedding

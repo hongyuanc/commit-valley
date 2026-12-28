@@ -1,6 +1,6 @@
 import { frames, type Sprite } from '../art/atlas'
 import { dry, reserved } from './land'
-import { WIDTH, type Neighbor, type Point, type World } from './model'
+import { WIDTH, type Field, type Land, type Neighbor, type Point, type Prop } from './model'
 import { sampleRoute } from './roads'
 import { grain } from './random'
 
@@ -8,18 +8,13 @@ import { grain } from './random'
 // A narrow bank can do without a second roof. Never spill it over a bridge
 // or across the river just to reach a population target.
 export function neighbors(
-  {
-    land,
-    region,
-    sites,
-    props,
-    fields,
-    progress,
-  }: Pick<World, 'land' | 'region' | 'sites' | 'props' | 'fields' | 'progress'>,
+  land: Land,
+  region: number,
+  props: Prop[],
+  fields: Field[],
   roads: Float32Array,
 ) {
   const result: Neighbor[] = []
-  if (land.fire) return result
   const skyline: { at: Point; width: number; height: number }[] = props.map(({ at, kind }) => {
     const [, , width, height] = frames[kind]
     return { at, width: kind === 'mill' ? 60 : width, height }
@@ -88,7 +83,7 @@ export function neighbors(
     return best
   }
   function site(kind: Sprite) {
-    return sites.find((s) => s.kind === kind)?.at
+    return props.find((s) => s.kind === kind)?.at
   }
   function lane(at?: Point) {
     if (!at) return
@@ -102,10 +97,11 @@ export function neighbors(
   const smith = site('forge') ?? site('smithy')
   if (smith) place('timber', smith, 53)
   lane(site('cottage'))
-  if (!land.young) lane(site('hall') ?? site('tower') ?? site('inn'))
-  if (progress.stage.level >= 5) lane(site('tower') ?? site('inn') ?? site('lighthouse'))
-  if (!land.young && result.filter((s) => s.kind === 'house').length < 3) {
-    lane(land.kind === 'islands' ? smith : land.landings?.[0])
+  lane(site('hall'))
+  lane(site('tower'))
+  if (result.filter((s) => s.kind === 'house').length < 3) {
+    lane(site('cabin'))
+    lane(smith)
   }
   return result
 }

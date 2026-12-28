@@ -1,5 +1,8 @@
+import { frames } from '../art/atlas'
+import { sampleRoute } from './roads'
+import { foundingPlots } from './founding'
 import { hillside } from './foundations'
-import { HEIGHT, WIDTH, type Point } from './model'
+import { HEIGHT, WIDTH, type Point, type World } from './model'
 import { mix, noise, random } from './random'
 import { regionFor, type Region } from './regions'
 
@@ -26,7 +29,7 @@ export interface Crossing {
 
 export interface Terrain {
   kind: Region
-  young?: 1 | 2 | 3
+  young?: 1 | 2
   fire?: Point
   landings?: Point[]
   north: number[]
@@ -110,7 +113,7 @@ function riverside(ridge: Ridge, rng: Rng, seed: number, quiet: number): Feature
     ],
     [
       [10, 151],
-      [52, 189],
+      [52, 199],
       [108, 201],
       [tail, 225],
       [tip, 246],
@@ -159,31 +162,31 @@ function riverside(ridge: Ridge, rng: Rng, seed: number, quiet: number): Feature
 }
 
 function lakeside(ridge: Ridge, rng: Rng, quiet: number): Features {
-  const center = rng.int(259, 301)
-  const y = rng.int(155, 164)
-  const arm = center - rng.int(133, 153)
+  const center = rng.int(207, 210)
+  const y = rng.int(145, 155)
+  const arm = rng.int(383, 413)
   const peak = center + rng.int(10, 62)
-  const rx = rng.int(97, 111) + quiet
+  const rx = rng.int(91, 92) + Math.floor(quiet / 5)
   const ry = rng.int(41, 46) + Math.round(quiet * 0.4)
   ridge(
     [
       [10, 166],
       [46, 116],
-      [arm, 74],
+      [112, 83],
       [center - 40, 68],
       [peak, 48],
-      [395, 77],
+      [arm, 65],
       [470, 89],
       [534, 132],
       [549, 157],
     ],
     [
       [10, 166],
-      [60, 191],
+      [57, 202],
       [109, 207],
       [center - 67, 239],
       [center + 12, 253],
-      [center + 90, 232],
+      [center + 127, 237],
       [459, 221],
       [505, 189],
       [549, 157],
@@ -220,11 +223,12 @@ function highlands(ridge: Ridge, rng: Rng): Features {
     ],
     [
       [13, 165],
-      [80, 196],
+      [59, 201],
+      [80, 200],
       [128, 189],
       [183, 224],
       [245, 211],
-      [apron, 236],
+      [apron, 242],
       [405, 205],
       [445, 211],
       [512, 186],
@@ -246,7 +250,7 @@ function highlands(ridge: Ridge, rng: Rng): Features {
 }
 
 function woodland(ridge: Ridge, rng: Rng, quiet: number): Features {
-  const x = rng.int(143, 201)
+  const x = rng.int(155, 201)
   const y = rng.int(144, 170)
   const rx = rng.int(30, 35) + quiet
   const high = rng.int(315, 381)
@@ -268,12 +272,12 @@ function woodland(ridge: Ridge, rng: Rng, quiet: number): Features {
     ],
     [
       [15, 151],
-      [57, 190],
+      [57, 198],
       [112, 216],
       [162, 231],
       [223, 223],
       [glen, 241],
-      [339, 214],
+      [339, 235],
       [403, 237],
       [464, 199],
       [517, 189],
@@ -290,10 +294,10 @@ function woodland(ridge: Ridge, rng: Rng, quiet: number): Features {
 }
 
 function tradingPost(ridge: Ridge, rng: Rng): Features {
-  const x = rng.int(243, 300),
-    y = rng.int(163, 176)
+  const x = rng.int(231, 241),
+    y = rng.int(156, 165)
   const seat: Point = [x + rng.int(26, 61), rng.int(104, 108)]
-  const gate = rng.int(253, 312)
+  const gate = rng.int(246, 274)
   ridge(
     [
       [12, 144],
@@ -306,11 +310,12 @@ function tradingPost(ridge: Ridge, rng: Rng): Features {
     ],
     [
       [12, 144],
-      [80, 182],
+      [53, 201],
+      [80, 206],
       [98, 206],
       [gate - 68, 226],
       [gate, 252],
-      [gate + 88, 221],
+      [gate + 88, 239],
       [473, 205],
       [485, 183],
       [546, 137],
@@ -322,12 +327,12 @@ function tradingPost(ridge: Ridge, rng: Rng): Features {
 
 function archipelago(ridge: Ridge, rng: Rng): Features {
   const left = rng.int(125, 151),
-    right = rng.int(404, 431)
+    right = rng.int(431, 437)
   const a = left + rng.int(31, 44),
-    b = right - rng.int(30, 45)
+    b = right - rng.int(25, 30)
   const center = Math.round((a + b) / 2)
-  const west = rng.int(135, 180),
-    east = rng.int(163, 201)
+  const west = rng.int(147, 158),
+    east = rng.int(158, 173)
   const end = rng.int(139, 150)
   const start = rng.int(128, 149)
   const crown = center + rng.int(-14, 14)
@@ -340,8 +345,8 @@ function archipelago(ridge: Ridge, rng: Rng): Features {
     ],
     [
       [6, west],
-      [35, west + 38],
-      [left - 51, west + 59],
+      [35, west + 47],
+      [left - 33, west + 59],
       [left, west],
     ],
     42,
@@ -357,8 +362,9 @@ function archipelago(ridge: Ridge, rng: Rng): Features {
     [
       [a, start],
       [a + 42, 173],
-      [center + 10, 199],
-      [b - 38, 179],
+      [center + 10, 225],
+      [354, 231],
+      [b - 15, 194],
       [b, end],
     ],
     59,
@@ -366,13 +372,13 @@ function archipelago(ridge: Ridge, rng: Rng): Features {
   ridge(
     [
       [right, east],
-      [right + 41, east - 60],
+      [right + 31, east - 60],
       [526, east - 38],
       [554, east],
     ],
     [
       [right, east],
-      [right + 32, east + 34],
+      [right + 28, east + 34],
       [right + 56, east + 53],
       [526, east + 31],
       [554, east],
@@ -412,5 +418,33 @@ export function terrain(seed: number, quietDays: number, kind = regionFor(seed))
       break
   }
   hillside(land.north, 'keep', shape.seat)
+  const { buildings } = foundingPlots(seed)
+  hillside(land.north, 'mill', buildings.mill)
+  hillside(land.north, 'tower', buildings.tower)
   return { kind, ...land, ...shape }
+}
+
+/** At the market the back ridge is still short. Leave enough solid turf
+ * under every occupied plot so Township can extend the ridge in place. */
+export function villageBank(
+  land: Terrain,
+  { props, paths, fields, neighbors }: Pick<World, 'props' | 'paths' | 'fields' | 'neighbors'>,
+) {
+  const limit = new Int16Array(WIDTH).fill(HEIGHT)
+  function protect([x, y]: Point, half: number, depth: number) {
+    for (let u = Math.max(0, x - half); u <= Math.min(WIDTH - 1, x + half); u++)
+      limit[u] = Math.min(limit[u], y - depth)
+  }
+  for (const { kind, at } of props) protect(at, Math.ceil(frames[kind][2] / 2) + 4, 23)
+  for (const { at, size } of fields) protect(at, 2 * size, size + 4)
+  for (const { at } of neighbors) protect(at, 12, 13)
+  for (const path of paths) sampleRoute(path, (x, y) => protect([x, y], 6, 7))
+  for (let i = 1; i < WIDTH; i++) limit[i] = Math.min(limit[i], limit[i - 1] + 1)
+  for (let i = WIDTH - 2; i >= 0; i--) limit[i] = Math.min(limit[i], limit[i + 1] + 1)
+  for (let i = 0; i < WIDTH; i++) {
+    const y = land.north[i]
+    const inset = Math.round((120 - y) * 0.4)
+    land.north[i] += Math.max(0, Math.min(inset, limit[i] - y))
+    land.depth[i] = Math.round(land.depth[i] * 0.78)
+  }
 }

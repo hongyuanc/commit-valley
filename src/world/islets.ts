@@ -52,7 +52,9 @@ function approachBank(land: Terrain, west: boolean, small: boolean) {
   const chain = land.kind === 'islands' && !land.young
   const x = chain ? (west ? 155 : 405) : west ? 56 : 504
   const inv = (west ? 1 : -1) * (chain ? -1 : 1)
-  const bank = quay(land, x + inv * (chain ? 84 : small ? 76 : 89))
+  // On the island chain, the western bridge lands beyond the wheat field.
+  const goal = chain ? (west ? 42 : 489) : x + inv * (small ? 76 : 89)
+  const bank = quay(land, goal)
   return { chain, x, inv, bank }
 }
 
@@ -107,7 +109,7 @@ export function approaches(land: Terrain, roads: Path[]) {
     const distance = ([x, y]: Point) => (x - start[0]) ** 2 + (y - start[1]) ** 2
     candidates.sort((a, b) => distance(a) - distance(b))
     for (const end of candidates) {
-      if (distance(end) < 4) break
+      if (distance(end) < 4) continue
       const spur: Path = { points: [start, end], width: 4 }
       let clear = true
       sampleRoute(spur, (u, v) => {

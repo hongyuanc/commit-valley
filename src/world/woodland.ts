@@ -1,14 +1,13 @@
 import { frames, type Sprite } from '../art/atlas'
 import { bank, onLand, reserved } from './land'
-import { WIDTH, type Point, type World } from './model'
-import { neighbors } from './neighbors'
-import { random } from './random'
+import { HEIGHT, WIDTH, type Point, type World } from './model'
+import { grain, random } from './random'
 
 const evergreens = ['pine', 'spruce', 'fir', 'fir', 'oak'] as const
 const deciduous = ['oak', 'sapling', 'poplar', 'apple', 'ancient'] as const
 
 /** Plant from the ridge out. Protect entrances and keep open space along the paths. */
-export function populate(world: Omit<World, 'flock' | 'neighbors'>, routes: Float32Array): World {
+export function populate(world: Omit<World, 'flock'>, routes: Float32Array): World {
   const { region, land, fields } = world
   const rng = random(region + 24)
   const props = world.props.slice()
@@ -16,11 +15,15 @@ export function populate(world: Omit<World, 'flock' | 'neighbors'>, routes: Floa
   const forest = land.kind === 'forest' && !land.young
 
   // Reserve pasture before planting. Dense forests shouldn't hide a reward.
-  const yards = neighbors(world, routes)
-  const flock = world.progress.earned.sheep ? grazingSpots(world, routes, yards) : []
+  const yards = world.neighbors
+  const flock = world.progress.earned.sheep ? grazingSpots(world, routes) : []
 
   function plant(kind: Sprite, x: number, y: number, orchard = false) {
-    const [, , w, h] = frames[kind]
+    // The island canopy is wider and taller than the atlas tree it replaces.
+    const palm =
+      land.kind === 'islands' && !land.fire && ['fir', 'spruce', 'oak', 'poplar'].includes(kind)
+    const w = palm ? 37 : frames[kind][2],
+      h = palm ? 38 : frames[kind][3]
     if (flock.some(([u, v]) => Math.abs(u - x) < w / 2 + 7 && y >= v - 6 && y - h < v + 3)) return
     if (yards.some(({ at: [u, v] }) => Math.abs(x - u) < w / 2 + 10 && y >= v - 9 && y - h < v + 3))
       return
@@ -52,7 +55,7 @@ export function populate(world: Omit<World, 'flock' | 'neighbors'>, routes: Floa
       fields.some(({ at: [a, b], size }) => {
         // Protect the growing rows from canopies rooted just below a plot.
         const dz = y < b ? b - y : Math.max(0, y - b - h * 0.77)
-        return Math.abs(a - x) + 2 * dz < 2 * size + w * 0.28
+        return Math.abs(a - x) + 2 * dz < 2 * size + w * 0.4
       })
     )
       return
@@ -76,7 +79,7 @@ export function populate(world: Omit<World, 'flock' | 'neighbors'>, routes: Floa
       if (!fixed && Math.abs(x - a) < 4 && y - b < ph * 0.4 && b - y < h * 0.4) return
     }
     if (orchard) props.push({ kind, at: [x, y], reward: 'orchard', flip: (x + y) % 2 === 1 })
-    else props.push({ kind, at: [x, y], flip: rng.next() < 0.35 })
+    else props.push({ kind, at: [x, y], flip: grain(x, y, region + 24) < 0.35 })
     return true
   }
 
@@ -122,34 +125,36 @@ export function populate(world: Omit<World, 'flock' | 'neighbors'>, routes: Floa
       groves.push([x, rng.int(land.north[x] + 16, land.south[x] - 15)])
   }
   for (const [cx, cy] of groves) {
+    // A blocked planting must not reshuffle all the following groves.
+    const grove = random(region + cx * HEIGHT + cy)
     const choices =
-      cy < 110 || land.kind === 'mountain' || rng.next() < (forest ? 0.49 : 0.26)
+      cy < 110 || land.kind === 'mountain' || grove.next() < (forest ? 0.49 : 0.26)
         ? evergreens
         : deciduous
     for (let j = 0; j < (land.fire ? 10 : forest ? 20 : wilderness ? 15 : 11); j++)
-      plant(rng.pick(choices), cx + rng.int(-22, 22), cy + rng.int(-10, 12))
+      plant(grove.pick(choices), cx + grove.int(-22, 22), cy + grove.int(-10, 12))
   }
+  const scatter = random(region + 25)
   for (let j = 0; j < 148; j++) {
-    const x = rng.int(27, 533),
-      y = rng.int(88, 239)
+    const x = scatter.int(27, 533),
+      y = scatter.int(88, 239)
     if (!onLand(land, x, y, 3)) continue
     const nearWater = bank(land, x, y) < 12
     plant(
       nearWater
-        ? rng.pick(['boulder', 'rock', 'bush'])
-        : rng.pick(['bush', 'sapling', 'bush', 'rock', 'shrub', 'pine']),
+        ? scatter.pick(['boulder', 'rock', 'bush'])
+        : scatter.pick(['bush', 'sapling', 'bush', 'rock', 'shrub', 'pine']),
       x,
       y,
     )
   }
-  return { ...world, props, flock, neighbors: yards }
+  return { ...world, props, flock }
 }
 
 /** Keep the sheep in visible clearings, away from paths and the crops. */
 function grazingSpots(
-  { land, fields, props, region, progress }: Omit<World, 'flock' | 'neighbors'>,
+  { land, fields, props, region, progress, neighbors: yards }: Omit<World, 'flock'>,
   routes: Float32Array,
-  yards: World['neighbors'],
 ) {
   const limit = progress.scores.weeks >= 6 ? 5 : 3
   const rng = random(region + 457)

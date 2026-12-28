@@ -2,7 +2,6 @@ import { wonders } from './wonders'
 import { personalize, type Personal } from './personal'
 import type { Theme } from './themes'
 import { chapters, stats, type Calendar, type Day } from '../data/calendar'
-import { farms } from './crops'
 import { frontier, homestead } from './frontier'
 import { islets } from './islets'
 import { identity } from './identity'
@@ -10,7 +9,7 @@ import type { World } from './model'
 import { progression } from './progression'
 import { hash, random } from './random'
 import { roads } from './roads'
-import { terrain } from './terrain'
+import { terrain, villageBank } from './terrain'
 import { regionFor } from './regions'
 import { settlement } from './settlement'
 import { settle } from './village'
@@ -43,8 +42,8 @@ export function generate(
   const home = regionFor(region)
   const plan = settlement(history, progress)
   const land =
-    level <= 3
-      ? frontier(region, progress, plan?.kind ?? home)
+    level <= 2
+      ? frontier(region, progress)
       : terrain(region, random(region + 516).int(0, 160), plan?.kind ?? home)
   for (const bridge of land.crossings) {
     bridge.surface = earned.stone ? 'stone' : earned.bridge ? 'timber' : 'rock'
@@ -52,9 +51,11 @@ export function generate(
   const outposts = islets(land, progress, region)
   land.landings = outposts.map((p) => p.landing)
   const buildings =
-    level <= 2 ? homestead(land, progress, periods) : settle(land, progress, periods, region)
+    level <= 2
+      ? homestead(land, progress, periods, region)
+      : settle(land, progress, periods, region)
+  if (level === 3) villageBank(land, buildings)
   const grid = roads(buildings)
-  const fields = buildings.fields ?? farms(land, grid, buildings.props, progress, region)
   const world = populate(
     {
       version: VERSION,
@@ -71,11 +72,8 @@ export function generate(
       land,
       seed,
       mirrored: random(region).next() < 0.5,
-      fields,
       outposts,
-      sites: buildings.sites,
-      props: buildings.props,
-      paths: buildings.paths,
+      ...buildings,
     },
     grid,
   )

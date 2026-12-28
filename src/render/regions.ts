@@ -11,7 +11,7 @@ const grass = {
   town: ['#90964a', '#afb148', '#bec054', '#d2cd62', '#e5db7d', '#f2e59b'],
 }
 export function regionalGrass({ land, theme }: World, original: string[]) {
-  if ((land.young && land.young < 3) || theme === 'neon') return original
+  if (land.young || theme === 'neon') return original
   if (land.kind === 'lake' || land.kind === 'river') return original
   return grass[land.kind]
 }
@@ -71,16 +71,11 @@ export function islandFalls({ land, region, fields, sites, neighbors }: World): 
   if (land.kind !== 'islands' || land.fire) return []
   const falls: Point[] = []
   const lots = [...sites, ...fields, ...neighbors]
-  for (const [a, b] of land.young
-    ? [
-        [109, 156],
-        [275, 362],
-      ]
-    : [
-        [44, 91],
-        [242, 310],
-        [452, 497],
-      ]) {
+  for (const [a, b] of [
+    [44, 91],
+    [242, 310],
+    [452, 497],
+  ]) {
     let best = -Infinity,
       chosen = 0
     for (let x = a; x <= b; x++) {
@@ -142,7 +137,7 @@ export function highGrove(p: Pen, world: World, sheet: HTMLCanvasElement) {
   const [sx, sy, w, h] = frames[theme === 'sakura' ? 'blossom' : 'ancient']
   const bark =
     theme === 'neon' ? ['#161333', '#5c2e88', '#e355c5'] : ['#382839', '#783c2c', '#b76535']
-  for (let x = land.young ? 126 : 78; x < 490; x += rng.int(67, 94)) {
+  for (let x = 78; x < 490; x += rng.int(67, 94)) {
     const y = land.north[x] + 11
     if (y > 125 || Math.abs(x - land.seat[0]) < 58 || land.south[x] - y < 7) continue
     const height = Math.min(y - 24, rng.int(39, 65))

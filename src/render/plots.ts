@@ -54,7 +54,8 @@ export function plot(prop: Prop, theme: Theme, solid: Support) {
  * when the complete scene is mirrored at the end. */
 export function plotsFor(world: World) {
   const solid: Support = (x, y) => dry(world.land, x, y, 1)
-  return world.sites
-    .map((prop) => plot(prop, world.theme, solid))
-    .filter((lot) => lot !== undefined)
+  // Full towns can have more homes than calendar chapters. Each still
+  // needs its own foundation and a walk from its door to the street.
+  const buildings = world.land.fire ? world.sites : world.props
+  return buildings.map((prop) => plot(prop, world.theme, solid)).filter((lot) => lot !== undefined)
 }

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { hash } from '../src/world/random'
 import { regions } from '../src/world/regions'
-import { bank, onLand } from '../src/world/land'
+import { bank, dry, onLand } from '../src/world/land'
 import { terrain } from '../src/world/terrain'
+import { foundingPlots } from '../src/world/founding'
+import { supported } from '../src/world/foundations'
 import { routes } from '../src/world/routes'
-import { sampleRoute } from '../src/world/roads'
-import { HEIGHT } from '../src/world/model'
+import { roads, sampleRoute } from '../src/world/roads'
+import { HEIGHT, WIDTH } from '../src/world/model'
 import { stats } from '../src/data/calendar'
 import { fixture } from '../src/data/examples'
 
@@ -13,6 +15,29 @@ const year = stats(fixture('steady').days)
 const cases = ['new', 'steady', 'busy', 'casual', 'market', 'bursts']
 
 describe('Meadow geography', () => {
+  it.each(regions)('leaves the first homes and crops on dry ground in %s', (kind) => {
+    for (const i of [0, 2, 9, 18, 22, 39, 142, 1088]) {
+      const seed = hash('meadow:2:ripple-' + i)
+      const { buildings, wheat, greens } = foundingPlots(seed)
+      const land = terrain(seed, 160, kind)
+      const grid = roads({ paths: routes(land, seed, { active: 365 }) })
+      for (const name of ['cottage', 'cabin', 'mill', 'tower'] as const)
+        expect(supported(land, name, ...buildings[name]), name).toBe(true)
+      for (const {
+        at: [x, y],
+        size,
+      } of [wheat, greens]) {
+        for (let j = -size; j <= size; j++) {
+          const radius = 2 * (size - Math.abs(j))
+          for (let u = x - radius; u <= x + radius; u++) {
+            if (!dry(land, u, y + j, 1) || grid[(y + j) * WIDTH + u] < 0)
+              throw new Error('Occupied field at ' + [u, y + j] + ' for ripple-' + i)
+          }
+        }
+      }
+    }
+  })
+
   it('varies the landform, course and crossings across the example handles', () => {
     const types = cases.map((name) => terrain(hash('meadow:2:example-' + name), year.quiet))
     expect(new Set(types.map((t) => t.kind))).toEqual(new Set(regions))

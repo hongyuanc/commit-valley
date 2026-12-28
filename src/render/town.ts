@@ -153,7 +153,7 @@ export function town(p: Pen, world: World, dyes: string[]) {
     counter(p, x - 50, y + 11, '#2d9b9b', world.theme)
     counter(p, x + 50, y + 11, dyes[1], world.theme)
   }
-  promenade(p, world.land, world.region, dyes[1], world.theme)
+  if (world.progress.stage.level >= 4) promenade(p, world.land, world.region, dyes[1], world.theme)
 }
 
 /** A string of festival flags sags between its supports. */

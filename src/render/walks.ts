@@ -120,7 +120,7 @@ export function streets(world: World, plots: Plot[]) {
   const fire = world.land.fire
   if (fire) {
     const [x, y] = fire
-    const points: Point[] = [plots[0].landing, [x - 19, y - 10], [x - 7, y - 6], fire]
+    const points: Point[] = [plots[0].landing, [x + 19, y - 10], [x + 7, y - 6], fire]
     pave(grid, { points, width: 4 }, clear)
   }
   return { grid, clear }

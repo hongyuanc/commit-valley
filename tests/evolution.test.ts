@@ -7,6 +7,31 @@ import { LOOP, FPS } from '../src/render/ambient'
 import { place } from '../src/world/discovery'
 import { atMoment, evolution } from '../src/world/evolution'
 import { generate } from '../src/world/generate'
+import type { World } from '../src/world/model'
+
+function expectExpansion(previous: World, next: World) {
+  expect(next.mirrored).toBe(previous.mirrored)
+  for (const field of previous.fields) expect(next.fields).toContainEqual(field)
+  for (const yard of previous.neighbors) expect(next.neighbors).toContainEqual(yard)
+  // Some homes become scenery when all thirteen chapters have landmarks.
+  for (const { kind, at } of previous.props) {
+    if (
+      ![
+        'cottage',
+        'cabin',
+        'gables',
+        'homestead',
+        'thatch',
+        'bakery',
+        'barn',
+        'mill',
+        'tower',
+      ].includes(kind)
+    )
+      continue
+    expect(next.props.find((p) => p.kind === kind)?.at, kind).toEqual(at)
+  }
+}
 
 it.each(examples)(
   'plays every actual expansion in $name without invented achievements',
@@ -27,8 +52,11 @@ it.each(examples)(
     expect(clock.at(1.5 * FPS)).toBe(0)
     expect(new Set(clock.stops).size).toBe(moments.length)
     let previous = ''
+    let last: World | undefined
     for (const [i, moment] of moments.entries()) {
       const frame = atMoment(world, moment)
+      if (last) expectExpansion(last, frame)
+      last = frame
       expect(frame.history.at(-1)!.date).toBe(moment.date)
       expect(frame.history.length).toBe(moment.index + 1)
       expect(frame.progress.scores.total).toBe(moment.total)
@@ -56,6 +84,30 @@ it.each(examples)(
     expect(clock.at(FPS * LOOP - 1)).toBe(moments.length - 1)
   },
 )
+
+it('keeps both planting orders and earlier homes through independent calendar refreshes', () => {
+  const { login, days } = fixture('steady')
+  for (const sparse of [false, true]) {
+    // Seven consecutive days earn wheat first. Weekly visits earn greens first.
+    const dates = days.filter((_, i) => !sparse || i % 7 === 0)
+    let last: World | undefined
+    for (const n of [1, 5, 6, 7, 12, 24, 30, 35, 36, 40, 52, 80, 109, 110, 180, 365]) {
+      if (n > dates.length) break
+      const through = dates[n - 1].date
+      const fresh = days.map(({ date }, i) => ({
+        date,
+        count: date <= through && (!sparse || i % 7 === 0) ? 1 : 0,
+      }))
+      const next = generate({ login, days: fresh })
+      if (last) expectExpansion(last, next)
+      if (n === (sparse ? 6 : 7))
+        expect(next.fields.map((f) => f.crop)).toEqual([sparse ? 'greens' : 'wheat'])
+      last = next
+    }
+    expect(last!.fields.length).toBeGreaterThanOrEqual(2)
+    expect(last!.neighbors.some((n) => n.kind === 'house')).toBe(true)
+  }
+})
 
 it('keeps the small houses on the same lane when Every Friday opens its harbor', () => {
   const { data } = sample('weekly')

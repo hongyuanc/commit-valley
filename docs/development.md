@@ -69,7 +69,22 @@ A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `r
 
 ### Generation and rewards
 
-All three skins use [generator version 6](../src/world/version.ts). The geography comes from a hash of `meadow:2:` and the lowercase handle. This preserves the regional identity of old records. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
+All three skins use [generator version 7](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
+
+The [settlement rules](../src/world/settlement.ts) use the recorded days from the first contribution through the first market, inclusive. A missing date resets runs and breaks. Check the rules in order. The first match wins.
+
+| Calendar evidence at the market                                          | Mature Meadow layout                         |
+| ------------------------------------------------------------------------ | -------------------------------------------- |
+| At least 60% of active days fall on Saturday or Sunday UTC               | Forest sanctuary with a treehouse and a pond |
+| At least 75% of active days fall on a single weekday                     | Island colony with two crossings             |
+| A streak of at least three days and a break of at least 14 recorded days | Mountain village on a raised terrace         |
+| Active on at least 80% of recorded days                                  | Trading town with walls and a market square  |
+| Active on fewer than one third of recorded days                          | Lakeside settlement with a ring road         |
+| All other patterns                                                       | Riverside village with a working watermill   |
+
+The Homestead and Hamlet keep their smaller footprints. The Village starts the new geography and the Township opens the full region. Later activity preserves this choice. Adding earlier records or filling a gap before the market can change the result. A fresh public lookup from the command line uses only its own rolling window. See the [six equal-total fixtures](../tests/settlement.test.ts).
+
+The [earned titles](../src/world/titles.ts) carry the date of their first qualifying day. Most follow discoveries. Other titles mark the layout, the 24th active weekend day or the first weekday to reach 26 active dates. The Chronicle shows the exact requirements. The export selector applies to the current dialog. Automatic exports use the first earned title in display order. A record without activity has no title.
 
 The [growth rules](../src/world/progression.ts) run in chronological order. Each active day earns 5, 6, 7, 8, 9 or 10 points at 1, 2, 4, 8, 16 or 31 contributions respectively. Add 10 for every distinct active week after the first and 20 for every distinct active month after the first. Weeks start at midnight on Monday UTC. A break never costs points. The first date that meets every requirement becomes the discovery date.
 

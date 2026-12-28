@@ -16,6 +16,10 @@
 - [x] Give quiet calendars a woodland trail, a pond and a fireside companion
 - [x] Write a personal milestone caption and a theme-aware invitation for profile readers
 - [x] Refresh a local README from a public calendar and configure a generator address at build time
+- [x] Show GitHub activity and the requirements behind each featured discovery in the replay
+- [x] Grow six different layouts from six activity patterns for the same handle and total
+- [x] Give the final reveal a dragon flyby or a lantern release above the clouds
+- [x] Let players choose a dated, earned title on their replay or card
 - [x] Exercise exports and offline playback in Chromium and WebKit
 
 ## After hands-on feedback

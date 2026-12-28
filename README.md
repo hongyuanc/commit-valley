@@ -1,8 +1,8 @@
 # Commit Valley
 
-**Grow a little world, one commit at a time.**
+**What would your GitHub contributions look like as a village?**
 
-Even an empty calendar gets a pond, a tent and a cat by the campfire. Five active days build your first cottage. Three active weeks earn a bridge.
+Five active days build your first cottage. Three active weeks earn a bridge. Keep coming back on Fridays and your village could spread across floating islands.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/example/commit-valley-evolution-still.png">
@@ -13,7 +13,17 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 
 **[Grow yours with Commit Valley](#grow-your-first-valley)** · [See all six downloads](./docs/example/README.md)
 
-Commit Valley turns a GitHub contribution calendar into an animated pixel-art world for your README. Pick a roof to revisit the dates behind it, follow your first cottage as new neighborhoods appear and save a copy to keep offline.
+Commit Valley turns your GitHub calendar into an animated pixel-art world for your README. Open a roof to revisit the dates behind it. Even an empty calendar gets a pond, a tent and a cat by the campfire.
+
+### Same handle, same total, six worlds
+
+All six examples use the same fictional handle, 1,500 contributions and 96 active days. Only the timing changes. Look for the market walls, the forest pond and the stairs up to the mountain village.
+
+![Six schedules build a trading town, a forest sanctuary, a riverside village, an island colony, a mountain village and a lakeside settlement](./docs/images/regions.png)
+
+When your first market opens at 300 growth points, the game uses your activity up to that date to choose a layout. Later days add to it. Open **Chronicle** to see the pattern that shaped your map and the titles you've earned. Your handle gives your world its name, crest, palette and local details.
+
+### One world in three themes
 
 | [Sakura](http://127.0.0.1:5173/?example=steady&theme=sakura)                                                                                | [Neon](http://127.0.0.1:5173/?example=steady&theme=neon)                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +47,7 @@ Open [Commit Valley on your computer](http://127.0.0.1:5173/?grow=1) and enter y
 1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
 2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
 3. **Watch it grow** in the Chronicle. Pause on a new island or scrub back to your first recorded workday.
-4. **Export** a village, a framed card or a replay. The preview and download include the whole landscape at any camera position.
+4. **Export** your replay, a framed card or a plain landscape. Choose an earned title or leave it off. The preview and download include the whole landscape at any camera position.
 
 Drag or use the arrow keys to pan. Pinch, scroll or use `+` and `−` to zoom. With the map focused, `1` shows one device pixel per artwork pixel and `0` restores the overview. The viewer starts paused if you prefer reduced motion. Use the left and right arrows on a theme button to switch looks. An explicit choice becomes the default in this browser.
 
@@ -55,31 +65,22 @@ After your first active week, each additional active week adds **10 points**. Ea
 
 ![Six stages of Meadow, from a tent under the trees to a group of small communities with bridges](./docs/images/stages.png)
 
-| Growth points | Stage              | Local example                                                                                     |
-| ------------: | ------------------ | ------------------------------------------------------------------------------------------------- |
-|             0 | Homestead          | [Newcomer](http://127.0.0.1:5173/?example=new) · a clearing and a campfire                        |
-|            75 | Hamlet             | [Hobbyist](http://127.0.0.1:5173/?example=hobby) · a garden across the gap                        |
-|           300 | Village            | [Casual coder](http://127.0.0.1:5173/?example=casual) · a market by the lake                      |
-|           700 | Township           | [Weekend maker](http://127.0.0.1:5173/?example=market) · a square and a castle under construction |
-|         1,400 | Flourishing Valley | [Steady builder](http://127.0.0.1:5173/?example=steady) · a harbor below the falls                |
-|         2,600 | Grand Valley       | [Power coder](http://127.0.0.1:5173/?example=busy) · an airship and a dragon above the peaks      |
+| Growth points | Stage              | Local example                                                                                        |
+| ------------: | ------------------ | ---------------------------------------------------------------------------------------------------- |
+|             0 | Homestead          | [Newcomer](http://127.0.0.1:5173/?example=new) · a clearing and a campfire                           |
+|            75 | Hamlet             | [Hobbyist](http://127.0.0.1:5173/?example=hobby) · a garden across the gap                           |
+|           300 | Village            | [Casual coder](http://127.0.0.1:5173/?example=casual) · a market by the forest pond                  |
+|           700 | Township           | [Weekend maker](http://127.0.0.1:5173/?example=market) · a treehouse and a castle under construction |
+|         1,400 | Flourishing Valley | [Steady builder](http://127.0.0.1:5173/?example=steady) · a harbor below the falls                   |
+|         2,600 | Grand Valley       | [Power coder](http://127.0.0.1:5173/?example=busy) · an airship and a dragon above the city walls    |
 
 **22 discoveries** add character to your world. Five active days build your first cottage. The bridge turns to stone at 26 active weeks. The hilltop castle takes 1,400 points and 80 active days. The sky dragon visits after 40 active weeks in any stretch of 52 weeks. Open the Collection to see your next goal or locate a reward on the map.
 
 ### Two ways to reach 1,500
 
-![A forest with a stone bridge beside a lakeside township with a timber crossing](./docs/images/pair.png)
+![A walled trading town with a stone bridge beside a mountain township with a timber crossing](./docs/images/pair.png)
 
 [Garden keeper](http://127.0.0.1:5173/?example=grove) spread 1,500 contributions over 250 days. [Stargazer](http://127.0.0.1:5173/?example=stargazer) fit the same total into 65 days. Both earned the observatory. Only the first grew a hilltop castle. Try [Sprint wizard](http://127.0.0.1:5173/?example=bursts) for five bursts of activity or [Old timer](http://127.0.0.1:5173/?example=legacy) to find the original cottage, academy and ancient tree in a ten-year valley.
-
-<details>
-<summary>One calendar in six regions of Meadow</summary>
-
-![The same 1,386 contributions on a river, in a trading town and forest, beside a lake, across islands and in the mountains](./docs/images/regions.png)
-
-The username sets the region, orientation, crest, name and palette. This comparison uses six fictional handles with the same Steady builder calendar. For a fixed generator version, the same handle, record, recent calendar and theme reproduce the same world.
-
-</details>
 
 ### The record and the season
 
@@ -87,14 +88,16 @@ The username sets the region, orientation, crest, name and palette. This compari
 
 **The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the chosen theme, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 6 expands the first two landscapes and keeps the existing growth rules. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the chosen theme, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 7 uses your early activity to choose a landscape. Loading an older calendar can change its terrain while keeping the same growth rules and name. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
 
-Choose **Export**, download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. The caption comes from your own calendar and the landmarks visible in your valley. Here is the Steady builder example.
+Choose **Export** to preview Evolution. Your name, GitHub contribution count and active days appear in the frame. The replay starts on your finished village and shows how your calendar earned each featured landmark. As the clouds part, a dragon sweeps past if you earned one. Smaller settlements release lanterns. A single checkpoint keeps its quiet view throughout.
+
+Choose a title like **The Skyfarer** or **Weekend Warden**, or select **No title**. Download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. The caption comes from your own calendar and the landmarks visible in your valley. Here is the Steady builder example.
 
 ```markdown
-![Fictional example · Larkbrook, a pixel valley grown from GitHub contributions in Meadow · Growth replay](./commit-valley-evolution.gif)
+![Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · The Dragonkeeper · Growth replay](./commit-valley-evolution.gif)
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
 
@@ -123,7 +126,7 @@ npm run build
 npm run profile -- octocat --style evolution
 ```
 
-This writes the GIF, a reduced-motion PNG and `embed.md` to `output/profile/octocat/`. Choose `--style world|card|evolution` and `--theme meadow|sakura|neon`. The defaults are Pure World and Meadow. Rebuild after changing the source or generator address.
+This writes the GIF, a reduced-motion PNG and `embed.md` to `output/profile/octocat/`. Choose `--style world|card|evolution` and `--theme meadow|sakura|neon`. The defaults are Evolution and Meadow. If you previously used the command without a style, add `--style world` to keep refreshing Pure World. Rebuild after changing the source or generator address.
 
 To update an existing local profile checkout, pass the path to its README.
 

@@ -424,6 +424,22 @@ export function terrain(seed: number, quietDays: number, kind = regionFor(seed))
   return { kind, ...land, ...shape }
 }
 
+/** Grow the rear bank under the full terrace and the foot of the snowy
+ * ridge, including its painted trees. Do this after surveying the village
+ * so that the new turf never moves an existing house or field. */
+export function alpineBank({ north, seat, peaks }: Terrain) {
+  const [x, y] = seat
+  const [summit, foot] = peaks[2]
+  for (let u = x - 111; u <= x + 111; u++) {
+    const rise = Math.round(Math.max(0, Math.abs(u - x) - 48) * 0.38)
+    north[u] = Math.min(north[u], y - 36 + rise)
+  }
+  for (let u = summit - 68; u <= summit + 70; u++) {
+    const rise = Math.round(Math.max(0, Math.abs(u - summit) - 43) * 0.58)
+    north[u] = Math.min(north[u], foot - 19 + rise)
+  }
+}
+
 /** At the market the back ridge is still short. Leave enough solid turf
  * under every occupied plot so Township can extend the ridge in place. */
 export function villageBank(

@@ -48,3 +48,29 @@ it('gives a long record a ruin while preserving every trophy', () => {
   expect(world.sites.some((p) => p.kind === 'ruins')).toBe(true)
   expect(world.sites.some((p) => p.kind === 'worldTree')).toBe(true)
 })
+
+it('grounds a single mountain and both wooded shoulders from the first market onward', () => {
+  const source = fixture('stargazer')
+  for (let i = 0; i < 10; i++) {
+    const town = generate({ ...source, login: 'snowline-' + i })
+    const village = atMoment(
+      town,
+      evolution(town).find((m) => m.level === 3)!,
+    )
+    for (const { land, props } of [village, town]) {
+      const peaks = props.filter((p) => p.kind === 'peak')
+      expect(peaks).toHaveLength(1)
+      const [x, y] = peaks[0].at
+      // The enlarged sprite includes little trees on both outer slopes.
+      expect(Math.max(...land.north.slice(x - 43, x + 43))).toBeLessThanOrEqual(y - 19)
+      for (const {
+        kind,
+        at: [u, v],
+      } of props) {
+        if (kind === 'spruce' || kind === 'pine' || kind === 'fir')
+          expect(land.north[u]).toBeLessThan(v)
+      }
+    }
+    expect(village.sites[0].at).toEqual(town.sites[0].at)
+  }
+})

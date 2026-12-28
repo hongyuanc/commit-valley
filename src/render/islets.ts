@@ -66,7 +66,7 @@ function prop(p: Pen, world: World, kind: Sprite, x: number, y: number, lot?: Pl
 
 const retreats: Record<World['land']['kind'], Sprite> = {
   forest: 'treehouse',
-  mountain: 'crag',
+  mountain: 'inn',
   river: 'ruins',
   town: 'inn',
   islands: 'chapel',

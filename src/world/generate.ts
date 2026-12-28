@@ -9,7 +9,7 @@ import type { World } from './model'
 import { progression } from './progression'
 import { hash, random } from './random'
 import { roads } from './roads'
-import { terrain, villageBank } from './terrain'
+import { alpineBank, terrain, villageBank } from './terrain'
 import { regionFor } from './regions'
 import { settlement } from './settlement'
 import { settle } from './village'
@@ -55,6 +55,7 @@ export function generate(
       ? homestead(land, progress, periods, region)
       : settle(land, progress, periods, region)
   if (level === 3) villageBank(land, buildings)
+  if (!land.young && land.kind === 'mountain') alpineBank(land)
   const grid = roads(buildings)
   const world = populate(
     {

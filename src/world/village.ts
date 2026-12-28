@@ -64,6 +64,21 @@ function survey(land: Terrain, seed: number, ridges: Prop[]) {
   return { addresses, fields, yards, plots }
 }
 
+// Keep the founding survey's two broad setbacks on either side of the
+// steps. Only the distant spine gets a summit. The parapet has a grove
+// on each shoulder, with the tallest trees set back from the sentries.
+function highlandGroves([x, y]: Point): Prop[] {
+  return [
+    { kind: 'spruce', at: [x - 65, y - 19] },
+    { kind: 'fir', at: [x - 80, y - 13] },
+    { kind: 'pine', at: [x - 71, y - 10] },
+    { kind: 'boulder', at: [x - 85, y - 7] },
+    { kind: 'blossom', at: [x + 51, y - 25] },
+    { kind: 'spruce', at: [x + 66, y - 19] },
+    { kind: 'pine', at: [x + 77, y - 14] },
+  ]
+}
+
 export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: number) {
   const ridges: Prop[] = land.peaks.map((at, i) => ({
     kind: i === 0 || i === 2 || (land.kind === 'mountain' && i === 1) ? 'peak' : 'crag',
@@ -76,7 +91,8 @@ export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: nu
   const choices = landmarks(land.kind, year, seed)
   const ranked = spans.toSorted((a, b) => b.active - a.active || b.total - a.total)
   const sites: World['sites'] = []
-  const props: Prop[] = [...ridges]
+  const props =
+    land.kind === 'mountain' ? [...highlandGroves(land.seat), ...ridges.slice(2)] : ridges
   for (const [rank, choice] of choices.entries()) {
     const { kind } = choice
     const at = rank === 0 ? land.seat : (addresses[kind] ?? plots.place(kind, hash(kind)))

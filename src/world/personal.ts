@@ -1,3 +1,4 @@
+import { landscape, type Biome } from './biomes'
 import { emblems, identity, type Identity } from './identity'
 import type { World } from './model'
 import type { Reward } from './progression'
@@ -33,6 +34,7 @@ export const skylines = {
   canopy: 'Ancient canopy',
 }
 export interface Personal {
+  biome?: Biome
   name?: string
   crest?: Identity['emblem']
   companion?: keyof typeof companions
@@ -69,6 +71,7 @@ export function readPersonal(value: unknown): Personal | undefined {
   if (!value || typeof value !== 'object') return
   const v = value as Record<string, unknown>
   const result: Personal = {
+    biome: choice(v.biome, landscape),
     name: inscription(v.name, 18).trim() || undefined,
     motto: inscription(v.motto, 26).trim() || undefined,
     title: inscription(v.title, 32).trim() || undefined,
@@ -90,6 +93,7 @@ export function personalize(world: World, input?: Personal): World {
     delete personal.title
   return {
     ...world,
+    biome: personal.biome ?? world.biome,
     personal,
     identity: {
       ...world.identity,

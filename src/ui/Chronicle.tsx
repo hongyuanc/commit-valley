@@ -1,3 +1,4 @@
+import { landscape, localTrades } from '../world/biomes'
 import { useState } from 'react'
 import {
   CheckIcon,
@@ -103,6 +104,8 @@ function Territory({ world, source, name }: { world: World; source: string; name
     scores: { growth, daily, active, weeks, months },
   } = progress
   const next = nextStage(progress)
+  const trades = localTrades(world.biome)
+  const pending = trades.find((t) => growth < t.at)
   return (
     <>
       <div className="ribbon">
@@ -135,7 +138,30 @@ function Territory({ world, source, name }: { world: World; source: string; name
           )}
         </div>
       </div>
-      <p className="home-story">{homeStory(world)}</p>
+      <p className="home-story">
+        <strong>{landscape[world.biome]}.</strong> {homeStory(world)}
+      </p>
+      {trades.length > 0 && (
+        <details className="growth-guide">
+          <summary>
+            Local trades ·{' '}
+            {pending
+              ? pending.name + ' in ' + countLabel(pending.at - growth, 'point')
+              : 'All trades open'}
+          </summary>
+          <dl>
+            {trades.map(({ at, name }) => (
+              <div key={at}>
+                <dt>{name}</dt>
+                <dd>
+                  {growth >= at ? 'Open · ' : ''}
+                  {fmt(at)} pts
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
       {world.wonders.length > 0 && (
         <details className="growth-guide honors">
           <summary>Rare discoveries · {world.wonders.length}</summary>

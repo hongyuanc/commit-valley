@@ -1,3 +1,4 @@
+import { biomes } from './biomes'
 import { wonders } from './wonders'
 import { personalize, type Personal } from './personal'
 import type { Theme } from './themes'
@@ -68,6 +69,8 @@ export function generate(
       periods,
       progress,
       region,
+      // Independent of the first year's settlement pattern and of the calendar seed.
+      biome: random(region + 47871).pick(biomes),
       settlement: plan,
       identity: identity(region, home),
       land,

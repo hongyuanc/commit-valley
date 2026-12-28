@@ -46,7 +46,7 @@ export function cloudSpring(p: Pen, world: World, x: number, y: number) {
   const neon = theme === 'neon'
   const color = clouds[theme]
   p.translate(-x, -y)
-  slab(p, isle, region, theme)
+  slab(p, isle, region, theme, world.biome)
   for (const side of [-1, 1]) mistBank(p, color, x, top + 7 + side, side)
 
   // A shallow blue pool narrows into a channel at the near edge.

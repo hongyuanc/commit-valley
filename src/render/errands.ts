@@ -51,7 +51,12 @@ function visit(p: Pen, [x, y]: Point, t: number, world: World) {
   const u = x - 11 - d,
     v = y + 1
   companion(p, x, y, t, theme, personal?.companion)
-  villager(p, { x: u, y: v, step: stride(d), facing: t < 7.5 ? 1 : -1, outfit: 1 }, theme)
+  villager(
+    p,
+    { x: u, y: v, step: stride(d), facing: t < 7.5 ? 1 : -1, outfit: 1 },
+    theme,
+    world.biome,
+  )
   if (d === 0) {
     const pat = Math.round(Math.sin(t * Math.PI * 4))
     line(p, [u + 1, v - 5], [u + 6, v - 10 + pat], ink)

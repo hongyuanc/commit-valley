@@ -1,3 +1,5 @@
+import { escarpment, groundColors, terrainTone } from './wilds'
+import { regionalSprite } from './trades'
 import { townhouse } from './townhouses'
 import { bulkhead, deckPlate } from './industry'
 import type { Theme } from '../world/themes'
@@ -17,7 +19,7 @@ import { abutment, drawBridge, frontRail } from './bridges'
 
 const shale = ['#392c46', '#64415a', '#85464b', '#b35d44', '#d4824b', '#e8a958']
 
-export function slab(p: Pen, isle: Shelf, seed: number, theme: Theme) {
+export function slab(p: Pen, isle: Shelf, seed: number, theme: Theme, biome: World['biome']) {
   const {
     at: [x],
     radius: r,
@@ -36,6 +38,14 @@ export function slab(p: Pen, isle: Shelf, seed: number, theme: Theme) {
       bulkhead(p, u, edge, depth, seed)
       for (let j = -height; j <= height; j++)
         box(p, u, z + j, 1, 1, j === height ? '#828abe' : deckPlate(u, z + j, seed, grass))
+      continue
+    }
+    if (biome !== 'vale') {
+      escarpment(p, biome, u, edge, depth, seed, Number(i < 0))
+      for (let j = -height; j <= height; j++) {
+        const n = noise(u / 10, (z + j) / 6, seed)
+        box(p, u, z + j, 1, 1, groundColors(biome, theme)[terrainTone(biome, u, z + j, seed, n)])
+      }
       continue
     }
     for (let j = 0; j < depth; j++) {
@@ -62,7 +72,8 @@ export function prop(p: Pen, world: World, kind: Sprite, x: number, y: number, l
   const site = { kind, at: [x, y] as const }
   shadow(p, site, mirrored, theme, lot)
   if (lot) footing(p, world, lot)
-  const house = townhouse(kind, theme, world.region, world.mirrored)
+  const house =
+    regionalSprite(world, site, lot) ?? townhouse(kind, theme, world.region, world.mirrored)
   if (house) p.drawImage(house, x - Math.floor(w / 2), y - h)
   else p.drawImage(sheetFor(kind, theme), sx, sy, w, h, x - Math.floor(w / 2), y - h, w, h)
   if (lot) trim(p, world, lot)
@@ -144,7 +155,7 @@ export function foreground(world: World) {
       const { height, z } = shelf(isle, region, px)
       return Math.abs(py - z) < height
     }
-    slab(p, isle, region, theme)
+    slab(p, isle, region, theme, world.biome)
     inlet(p, isle, direction, theme, region)
     const kind: Sprite =
       purpose === 'cascade'

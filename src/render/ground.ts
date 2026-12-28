@@ -1,3 +1,4 @@
+import { escarpment, groundColors, terrainTone, horizon } from './wilds'
 import { regionalGrass, snow, highGrove, spring } from './regions'
 import { bulkhead, cables, conduit, deckPlate } from './industry'
 import { season } from '../world/season'
@@ -31,6 +32,7 @@ function cliff(p: Pen, world: World, x: number) {
   const y = south[x]
   const angle = (south[x + 5] || y) - (south[x - 5] || y)
   const light = angle > 1 ? 1 : 0
+  if (world.biome !== 'vale') return escarpment(p, world.biome, x, y, depth[x], seed, light)
   const column = Math.floor(noise(x / 5, 2, seed) * 3)
   const turf = Math.floor(2 + noise(x / 4, 4, seed) * 4)
   const length = depth[x]
@@ -133,9 +135,11 @@ function waterfalls(p: Pen, { region: seed, land }: World) {
 }
 
 function meadow(p: Pen, world: World, paths: Float32Array) {
-  const { land, region: seed } = world
-  const { theme } = world
-  const grass = regionalGrass(world, colorsFor(seed, theme).grass)
+  const { land, region: seed, theme, biome } = world
+  const grass =
+    biome === 'vale'
+      ? regionalGrass(world, colorsFor(seed, theme).grass)
+      : groundColors(biome, theme)
   const alpine = land.kind === 'mountain' && !land.fire
   const neon = theme === 'neon'
   for (let x = 1; x < WIDTH - 1; x++) {
@@ -147,10 +151,15 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
         noise(x / 23, y / 11, seed) * 0.64 + noise(x / 7, y / 4, seed) * 0.28 + fine * 0.08
       const shore = bank(land, x, y)
       const path = paths[y * WIDTH + x] + fine * 1.15 + noise(x / 5, y / 3, seed) * 2 - 1.25
-      let color = grass[Math.min(5, Math.floor(shade * 6))]
-      if (alpine) color = snow(x, y, seed, shade) ?? color
-      if (y === land.north[x]) color = '#4c9140'
-      if (y >= land.south[x] - 1) color = '#c2e554'
+      let color =
+        grass[
+          biome === 'vale'
+            ? Math.min(5, Math.floor(shade * 6))
+            : terrainTone(biome, x, y, seed, shade)
+        ]
+      if (alpine && biome === 'vale') color = snow(x, y, seed, shade) ?? color
+      if (y === land.north[x]) color = biome === 'vale' ? '#4c9140' : grass[0]
+      if (y >= land.south[x] - 1) color = biome === 'vale' ? '#c2e554' : grass[5]
       if (path < 0.8)
         color = path > 0.1 ? '#caab53' : path > -0.65 ? dirt[1] : dirt[2 + Math.floor(shade * 3)]
       if (path < -0.7 && world.progress.stage.level >= 4) {
@@ -164,12 +173,21 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
         color =
           path < 0.8
             ? conduit(x, y, path, world.progress.stage.level >= 4)
-            : deckPlate(x, y, seed, grass)
+            : biome === 'vale'
+              ? deckPlate(x, y, seed, grass)
+              : color
         if (y === land.north[x]) color = '#222043'
         if (y === land.south[x]) color = '#8088ba'
       }
       if (shore < 2)
-        color = shore > 0 ? (neon ? '#1b1c43' : '#629736') : waterColor(x, y, shore, world)
+        color =
+          shore > 0
+            ? neon
+              ? '#1b1c43'
+              : biome === 'vale'
+                ? '#629736'
+                : grass[0]
+            : waterColor(x, y, shore, world)
       box(p, x, y, 1, 1, color)
     }
   }
@@ -178,6 +196,8 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
 function scatter(p: Pen, world: World, paths: Float32Array) {
   const { region: seed, land } = world
   const rng = random(seed + 3)
+  const { biome, theme } = world
+  const local = biome !== 'vale' ? groundColors(biome, theme) : null
   const clear = (x: number, y: number) =>
     onLand(land, x, y, 1) && bank(land, x, y) > 3 && paths[y * WIDTH + x] > 0
   for (let j = 0; j < 2600; j++) {
@@ -187,6 +207,22 @@ function scatter(p: Pen, world: World, paths: Float32Array) {
     if (!clear(x, y)) {
       if (bank(land, x, y) > 3 && paths[y * WIDTH + x] < -1 && rng.next() < 0.4)
         box(p, x, y, 2, 1, rng.pick(['#e4a65f', '#ffe699']))
+      continue
+    }
+    if (local) {
+      if (j % 4 !== 0) continue
+      box(p, x, y, rng.int(2, 5), 1, local[rng.pick([1, 2, 4, 5])])
+      if (j % 32 !== 0) continue
+      if (biome === 'dunes') {
+        box(p, x - 1, y, 5, 1, '#bd6c42')
+        for (let i = -1; i <= 1; i++) {
+          box(p, x + i + 1, y - 2, 1, 2, '#7c7839')
+          box(p, x + i * 2 + 1, y - 3 + (i ? 1 : 0), 1, 1, '#b8b742')
+        }
+      } else if (biome === 'frost') {
+        box(p, x + 1, y - 2, 1, 3, local[5])
+        box(p, x, y - 1, 3, 1, local[5])
+      }
       continue
     }
     if (land.kind === 'mountain' && !land.fire && y < 131) continue
@@ -297,18 +333,19 @@ function lilies(p: Pen, land: Land) {
 export function ground(world: World, plots: Plot[], sheet: HTMLCanvasElement, falls: Point[]) {
   const p = surface()
   const { grid, clear } = streets(world, plots)
+  horizon(p, world)
   meadow(p, world, grid)
   if (world.theme !== 'neon') scatter(p, world, grid)
-  wildflowers(p, world, grid)
+  if (world.biome === 'vale' || world.biome === 'glow') wildflowers(p, world, grid)
   courtyards(p, world, grid, clear)
   for (const lot of plots) yard(p, world, lot, grid)
   if (world.land.fire) clearing(p, world, world.land.fire)
   retain(p, world, plots)
   if (world.theme === 'neon') cables(p, world.land, world.region)
-  else ivy(p, world.land, world.region)
+  else if (world.biome === 'vale') ivy(p, world.land, world.region)
   waterfalls(p, world)
   for (const at of falls) spring(p, world, at)
-  highGrove(p, world, sheet)
+  if (world.biome === 'vale') highGrove(p, world, sheet)
   if (world.land.pool) {
     const {
       at: [x, y],

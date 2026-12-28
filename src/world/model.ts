@@ -1,3 +1,4 @@
+import type { Biome } from './biomes'
 import type { Personal } from './personal'
 import type { Wonder } from './wonders'
 import type { Theme } from './themes'
@@ -48,6 +49,7 @@ interface Landscape {
   /** The calendar fingerprint changes daily. The region stays with the handle. */
   seed: number
   region: number
+  biome: Biome
   identity: Identity
   land: Land
   paths: Path[]

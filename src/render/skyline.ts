@@ -1,3 +1,4 @@
+import { crown } from './trades'
 import { skylinePlan } from '../world/skyline'
 import type { World } from '../world/model'
 import { frames } from '../art/atlas'
@@ -43,9 +44,9 @@ function dial({ p, roof, gold }: Art, x: number, y: number, rose: boolean) {
   }
 }
 
-function turret(art: Art, lot: Plot, x: number, top: number) {
+function turret(world: World, art: Art, lot: Plot, x: number, top: number) {
   shaft(art, x, top + 16, 8, lot)
-  spire(art, x, top, 10, 16)
+  if (!crown(art.p, world, x, top, 10, 16)) spire(art, x, top, 10, 16)
   for (const side of [-1, 1]) {
     lancet(art, x + side * 4, top + 19, 8)
     if (top + 42 < -30) lancet(art, x + side * 4, top + 33, 8)
@@ -111,19 +112,21 @@ export function hilltop(world: World, lot?: Plot) {
     const sun = choice === 'cathedral'
     const eaves = top + (sun ? 30 : choice === 'spires' ? 24 : 21)
     const r = choice === 'orrery' ? 16 : 14
-    if (plan.turrets) turret(art, lot, plan.turrets[0].dx, plan.turrets[0].top - y)
+    if (plan.turrets) turret(world, art, lot, plan.turrets[0].dx, plan.turrets[0].top - y)
     shaft(art, center, eaves, r, lot)
     if (choice === 'orrery') {
       dome(art, center, top)
       for (const i of [-11, -5, 5, 11])
         lancet(art, center + i, eaves + 7 - Math.floor(Math.abs(i) / 2), 10)
     } else {
-      spire(art, center, top, r + (sun ? 2 : 3), eaves - top)
+      if (!crown(p, world, center, top, r + 3, eaves - top))
+        spire(art, center, top, r + (sun ? 2 : 3), eaves - top)
       for (const i of [5, 11]) lancet(art, center + i, eaves + 6 - Math.floor(i / 2), 13)
       if (sun || choice === 'belfry') dial(art, center - 7, eaves + 11, sun)
       else {
-        box(p, center - 1, top - 13, 3, 10, roof[0])
-        box(p, center, top - 13, 1, 10, gold[4])
+        const mast = world.biome === 'vale' || world.personal?.focal ? 10 : 15
+        box(p, center - 1, top - 13, 3, mast, roof[0])
+        box(p, center, top - 13, 1, Math.min(14, mast), gold[4])
         for (let u = -4; u <= 4; u++) {
           const h = 18 - Math.abs(u)
           const x = center - 7 + u
@@ -138,7 +141,7 @@ export function hilltop(world: World, lot?: Plot) {
         badge(p, center - 7, eaves + 8, identity.emblem, gold[5])
       }
     }
-    if (plan.turrets) turret(art, lot, plan.turrets[1].dx, plan.turrets[1].top - y)
+    if (plan.turrets) turret(world, art, lot, plan.turrets[1].dx, plan.turrets[1].top - y)
     hall(art, lot, choice === 'spires')
   }
   p.translate(-x, -y)

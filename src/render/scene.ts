@@ -1,3 +1,5 @@
+import { weather } from './wilds'
+import { fairLights, regionalSprite } from './trades'
 import { townhouse } from './townhouses'
 import { doorShadows, neighbor } from './neighbors'
 import { errands } from './errands'
@@ -44,6 +46,7 @@ function sprite(
   mask: boolean,
   lot?: Plot,
   fronds?: HTMLCanvasElement,
+  regional?: HTMLCanvasElement,
 ) {
   const { identity, theme } = world
   const {
@@ -64,14 +67,17 @@ function sprite(
   }
   if (mask) p.globalCompositeOperation = 'destination-out'
   const image = sheetFor(kind, theme)
-  const house = townhouse(
-    kind,
-    theme,
-    world.region,
-    world.mirrored,
-    world.land.kind === 'town' && !world.land.fire,
-  )
+  const house =
+    regional ??
+    townhouse(
+      kind,
+      theme,
+      world.region,
+      world.mirrored,
+      world.land.kind === 'town' && !world.land.fire,
+    )
   if (
+    !regional &&
     fronds &&
     !prop.chapter &&
     !prop.reward &&
@@ -98,12 +104,17 @@ function sprite(
     pennants(p, flags[kind], x - Math.floor(w / 2), y - h, identity, t)
   if (flip) p.restore()
   if (t === null) return
+  if (kind === 'market' && regional) fairLights(p, world, x, y, t)
   if (
     theme === 'sakura' &&
     (blossom || kind === 'blossom' || kind === 'worldTree' || kind === 'treehouse')
   )
     petals(p, x, y, w, h, t)
-  if (theme === 'neon' && (kind === 'tower' || kind === 'poplar' || kind === 'chapel')) {
+  if (
+    !regional &&
+    theme === 'neon' &&
+    (kind === 'tower' || kind === 'poplar' || kind === 'chapel')
+  ) {
     const [dx, height] = kind === 'tower' ? [2, 47] : kind === 'poplar' ? [-3, 21] : [0, 55]
     if (Math.sin(Math.PI * t + x) > 0.42) {
       const a = x + (flip ? -dx - 1 : dx)
@@ -170,6 +181,7 @@ export function makeScene(world: World) {
       depth: prop.at[1],
       prop,
       lot: bySite.get(prop),
+      regional: regionalSprite(world, prop, bySite.get(prop)),
     })),
     ...rails,
     ...world.neighbors.map((building) => ({ depth: building.at[1], building })),
@@ -222,7 +234,8 @@ export function makeScene(world: World) {
     const people = t === null ? [] : travelers(world, t)
     let next = 0
     for (const item of items) {
-      while (next < people.length && people[next].y < item.depth) villager(p, people[next++], theme)
+      while (next < people.length && people[next].y < item.depth)
+        villager(p, people[next++], theme, world.biome)
       if ('paint' in item) {
         if (t !== null) item.paint(p, t)
         continue
@@ -247,7 +260,7 @@ export function makeScene(world: World) {
       }
       if (prop === backdrop?.prop) backdrop.draw(p, t, mask)
       else if (landmark) landmark(p, t, mask)
-      else sprite(p, sheet, world, prop, t, mask, item.lot, fronds)
+      else sprite(p, sheet, world, prop, t, mask, item.lot, fronds, item.regional)
       if (
         t !== null &&
         prop === world.sites[0] &&
@@ -266,10 +279,10 @@ export function makeScene(world: World) {
       }
       if (t !== null && !landmark) {
         if (lanterns || world.personal?.light === 'night') lantern(p, prop, t, theme)
-        smoke(p, prop, t, theme)
+        if (!item.regional) smoke(p, prop, t, theme)
       }
     }
-    while (next < people.length) villager(p, people[next++], theme)
+    while (next < people.length) villager(p, people[next++], theme, world.biome)
     if (world.land.square && t !== null) bunting(p, world.land.square, t, identity.dyes, theme)
     hollow?.(p, t, mask)
     if (front) {
@@ -281,6 +294,7 @@ export function makeScene(world: World) {
     if (t !== null) {
       crossings(p, world, t, mask)
       fireflies(p, world, t)
+      weather(p, world, t / LOOP)
     }
     if (t !== null && orbit) {
       p.globalCompositeOperation = 'source-over'

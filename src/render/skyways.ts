@@ -29,7 +29,7 @@ export function skyways(world: World) {
       purpose,
     } = isle
     const d = Math.sign(u - x)
-    slab(p, isle, region, theme)
+    slab(p, isle, region, theme, world.biome)
     // Paved loading yard, with a short walk to the lift.
     oval(p, x, y + 2, 19, 6, neon ? '#343059' : '#b58458')
     oval(p, x, y + 1, 18, 5, neon ? '#585e99' : '#ffce84')

@@ -1,3 +1,5 @@
+import type { Biome } from '../world/biomes'
+import { cap } from './wilds'
 import { deck } from '../world/bridges'
 import { frontRail } from './bridges'
 import type { Theme } from '../world/themes'
@@ -79,10 +81,26 @@ export function travelers({ paths, land, stats }: World, t: number): Walker[] {
 
 const coats = ['#d63b2a', '#3363b3', '#1b8456', '#9b4085']
 const light = ['#ff9361', '#72c4f3', '#80cf63', '#ee82a6']
-function handcart(p: Pen, x: number, y: number, step: number, theme: Theme) {
+function handcart(p: Pen, x: number, y: number, step: number, theme: Theme, biome: Biome) {
   const dark = '#39213b',
     rim = theme === 'neon' ? '#2cf7ff' : '#ffc553'
   oval(p, x, y, 9, 2, '#28233d65')
+  if (biome === 'frost') {
+    // Lashed blocks of river ice on a pair of runners.
+    for (const dy of [0, 3]) {
+      box(p, x - 9, y - 1 - dy, 19, 2, dark)
+      box(p, x - 8, y - 1 - dy, 17, 1, rim)
+      for (const side of [-1, 1]) box(p, x + side * 9 - 1, y - dy - 3, 3, 2, dark)
+    }
+    for (const i of [-4, 3]) {
+      box(p, x + i - 3, y - 10, 8, 7, dark)
+      box(p, x + i - 2, y - 9, 6, 5, '#58b7dc')
+      box(p, x + i - 2, y - 9, 6, 1, '#edffff')
+      box(p, x + i - 1, y - 8, 1, 3, '#abffff')
+      box(p, x + i + 1, y - 10, 1, 9, '#693543')
+    }
+    return
+  }
   box(p, x - 10, y - 5, 21, 2, dark)
   box(p, x - 7, y - 10, 15, 8, dark)
   box(p, x - 6, y - 9, 13, 5, theme === 'neon' ? '#604796' : '#b55b2d')
@@ -91,6 +109,15 @@ function handcart(p: Pen, x: number, y: number, step: number, theme: Theme) {
   for (const i of [-4, 0, 4]) {
     oval(p, x + i, y - 11, 2, 2, dark)
     oval(p, x + i, y - 11, 1, 1, theme === 'neon' ? rim : i ? '#ffae21' : '#f6501d')
+  }
+  if (biome === 'glow') {
+    for (const i of [-4, 3]) cap(p, x + i, y - 10, 4, 4, i === 3 ? 0 : 1)
+  }
+  if (biome === 'dunes') {
+    for (let j = 0; j < 3; j++) {
+      box(p, x - 6 + j, y - 10 - j * 2, 13 - j * 2, 2, ['#ff7746', '#823080', '#26c4b6'][j])
+      box(p, x - 4 + j, y - 10 - j * 2, 1, 2, '#fff094')
+    }
   }
   oval(p, x, y - 3, 4, 4, dark)
   oval(p, x, y - 3, 3, 3, '#8c492f')
@@ -101,9 +128,14 @@ function handcart(p: Pen, x: number, y: number, step: number, theme: Theme) {
   }
   box(p, x - 1, y - 4, 2, 2, dark)
 }
-export function villager(p: Pen, { x, y, step, facing: d, outfit: i, cart }: Walker, theme: Theme) {
+export function villager(
+  p: Pen,
+  { x, y, step, facing: d, outfit: i, cart }: Walker,
+  theme: Theme,
+  biome: Biome = 'vale',
+) {
   if (cart) {
-    handcart(p, x, y, step, theme)
+    handcart(p, x, y, step, theme, biome)
     x += d * 10
   }
   const dark = theme === 'neon' ? '#150f30' : '#482f3d'
@@ -161,6 +193,23 @@ export function villager(p: Pen, { x, y, step, facing: d, outfit: i, cart }: Wal
     box(p, x - 1, y0 - 10, 3, 1, '#f5a452')
     if (i === 3) box(p, x - 3, y0 - 8, 7, 1, '#ffe785')
   }
+  if (biome === 'frost') {
+    box(p, x - 3, y0 - 10, 7, 3, '#832539')
+    box(p, x - 3, y0 - 9, 7, 2, '#ffefe4')
+    box(p, x - 1, y0 - 12, 3, 2, '#f64834')
+    box(p, x - 2, y0 - 5, 5, 1, '#fa3922')
+    box(p, x - 3 * d, y0 - 5, 1, 3, '#fa3922')
+  } else if (biome === 'glow' && (i % 2 === 0 || cart)) {
+    cap(p, x, y0 - 9, 4, 4, i % 3)
+    const u = x + 4 * d
+    box(p, u - 1, y0 - 6, 3, 5, dark)
+    box(p, u, y0 - 5, 1, 3, '#feff89')
+  } else if (biome === 'dunes') {
+    oval(p, x, y0 - 10, 3, 2, dark)
+    oval(p, x, y0 - 10, 2, 1, '#fff6cc')
+    box(p, x - 3, y0 - 9, 7, 1, '#22b1a5')
+    box(p, x - 3 * d, y0 - 9, 1, 4, '#fff1a6')
+  }
 }
 
 /** Outpost walkers are in front of the island, behind the near rail. */
@@ -183,6 +232,7 @@ export function crossings(p: Pen, world: World, t: number, mask: boolean) {
           cart: i === 0 && !world.land.crossings.length && !!world.progress.earned.market,
         },
         theme,
+        world.biome,
       )
       if (mask) p.globalCompositeOperation = 'destination-out'
       frontRail(p, bridge, theme)

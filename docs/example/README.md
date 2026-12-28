@@ -13,12 +13,12 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 
 ## Use this in a profile
 
-For automatic updates, [open Commit Valley](https://commit-valley.vercel.app/?grow=1), enter your GitHub username and choose **Export → Live README → Copy live Markdown**. Paste the snippet into your profile README. [See how the live image refreshes](../../README.md#keep-it-up-to-date).
+For automatic updates, [open Commit Valley](https://commit-valley.vercel.app/?grow=1), enter your GitHub username and choose **Generate**. Open **Export** and choose **Copy live Markdown**. Paste the snippet into your profile README once. [See how the live image refreshes](../../README.md#keep-it-up-to-date).
 
 To keep a snapshot like the one above, follow these steps.
 
 1. [Open Commit Valley](https://commit-valley.vercel.app/?grow=1) or [run it locally](../../README.md#run-locally). Look up your username and add any earlier years you want to include.
-2. Choose **Export → Evolution**. The default image shows your handle, contributions, active days, crest and village name. Open **Personalize your valley** for optional changes. Enable **Include a still for reduced motion (ZIP)**, then download and open the archive.
+2. Choose **Export → Download files → Evolution**. The default image shows your handle, contributions, active days, crest and village name. Open **Personalize your valley** for optional changes. Enable **Include a still for reduced motion (ZIP)**, then download and open the archive.
 3. Put both images beside your `README.md`. Paste the contents of `embed.md` into the README. Commit your images and README together.
 
 ```markdown
@@ -32,7 +32,7 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 [Grow yours with Commit Valley](https://github.com/hongyuanc/commit-valley#grow-your-first-valley)
 ```
 
-The images work offline. The setup link requires repository access until you [configure a generator address](../development.md#generator-address). To refresh the picture, export again or use the [local refresh command](../../README.md#refresh-from-the-command-line). If you move the images into a folder, update both relative paths. The shorter snippets below have **Include a personal caption and link** turned off.
+The images work offline. The setup link requires repository access until you [configure a generator address](../development.md#generator-address). To refresh the picture, export again or use the [local refresh command](../development.md#refresh-from-the-command-line). If you move the images into a folder, update both relative paths. The shorter snippets below have **Include a personal caption and link** turned off.
 
 ## Pure World
 

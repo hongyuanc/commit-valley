@@ -4,7 +4,7 @@
 
 Use Node.js 22.13 or later. Keep both Vite servers bound to loopback. A fresh checkout needs `npm ci`. Start the development server with `npm run dev`. Its default address is [127.0.0.1:5173](http://127.0.0.1:5173/).
 
-The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. `?grow=1` focuses a blank username field. Combine these with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
+The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. `?grow=1` focuses a blank username field. Combine these with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. Add `&biome=vale`, `&biome=dunes`, `&biome=frost` or `&biome=glow` to choose the landscape. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
 
 ### Generator address
 
@@ -29,7 +29,11 @@ The production project is `commit-valley` in Hong’s projects. For a direct dep
 
 ### Live README images
 
-Use `GET /api/valley?username=octocat` to render the latest 365 days of public activity. Optional single-value parameters are `theme=meadow|sakura|neon`, `style=evolution|card|world` and `format=gif|png`. The first value in each list is the default. A PNG shows the completed valley with its sky. The GIF samples the same 12-second timeline at six frames per second. Downloads keep all twelve frames per second.
+Use `GET /api/valley?username=octocat` to render the latest 365 days of public activity. Optional single-value parameters are `theme=meadow|sakura|neon`, `style=evolution|card|world` and `format=gif|png`. The first value in each list is the default. A PNG shows the completed valley with its sky. The optional `biome` parameter accepts the same four landscapes as the app. Omitting it uses the landscape seeded by the handle.
+
+The live Adventurer Card is 1280 × 832 for both GIF and PNG. The downloadable card keeps its 1280 × 960 layout. Live GIFs carry the project address in the sky. Static images and local downloads stay unbranded.
+
+Live GIFs and downloads use all 144 frames of the 12-second loop at 12 FPS. Live GIFs also accept `fps=6` for a smaller, 72-frame version. It samples every other frame and doubles the time between frames. Omitting `fps` and passing `fps=12` share the same server cache entry. Leave `fps` off PNG requests, including the reduced-motion fallback.
 
 The [handler](../server/live.ts) never uses a GitHub token, stored history or personal settings. It streams the first GIF frame, merges duplicate requests and caches up to 12 completed images per instance. It asks the Vercel CDN to cache successful responses for the remaining part of an hour and allow a stale image on errors for one day. Downstream clients are asked to revalidate. There is no scheduled task. GitHub can cache external images independently.
 
@@ -41,7 +45,25 @@ The **Live README** preview uses the current server. Copied links use the config
 
 The [caption](../src/export/profile.ts) uses visible landmarks, their recorded discovery dates and the selected theme. The weekly habit requires one contribution on the same weekday every seven days, for at least 40 weeks. Examples and imports carry a source label. Clear the caption option to omit the entire invitation. Copy Markdown and the reduced-motion ZIP use the same [embed code](../src/export/format.ts).
 
-The [local refresh command](../README.md#refresh-from-the-command-line) starts a temporary copy of the built server, loads the latest public year in a fresh Chromium context and downloads the same ZIP. With `--readme`, it maintains a single section between `<!-- commit-valley:start -->` and `<!-- commit-valley:end -->` on separate lines. The first run appends it. The command refuses ambiguous markers, a README edited during rendering or existing images outside its section. Switching styles leaves earlier files intact. It never commits, pushes or schedules changes.
+### Refresh from the command line
+
+After `npm ci`, install Chromium once and build the app. Replace `octocat` with your username.
+
+```sh
+npx playwright install chromium
+npm run build
+npm run profile -- octocat --style evolution
+```
+
+This writes the GIF, a reduced-motion PNG and `embed.md` to `output/profile/octocat/`. Choose `--style world|card|evolution` and `--theme meadow|sakura|neon`. The defaults are Evolution and Meadow. If you previously used the command without a style, add `--style world` to keep refreshing Pure World. Rebuild after changing the source or generator address.
+
+To update an existing local profile checkout, pass the path to its README.
+
+```sh
+npm run profile -- octocat --style evolution --readme ../octocat/README.md
+```
+
+The local refresh command starts a temporary copy of the built server, loads the latest public year in a fresh Chromium context and downloads the same ZIP. With `--readme`, it maintains a single section between `<!-- commit-valley:start -->` and `<!-- commit-valley:end -->` on separate lines. The first run appends it. The command refuses ambiguous markers, a README edited during rendering or existing images outside its section. Switching styles leaves earlier files intact. It never commits, pushes or schedules changes.
 
 ## Follow a calendar
 
@@ -85,7 +107,7 @@ A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `r
 
 ### Generation and rewards
 
-All three skins use [generator version 13](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
+All three skins use [generator version 14](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme or landscape does not change the seed. The [local trades](../src/world/biomes.ts) use the original plot and chapter for each new building.
 
 The [settlement rules](../src/world/settlement.ts) use the recorded days from the first contribution through the first market, inclusive. A missing date resets runs and breaks. Check the rules in order. The first match wins.
 

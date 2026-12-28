@@ -1,3 +1,5 @@
+import { badge } from './pennants'
+import type { Identity } from '../world/identity'
 import type { Theme } from '../world/themes'
 import type { Point } from '../world/model'
 import type { Support } from './plots'
@@ -195,10 +197,11 @@ export function drawBridge(
   bridge: Crossing,
   theme: Theme = 'meadow',
   gap = bridge.style === 'rope',
+  heraldry?: Identity,
 ) {
   const { granite, timber } = materials[theme]
   if (bridge.surface === 'rock') return causeway(p, bridge, gap, theme)
-  const { skew, length, column, left, right } = span(bridge)
+  const { skew, length, column, left, right, edge } = span(bridge)
   const stone = bridge.surface === 'stone'
   const x0 = bridge.from[0]
   if (!gap) {
@@ -243,6 +246,24 @@ export function drawBridge(
     }
   }
   railing(p, bridge, -1, theme)
+  // The same livery on both banks marks a route through the village.
+  if (heraldry && stone) {
+    for (const i of [3, length - 3]) {
+      const [x, y] = edge(i, -1)
+      const d = i === 3 ? 1 : -1
+      const [dark, light] = theme === 'neon' ? ['#32275f', '#36e6eb'] : heraldry.dyes
+      box(p, x - 1, y - 24, 3, 16, granite[0])
+      box(p, x, y - 24, 1, 15, granite[4])
+      box(p, x - 1, y - 25, 3, 2, granite[5])
+      for (let j = 1; j <= 10; j++) {
+        const h = 12 - Math.floor(Math.abs(j - 5) / 2)
+        box(p, x + d * j, y - 23, 1, h, granite[0])
+        if (j > 1 && j < 10) box(p, x + d * j, y - 22, 1, h - 2, j < 4 ? light : dark)
+        box(p, x + d * j, y - 23, 1, 1, theme === 'neon' ? light : '#ffcc60')
+      }
+      badge(p, x + 5 * d, y - 18, heraldry.emblem, theme === 'neon' ? light : '#fff3a9')
+    }
+  }
 }
 
 /** The near edge occludes the feet of walkers, behind any downhill roof. */

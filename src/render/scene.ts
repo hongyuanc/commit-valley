@@ -1,3 +1,4 @@
+import { doorShadows, neighbor } from './neighbors'
 import { errands } from './errands'
 import { caves, observatory } from './wonders'
 import { shade, lamplight } from './light'
@@ -130,16 +131,24 @@ export function makeScene(world: World) {
   const hollow = caves(world)
   const shrine = observatory(world, dock)
   const pen = base.getContext('2d')!
+  doorShadows(pen, world)
   for (const prop of world.props) shadow(pen, prop, world.mirrored, theme, bySite.get(prop))
   for (const lot of plots) footing(pen, world, lot)
   const rails = world.land.crossings.map((crossing) => {
-    drawBridge(pen, crossing, theme)
+    drawBridge(
+      pen,
+      crossing,
+      theme,
+      crossing.style === 'rope',
+      world.land.young ? undefined : identity,
+    )
     const depth = Math.max(crossing.from[1], crossing.to[1], deck(crossing, 0.5)[1]) + 8
     return { depth, crossing }
   })
   const items = [
     ...world.props.map((prop) => ({ depth: prop.at[1], prop, lot: bySite.get(prop) })),
     ...rails,
+    ...world.neighbors.map((building) => ({ depth: building.at[1], building })),
     ...errands(world, plots).map(({ y, paint }) => ({ depth: y, paint })),
   ].sort((a, b) => a.depth - b.depth)
 
@@ -186,6 +195,12 @@ export function makeScene(world: World) {
       while (next < people.length && people[next].y < item.depth) villager(p, people[next++], theme)
       if ('paint' in item) {
         if (t !== null) item.paint(p, t)
+        continue
+      }
+      if ('building' in item) {
+        if (mask) p.globalCompositeOperation = 'destination-out'
+        neighbor(p, world, item.building)
+        if (mask) p.globalCompositeOperation = 'source-over'
         continue
       }
       if ('crossing' in item) {

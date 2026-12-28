@@ -170,7 +170,7 @@ export function foreground(world: World) {
         )
     }
     abutment(p, bridge, theme, end, solid)
-    drawBridge(p, bridge, theme, true)
+    drawBridge(p, bridge, theme, true, land.young ? undefined : world.identity)
     frontRail(p, bridge, theme)
     if (purpose === 'grove') {
       prop(p, world, 'fir', x, y - 7)

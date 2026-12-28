@@ -15,6 +15,10 @@ export function clearance(world: World, plots: Plot[]): Support {
     }
   }
   for (const field of world.fields) reserve(field.at, field.size * 2 + 2)
+  for (const {
+    at: [x, y],
+  } of world.neighbors)
+    reserve([x, y - 4], 12)
   const walls = new Set(plots.map((lot) => lot.prop))
   for (const prop of world.props) if (!walls.has(prop)) reserve(prop.at, 5)
   for (const { first, last, level, rise } of plots) {
@@ -101,6 +105,17 @@ export function streets(world: World, plots: Plot[]) {
   const walks = plots.map((lot) => approach(world, lot, grid, clear))
   for (const [i, points] of walks.entries()) {
     if (points.length > 1) pave(grid, { points, width: plots[i].rise >= 4 ? 4 : 3 }, clear)
+  }
+  for (const {
+    at: [x, y],
+    kind,
+  } of world.neighbors) {
+    if (kind !== 'house') continue
+    const door: Point = [x + (world.mirrored ? 5 : -5), y + 1]
+    const step: Point = clear(...door) ? door : [x, y + 3]
+    if (!clear(...step)) continue
+    const points = joinStreet([step], grid, clear)
+    if (points.length > 1) pave(grid, { points, width: 2 }, clear)
   }
   const fire = world.land.fire
   if (fire) {

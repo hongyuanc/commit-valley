@@ -67,10 +67,10 @@ export function palm(theme: Theme) {
   return p.canvas
 }
 
-export function islandFalls({ land, region, fields, sites }: World): Point[] {
+export function islandFalls({ land, region, fields, sites, neighbors }: World): Point[] {
   if (land.kind !== 'islands' || land.fire) return []
   const falls: Point[] = []
-  const lots = [...sites, ...fields]
+  const lots = [...sites, ...fields, ...neighbors]
   for (const [a, b] of land.young
     ? [
         [109, 156],

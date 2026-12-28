@@ -35,7 +35,7 @@ export function plaza(p: Pen, [x, y]: Point, seed: number, theme: Theme) {
 }
 
 // A small produce counter at each end of the market, with a striped sunshade.
-function counter(p: Pen, x: number, y: number, dye: string, theme: Theme) {
+export function counter(p: Pen, x: number, y: number, dye: string, theme: Theme) {
   if (theme === 'neon') {
     const light = x % 2 ? '#ee3abf' : '#4cdefc'
     box(p, x - 7, y - 12, 15, 14, '#161533')
@@ -50,13 +50,21 @@ function counter(p: Pen, x: number, y: number, dye: string, theme: Theme) {
     return
   }
   oval(p, x + 2, y + 2, 11, 3, '#49344960')
-  for (const i of [-7, 7]) box(p, x + i, y - 15, 2, 16, '#5c3534')
+  box(p, x - 7, y - 12, 16, 9, brick[0])
+  for (const i of [-7, 7]) {
+    box(p, x + i - 1, y - 15, 3, 16, brick[0])
+    box(p, x + i, y - 15, 1, 16, '#eb9d49')
+  }
   box(p, x - 7, y - 4, 16, 7, '#643637')
   for (let i = -6; i <= 7; i++) box(p, x + i, y - 3, 1, 5, brick[i % 4 === 0 ? 2 : 3])
   box(p, x - 7, y - 4, 16, 1, '#ffcd72')
   for (let i = -6; i <= 6; i += 3) {
     box(p, x + i, y - 6, 3, 2, i < 0 ? '#e4412c' : '#90cd31')
     box(p, x + i, y - 7, 2, 1, '#ffec68')
+  }
+  for (let i = -6; i <= 6; i += 4) {
+    box(p, x + i, y - 3, 3, 3, brick[2])
+    box(p, x + i, y - 3, 1, 3, brick[4])
   }
   for (let i = -9; i <= 9; i++) {
     const stripe = Math.floor((i + 9) / 3) % 2 === 0

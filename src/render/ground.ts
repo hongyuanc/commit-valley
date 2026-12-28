@@ -12,6 +12,7 @@ import { box, oval, surface, type Pen } from './pixels'
 import type { Plot } from './plots'
 import { retain } from './retaining'
 import { yard } from './footing'
+import { courtyards } from './courtyards'
 import { clearing, garden } from './gardens'
 import { granite, terrace } from './terrace'
 import { drawFarm, pier, scarecrow } from './timber'
@@ -299,6 +300,7 @@ export function ground(world: World, plots: Plot[], sheet: HTMLCanvasElement, fa
   meadow(p, world, grid)
   if (world.theme !== 'neon') scatter(p, world, grid)
   wildflowers(p, world, grid)
+  courtyards(p, world, grid, clear)
   for (const lot of plots) yard(p, world, lot, grid)
   if (world.land.fire) clearing(p, world, world.land.fire)
   retain(p, world, plots)

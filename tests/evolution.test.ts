@@ -22,6 +22,10 @@ it.each(examples)(
       Object.keys(world.progress.earned).sort(),
     )
     const clock = timeline(moments.length)
+    expect(clock.at(0)).toBe(moments.length - 1)
+    expect(clock.at(1.5 * FPS - 1)).toBe(moments.length - 1)
+    expect(clock.at(1.5 * FPS)).toBe(0)
+    expect(new Set(clock.stops).size).toBe(moments.length)
     let previous = ''
     for (const [i, moment] of moments.entries()) {
       const frame = atMoment(world, moment)

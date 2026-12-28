@@ -36,7 +36,7 @@ export function details(style: Style, format: Format) {
         (format === 'gif' ? 'A 12-second loop' : 'A still portrait') +
         ' with your crest, statistics and next goal.',
     }
-  return { label, size: '1280 × 768', info: 'A 12-second journey through your recorded history.' }
+  return { label, size: '1280 × 768', info: 'See the finished valley first, then replay its growth.' }
 }
 
 async function encode(scene: Scene, format: Format, job: Job, movie: Film) {
@@ -94,9 +94,7 @@ export async function render(
   const names = embed(format, movie.style, includeStill, scene.world.theme)
   if (!names.still) return file
   job.signal.throwIfAborted()
-  // The last checkpoint shows the complete village for Evolution. All
-  // other films have a single checkpoint at frame zero.
-  const still = png(movie, 2, movie.track.stops.at(-1)!)
+  const still = png(movie, 2)
   const [animation, poster] = await Promise.all([file.arrayBuffer(), still.arrayBuffer()])
   job.signal.throwIfAborted()
   const zip = zipSync(

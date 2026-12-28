@@ -19,7 +19,7 @@ export async function gif(movie: Film, job: Job) {
     movie.draw(frame, i)
     return frame.getImageData(0, 0, w, h).data
   }
-  const indices = [...new Set([0, stops[Math.floor(stops.length / 2)], stops.at(-1)!])]
+  const indices = [...new Set([0, stops[0], stops[Math.floor(stops.length / 2)]])]
   const sample = new Uint8ClampedArray(indices.length * 4 * w * h)
   for (const [i, index] of indices.entries()) {
     job.signal.throwIfAborted()

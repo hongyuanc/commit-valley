@@ -8,10 +8,11 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "renderer": "vite build --config server/renderer.config.ts",
+    "dev": "npm run renderer && vite",
+    "build": "npm run typecheck && npm run renderer && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "npm run renderer && vitest run",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -23,6 +24,7 @@
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",
     "@fontsource/jersey-10": "^6.0.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@primer/octicons-react": "^19.44.0",
     "fflate": "^0.8.4",
     "gifenc": "^1.0.3",
@@ -42,5 +44,11 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "imports": {
+    "#canvas": {
+      "valley-renderer": "./server/canvas.ts",
+      "default": "./src/render/browser.ts"
+    }
   }
 }

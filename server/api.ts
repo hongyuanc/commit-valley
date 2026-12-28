@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Connect, Plugin } from 'vite'
 import { validLogin, type Calendar } from '../src/data/calendar.ts'
 import { fetchCalendar, LookupError } from './github.ts'
+import { liveHandler } from './live.ts'
 
 const TTL = 15 * 60 * 1000
 const CAPACITY = 128
@@ -60,9 +61,12 @@ export function calendarHandler(token?: string) {
 
 export function middleware(token?: string): Connect.NextHandleFunction {
   const handle = calendarHandler(token)
+  const live = liveHandler()
   return (req, res, next) => {
-    if (req.url?.split('?', 1)[0] !== '/api/calendar') return next()
-    return handle(req, res)
+    const path = req.url?.split('?', 1)[0]
+    if (path === '/api/calendar') return handle(req, res)
+    if (path === '/api/valley') return live(req, res)
+    return next()
   }
 }
 

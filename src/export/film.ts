@@ -1,4 +1,5 @@
 import { skyFor } from '../render/skies'
+import { loadFonts } from '#canvas'
 import { place } from '../world/discovery'
 import { FPS } from '../render/ambient'
 import { box, surface, type Pen } from '../render/pixels'
@@ -70,12 +71,7 @@ export async function film(
   }
   const [sky] = await Promise.all([
     skyFor(scene.world.theme, 'sky', scene.world.personal?.light, scene.rightSun),
-    ...(style === 'world'
-      ? []
-      : [
-          document.fonts.load('34px "Jersey 10"'),
-          document.fonts.load('850 14px "Nunito Variable"'),
-        ]),
+    style === 'world' ? undefined : loadFonts(),
   ])
   const width = 640,
     height = heights[style]

@@ -6,7 +6,7 @@ import type { Film } from './film'
 
 /** One palette for the whole journey. A campsite alone is a poor sample
  * of the colors in the final harbor, roofs, water and dragon. */
-export async function gif(movie: Film, job: Job) {
+export async function gif(movie: Film, job: Job, stride: 1 | 2 = 1) {
   const {
     width: w,
     height: h,
@@ -27,14 +27,15 @@ export async function gif(movie: Film, job: Job) {
   }
   const palette = quantize(sample, 255)
   const skip = palette.length
-  await renderFrames(job, FPS, (i) => {
-    const current = applyPalette(pixels(i), palette)
+  const rate = FPS / stride
+  await renderFrames(job, rate, (i) => {
+    const current = applyPalette(pixels(i * stride), palette)
     encoder.writeFrame(expand(current, previous, w, skip), w * 2, h * 2, {
       palette: i ? undefined : [...palette, [0, 0, 0]],
       transparent: i > 0,
       transparentIndex: skip,
       dispose: 1,
-      delay: delay(i, FPS),
+      delay: delay(i, rate),
       repeat: 0,
     })
     previous = current

@@ -22,15 +22,15 @@ export async function skyFor(
   right = false,
 ) {
   const source = await skies[theme][shape].load()
-  const style = document.documentElement.style
-  style.setProperty('--' + theme + '-' + shape, 'url("' + source.src + '")')
+  const style = typeof document === 'undefined' ? undefined : document.documentElement.style
+  style?.setProperty('--' + theme + '-' + shape, 'url("' + source.src + '")')
   if (light === 'morning') return source
   const key = theme + '-' + shape + '-' + light + (right ? '-right' : '')
   const cached = painted.get(key)
   if (cached) return cached
   const sky = dusk(source, theme, light, right)
   painted.set(key, sky)
-  style.setProperty('--' + key, 'url("' + sky.toDataURL() + '")')
+  style?.setProperty('--' + key, 'url("' + sky.toDataURL() + '")')
   return sky
 }
 

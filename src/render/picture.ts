@@ -1,8 +1,10 @@
+import { image as createImage } from '#canvas'
+
 // One source per piece of art for the lifetime of the page. SVG image
 // references and CSS backgrounds can otherwise request the source again
 // when the player switches themes, even after a successful image.decode().
 export function picture(url: string) {
-  const image = new Image()
+  const image = createImage()
   let pending: Promise<HTMLImageElement> | undefined
   let retry = false
   async function read() {

@@ -1,4 +1,5 @@
 import type { Pen } from '../render/pixels'
+import { path } from '#canvas'
 import type { World } from '../world/model'
 
 const mounts = {
@@ -55,6 +56,6 @@ export function github(p: Pen, x: number, y: number, size: number, ink: string) 
   p.translate(x, y)
   p.scale(size / 24, size / 24)
   p.fillStyle = ink
-  p.fill(new Path2D(mark))
+  p.fill(path(mark))
   p.restore()
 }

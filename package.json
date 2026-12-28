@@ -16,7 +16,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:browser": "node --test browser/valley.mjs",
-    "art:measure": "node --experimental-strip-types scripts/footprints.ts"
+    "art:measure": "node --experimental-strip-types scripts/footprints.ts",
+    "start": "node --experimental-strip-types server/site.ts",
+    "profile": "node --experimental-strip-types scripts/profile.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",

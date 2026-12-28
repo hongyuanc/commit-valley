@@ -12,7 +12,9 @@ Follow the blue roof below the first cottage and the wheat field across the brid
 
 ![Four moments in Steady builder. The two homes and wheat field stay in place from Hamlet to Flourishing Valley.](./images/growth.png)
 
-The mill has turning sails, the forge a single warm opening and the inn a red roof. The [hilltop silhouette](../src/render/skyline.ts) grows behind the original gatehouse. Its spires, dome, canopy and sun disc share the same entrance and chapter. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse. [Sakura and Neon](./theme-art.md) share the same ground plan.
+The mill has turning sails, the forge a single warm opening and the inn a red roof. The [hilltop](../src/render/skyline.ts) gets one complete landmark at a time. The clock tower, dome and castle carry the same crest above the gate. Their [stone walls](../src/render/masonry.ts) follow the footprint and steps of the current plot. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse. [Sakura and Neon](./theme-art.md) share the same ground plan.
+
+![The clock tower, celestial dome and castle on the same hill in Steady builder.](./images/hilltop.png)
 
 | A woodland village                                           | A mountain settlement                                                              |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |

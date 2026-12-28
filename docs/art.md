@@ -8,13 +8,13 @@ The [first two landscapes](../src/world/frontier.ts) frame the clearing with a w
 
 ## The size of a village
 
-The mill has turning sails, the forge a single warm opening and the inn a red roof. The hilltop keep has a gate, a low tower and one flag. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse. [Sakura and Neon](./theme-art.md) share the same ground plan.
+The mill has turning sails, the forge a single warm opening and the inn a red roof. The [hilltop silhouette](../src/render/skyline.ts) grows behind the original gatehouse. Its spires, dome, canopy and sun disc share the same entrance and chapter. A larger settlement earns more land, new trades and activity in the sky. Its houses stay small. A trading town has a clock, an island colony an inn, a forest a treehouse and a lake a lighthouse. [Sakura and Neon](./theme-art.md) share the same ground plan.
 
 | A woodland village                                           | A mountain settlement                                                              |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | ![A path and market flank a small pond](./images/casual.png) | ![A broad stone staircase leads up to a mountain observatory](./images/bursts.png) |
 
-![A small keep above a market square and fortified promenade](./images/busy.png)
+![A golden cathedral above a market square and fortified promenade](./images/busy.png)
 
 ## Native art
 
@@ -37,7 +37,7 @@ Follow the path from the visible door to a lane. Where a field or a steep bank l
 
 [Bridge geometry](../src/world/bridges.ts) projects a perpendicular in ground space. Both rails, the deck, walking feet and the Chronicle pin follow a single curve. Fill every column between the rails and finish the deck on solid ground at both ends. [Rails](../src/render/bridges.ts) pass in front of a walker's feet and behind nearer rooftops. Stone returns carry the ends into the banks. Look for the [retaining wall](../src/render/retaining.ts) under an exposed corner and the [boardwalk](../src/render/landings.ts) joining the boathouse to its jetty.
 
-Decorated exports place a 640 × 360 sky at its native resolution. The Adventurer Card and Evolution frames use the same [themed trim](../src/export/mount.ts) and [crest](../src/art/crest.ts) as their previews.
+Decorated exports place a 640 × 360 sky at its native resolution. The Adventurer Card and Evolution frames use the same [sky lettering](../src/export/mount.ts) and [crest](../src/art/crest.ts) as their previews.
 
 The [camera](../src/ui/Camera.ts) chooses whole device-pixel scales for the artwork whenever it fits. **1:1** displays each grid cell on one device pixel. The smallest overview can discard samples when a screen is narrower than the scene. Use the native control for inspection. Other image viewers can resize a downloaded picture independently.
 
@@ -45,7 +45,7 @@ The [camera](../src/ui/Camera.ts) chooses whole device-pixel scales for the artw
 
 The [Evolution finale](../src/export/finale.ts) moves the village as one rigid layer. Two banks of foreground clouds separate at different speeds. The [dragon](../src/render/flyby.ts) flies one extra orbit if earned. Its nearer wing poses use whole-pixel magnification and the far leg passes behind the roofs. Every ember samples a previous point on the same curve. Without the dragon, paper lanterns drift up from the clearing. Keep single-checkpoint replays and the reduced-motion cover clear of this sequence.
 
-The loop has 144 poses over 12 seconds. The windmill sails are drawn on the grid, the sheep graze and the dragon changes wing pose along its path. Every pose depends on scene data and loop time. The PNG cutout repeats each native pixel in a 3 × 3 block. GIF uses a limited palette. [SVG](../src/export/svg.ts) splits scenery and movement, masks hidden details, traces runs of identical color and animates changing paths. It includes a complete first frame.
+The loop has 144 poses over 12 seconds. The windmill sails are drawn on the grid, the sheep graze and the dragon changes wing pose along its path. The [farmer, smith and visitor](../src/render/errands.ts) share the street walkers’ depth ordering. At sunset and night the [lighting](../src/render/light.ts) follows the painted cloud edges. Every pose depends on scene data and loop time. The PNG cutout repeats each native pixel in a 3 × 3 block. GIF uses a limited palette. [SVG](../src/export/svg.ts) splits scenery and movement, masks hidden details, traces runs of identical color and animates changing paths. It includes a complete first frame.
 
 ## Art provenance
 

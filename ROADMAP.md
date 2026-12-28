@@ -20,6 +20,11 @@
 - [x] Grow six different layouts from six activity patterns for the same handle and total
 - [x] Give the final reveal a dragon flyby or a lantern release above the clouds
 - [x] Let players choose a dated, earned title on their replay or card
+- [x] Put the GitHub handle, contributions and active days directly over the sky, leaving titles optional
+- [x] Give each landscape distinct scenery and a growing hilltop silhouette
+- [x] Animate the harvest, smith, handcart, fishing boat and fireside visit
+- [x] Save a name, earned crest, companion, lighting, hilltop choice and optional motto
+- [x] Reveal a sky observatory, lantern caverns and sun cathedral for unusual calendars
 - [x] Exercise exports and offline playback in Chromium and WebKit
 
 ## After hands-on feedback

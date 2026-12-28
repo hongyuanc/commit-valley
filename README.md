@@ -6,7 +6,7 @@ Five active days build your first cottage. Three active weeks earn a bridge. Kee
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/example/commit-valley-evolution-still.png">
-  <img src="./docs/example/commit-valley-evolution.gif" alt="A hillside camp grows into a riverside village with a small hilltop castle, a working mill and a waterfall">
+  <img src="./docs/example/commit-valley-evolution.gif" alt="A hillside camp grows into a riverside village with a hilltop castle with three blue spires, a working mill and a waterfall">
 </picture>
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
@@ -17,7 +17,7 @@ Commit Valley turns your GitHub calendar into an animated pixel-art world for yo
 
 ### Same handle, same total, six worlds
 
-All six examples use the same fictional handle, 1,500 contributions and 96 active days. Only the timing changes. Look for the market walls, the forest pond and the stairs up to the mountain village.
+All six examples use the same fictional handle, 1,500 contributions and 96 active days. Only the timing changes. Look for gold roofs around the market, towering trees by the forest pond, palms along the waterfalls and the snow line above the mountain village.
 
 ![Six schedules build a trading town, a forest sanctuary, a riverside village, an island colony, a mountain village and a lakeside settlement](./docs/images/regions.png)
 
@@ -47,7 +47,7 @@ Open [Commit Valley on your computer](http://127.0.0.1:5173/?grow=1) and enter y
 1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
 2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
 3. **Watch it grow** in the Chronicle. Pause on a new island or scrub back to your first recorded workday.
-4. **Export** your replay, a framed card or a plain landscape. Choose an earned title or leave it off. The preview and download include the whole landscape at any camera position.
+4. **Export** your replay, a framed card or a plain landscape. For a personal touch, open **Personalize your valley**. The preview and download include the whole landscape at any camera position.
 
 Drag or use the arrow keys to pan. Pinch, scroll or use `+` and `−` to zoom. With the map focused, `1` shows one device pixel per artwork pixel and `0` restores the overview. The viewer starts paused if you prefer reduced motion. Use the left and right arrows on a theme button to switch looks. An explicit choice becomes the default in this browser.
 
@@ -74,7 +74,15 @@ After your first active week, each additional active week adds **10 points**. Ea
 |         1,400 | Flourishing Valley | [Steady builder](http://127.0.0.1:5173/?example=steady) · a harbor below the falls                   |
 |         2,600 | Grand Valley       | [Power coder](http://127.0.0.1:5173/?example=busy) · an airship and a dragon above the city walls    |
 
-**22 discoveries** add character to your world. Five active days build your first cottage. The bridge turns to stone at 26 active weeks. The hilltop castle takes 1,400 points and 80 active days. The sky dragon visits after 40 active weeks in any stretch of 52 weeks. Open the Collection to see your next goal or locate a reward on the map.
+**22 achievements** add character to your world. Five active days build your first cottage. The bridge turns to stone at 26 active weeks. The hilltop castle takes 1,400 points and 80 active days. The sky dragon visits after 40 active weeks in any stretch of 52 weeks. Open the Collection to see your next goal or locate a reward on the map.
+
+Three more discoveries come from particular patterns. In **Chronicle → Rare discoveries**, you can see the dates behind the ones you’ve found.
+
+- **Sky observatory** floats above the valley when you contribute on the same weekday for 12 weeks in a row with no activity in between. One contribution each week is enough.
+- **Lantern caverns** light up on your third return after breaks of at least 14 days each.
+- **Sun cathedral** rises on the hill after 60 consecutive active days.
+
+Watch a farmer carry a bundle across the field or a smith strike the anvil. On the lake, the angler reels in a fish while a sailboat returns to the dock. In the smallest camps, a visitor stops to pet your companion.
 
 ### Two ways to reach 1,500
 
@@ -88,16 +96,18 @@ After your first active week, each additional active week adds **10 points**. Ea
 
 **The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the chosen theme, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 7 uses your early activity to choose a landscape. Loading an older calendar can change its terrain while keeping the same growth rules and name. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 8 adds regional scenery, rare discoveries and personal choices to the landscapes shaped by your early activity. Loading an older calendar can change its terrain while keeping the same growth rules and name. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
 
-Choose **Export** to preview Evolution. Your name, GitHub contribution count and active days appear in the frame. The replay starts on your finished village and shows how your calendar earned each featured landmark. As the clouds part, a dragon sweeps past if you earned one. Smaller settlements release lanterns. A single checkpoint keeps its quiet view throughout.
+Choose **Export** to preview Evolution. The opening frame puts your GitHub handle, contributions and active days above the village. A small crest and the valley name sit below. The replay starts on your finished village and shows how your calendar earned each featured landmark. As the clouds part, a dragon sweeps past if you earned one. Smaller settlements release lanterns. A single checkpoint keeps its quiet view throughout.
 
-Choose a title like **The Skyfarer** or **Weekend Warden**, or select **No title**. Download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. The caption comes from your own calendar and the landmarks visible in your valley. Here is the Steady builder example.
+Open **Personalize your valley** to rename it, choose an unlocked crest and hilltop landmark, or pick a cat, fox or rabbit. Try sunset and night for a different sky. Titles start off. You can add one earned title or a short motto to a card or replay. **Reset style** restores the original choices. The browser saves changes with the GitHub record on this device. Examples and imported files stay separate.
+
+Download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. The caption comes from your own calendar and the landmarks visible in your valley. Here is the Steady builder example.
 
 ```markdown
-![Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · The Dragonkeeper · Growth replay](./commit-valley-evolution.gif)
+![Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · Growth replay](./commit-valley-evolution.gif)
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
 
@@ -109,7 +119,7 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 | Style           | Downloads                                                                                                                   | Contents                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Pure World      | [GIF](./docs/example/commit-valley.gif) · [PNG](./docs/example/commit-valley.png) · [SVG](./docs/example/commit-valley.svg) | An animated world with its sky, or a transparent cutout         |
-| Adventurer Card | [GIF](./docs/example/commit-valley-card.gif) · [PNG](./docs/example/commit-valley-card.png)                                 | Your crest, handle, village, statistics and discoveries         |
+| Adventurer Card | [GIF](./docs/example/commit-valley-card.gif) · [PNG](./docs/example/commit-valley-card.png)                                 | Your handle, crest, village, founding date and activity         |
 | Evolution       | [GIF](./docs/example/commit-valley-evolution.gif)                                                                           | A 12-second replay that opens and closes on the finished valley |
 
 Sakura and Neon use distinct filenames such as `commit-valley-sakura-card.png` and `commit-valley-neon-evolution.gif`. You can keep downloads for all three themes in the same folder.
@@ -134,7 +144,7 @@ To update an existing local profile checkout, pass the path to its README.
 npm run profile -- octocat --style evolution --readme ../octocat/README.md
 ```
 
-The first run appends a marked section and puts the two images beside the README. Run the same command again to replace that section and those images. Review and commit the files yourself. The command uses the latest 365 days of public activity in a fresh browser. For a saved record or earlier years, use **Export** in the app.
+The first run appends a marked section and puts the two images beside the README. Run the same command again to replace that section and those images. Review and commit the files yourself. The command uses the latest 365 days of public activity in a fresh browser. For personal choices, saved records or earlier years, use **Export** in the app.
 
 ## Local development
 

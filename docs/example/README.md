@@ -4,7 +4,7 @@ The six Meadow examples below are unmodified downloads of **Steady builder**, a 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png">
-  <img src="./commit-valley-evolution.gif" alt="Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · The Dragonkeeper · Growth replay">
+  <img src="./commit-valley-evolution.gif" alt="Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · Growth replay">
 </picture>
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
@@ -14,13 +14,13 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 ## Use this in a profile
 
 1. [Run Commit Valley locally](../../README.md), look up your username and add any earlier years you want to include.
-2. Choose **Export → Evolution**. Pick an earned title or leave it off. Enable **Include a still for reduced motion (ZIP)**, then download and open the archive.
+2. Choose **Export → Evolution**. The default image shows your handle, contributions, active days, crest and village name. Open **Personalize your valley** for optional changes. Enable **Include a still for reduced motion (ZIP)**, then download and open the archive.
 3. Put both images beside your `README.md`. Paste the contents of `embed.md` into the README. Commit your images and README together.
 
 ```markdown
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png">
-  <img src="./commit-valley-evolution.gif" alt="Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · The Dragonkeeper · Growth replay">
+  <img src="./commit-valley-evolution.gif" alt="Fictional example · Larkbrook, a pixel valley in Meadow · 1,386 GitHub contributions across 251 active days · Growth replay">
 </picture>
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.

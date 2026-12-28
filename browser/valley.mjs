@@ -585,6 +585,63 @@ async function themeRecord(page) {
   assert.equal(await button(page, 'Neon').getAttribute('aria-pressed'), 'true')
 }
 
+async function liveReadme(page) {
+  const days = Array.from({ length: 365 }, (_, i) => ({
+    date: new Date(Date.UTC(2025, 0, i + 1)).toISOString().slice(0, 10),
+    count: 1,
+  }))
+  await page.route('**/api/calendar?*', (route) =>
+    route.fulfill({ json: { login: 'valley-test', days } }),
+  )
+  await page.route('**/api/valley?*', (route) => route.fulfill({ path: 'public/cottage.png' }))
+  await page.goto(base + '?user=valley-test&theme=neon')
+  await page.getByText('GitHub world', { exact: true }).waitFor()
+  await button(page, 'Export').click()
+  await page.getByText('Personalize your valley', { exact: true }).click()
+  await page.getByRole('textbox', { name: 'Motto' }).fill('Local only')
+  await button(page, 'Live README').press('Enter')
+  assert.equal(await button(page, 'Still PNG').getAttribute('aria-pressed'), 'true')
+  await page.locator('.live-preview img').waitFor()
+  const snippet = page.locator('code.snippet')
+  const markdown = await snippet.textContent()
+  assert.match(
+    markdown,
+    /https:\/\/[^/]+\/api\/valley\?username=valley-test&theme=neon&style=evolution&format=png/,
+  )
+  assert.doesNotMatch(markdown, /Local only|365|localhost|127\.0\.0\.1/)
+  assert.equal(
+    await page.locator('.live-preview img').getAttribute('src'),
+    '/api/valley?username=valley-test&theme=neon&style=evolution&format=png',
+  )
+  await button(page, 'Adventurer Card').click()
+  await button(page, 'Animated GIF').click()
+  await page.getByRole('checkbox', { name: 'Include a still for reduced motion' }).check()
+  const pair = await snippet.textContent()
+  assert.match(pair, /style=card&amp;format=gif/)
+  assert.match(pair, /style=card&amp;format=png/)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async () => {
+          throw Error()
+        },
+      },
+    })
+  })
+  await button(page, 'Copy live Markdown').click()
+  await snippet.waitFor({ state: 'visible' })
+  assert.equal(
+    await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    true,
+  )
+  await button(page, 'Download files').click()
+  assert.match(await snippet.textContent(), /Local only/)
+  await page.keyboard.press('Escape')
+  await page.goto(base)
+  await button(page, 'Export').click()
+  assert.equal(await button(page, 'Live README').count(), 0)
+}
+
 for (const engine of [chromium, webkit]) {
   test(engine.name(), async (t) => {
     const browser = await engine.launch()
@@ -611,6 +668,11 @@ for (const engine of [chromium, webkit]) {
         assert.deepEqual(errors, [])
       })
     }
+    await check(
+      'offer auto-updating embeds only for public handles and keep local choices private',
+      liveReadme,
+      true,
+    )
     await check('retry after two missing atlas responses', recover, true)
     await check('tap all landmarks at minimum zoom', visitSites, true)
     await check(

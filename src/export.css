@@ -365,3 +365,54 @@
     font-size: 16px;
   }
 }
+
+.export-target {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.export-target button {
+  flex: 1;
+  gap: 6px;
+  min-height: 40px;
+  border-bottom: 3px solid transparent;
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: var(--muted);
+}
+.export-target button[aria-pressed='true'] {
+  border-color: currentColor;
+  color: var(--leaf);
+}
+.live-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-height: 32dvh;
+  margin: auto;
+  background: var(--inset, #efe7d1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.live-preview img {
+  display: block;
+  width: 100%;
+  max-height: 32dvh;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.live-preview img[hidden] {
+  display: none;
+}
+.live-embed {
+  overflow-wrap: anywhere;
+}
+.live-embed strong {
+  font-size: 17px;
+}
+.live-embed .action {
+  margin-top: 6px;
+}
+.live-embed small {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}

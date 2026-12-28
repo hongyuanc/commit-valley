@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckIcon, CopyIcon, DownloadIcon } from '@primer/octicons-react'
+import { CheckIcon, CopyIcon, DownloadIcon, SyncIcon } from '@primer/octicons-react'
 import { invitation, profile } from '../export/profile'
 import type { WorldSelection } from '../data/books'
 import { Crest } from './Crest'
 import { Modal } from './Modal'
+import { LiveReadme } from './LiveReadme'
 import { Playback } from './Playback'
 import type { Scene } from '../render/scene'
 import { save } from '../export/image'
@@ -24,6 +25,7 @@ interface Props {
 const preferred = (): Format =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif'
 export function Export({ scene, owner, source, close, personal, customize }: Props) {
+  const [live, setLive] = useState(false)
   const [style, setStyle] = useState<Style>('evolution')
   const [format, setFormat] = useState<Format>('gif')
   const { motto, title: honor } = scene.world.personal ?? {}
@@ -45,6 +47,7 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
   const working = progress !== null
   const options = choices[style]
   useEffect(() => {
+    if (live) return
     let mounted = true
     film(scene, style, owner, cutout, title).then(
       (prepared) => {
@@ -58,7 +61,7 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
       mounted = false
       active.current?.abort()
     }
-  }, [scene, style, owner, cutout, attempt, title])
+  }, [scene, style, owner, cutout, attempt, title, live])
 
   function choose(option: Format) {
     if (style === 'world' && cutout !== (option !== 'gif')) setMovie(null)
@@ -111,21 +114,8 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
       setError('Select the Markdown to copy it manually.')
     }
   }
-  return (
-    <Modal title="Export your valley" variant="export-dialog" close={close}>
-      <div className="sections" role="group" aria-label="Export style">
-        {(Object.keys(styles) as Style[]).map((key) => (
-          <button
-            key={key}
-            className="bare"
-            aria-pressed={key === style}
-            disabled={working}
-            onClick={() => select(key)}
-          >
-            {styles[key]}
-          </button>
-        ))}
-      </div>
+  const downloadOptions = (
+    <>
       {movie === 'failed' ? (
         <div className="preview-error">
           <p role="alert">
@@ -262,6 +252,48 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
         </details>
       </div>
       {error && <p role="alert">{error}</p>}
+    </>
+  )
+  return (
+    <Modal title="Export your valley" variant="export-dialog" close={close}>
+      {(source === 'github' || source === 'saved') && (
+        <div className="export-target" role="group" aria-label="Export destination">
+          <button
+            className="bare"
+            aria-pressed={!live}
+            disabled={working}
+            onClick={() => setLive(false)}
+          >
+            <DownloadIcon /> Download files
+          </button>
+          <button
+            className="bare"
+            aria-pressed={live}
+            disabled={working}
+            onClick={() => setLive(true)}
+          >
+            <SyncIcon /> Live README
+          </button>
+        </div>
+      )}
+      <div className="sections" role="group" aria-label="Export style">
+        {(Object.keys(styles) as Style[]).map((key) => (
+          <button
+            key={key}
+            className="bare"
+            aria-pressed={key === style}
+            disabled={working}
+            onClick={() => select(key)}
+          >
+            {styles[key]}
+          </button>
+        ))}
+      </div>
+      {live ? (
+        <LiveReadme login={scene.world.login} theme={scene.world.theme} style={style} />
+      ) : (
+        downloadOptions
+      )}
     </Modal>
   )
 }

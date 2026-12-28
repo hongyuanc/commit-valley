@@ -1,3 +1,4 @@
+import { liveEmbed } from '../src/export/live'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { PNG } from 'pngjs'
@@ -115,3 +116,19 @@ it('serves a real looping GIF by default, isolating variants and retrying failed
   expect(PNG.sync.read(variant.bytes!).height).toBe(720)
   expect(fetcher).toHaveBeenCalledTimes(3)
 }, 15000)
+
+it('keeps README Markdown stable across growth, with matching public links for reduced motion', () => {
+  const origin = 'https://valley.example.org'
+  const gif = liveEmbed(origin, 'user-1', 'sakura', 'world', 'gif', false)
+  const png = liveEmbed(origin, 'user-1', 'sakura', 'world', 'png', true)
+  const pair = liveEmbed(origin, 'user-1', 'sakura', 'world', 'gif', true)
+  expect(gif.path).toBe('/api/valley?username=user-1&theme=sakura&style=world&format=gif')
+  expect(gif.markdown).toBe(
+    `[![${gif.alt}](${origin}${gif.path})](${origin}/?user=user-1&theme=sakura)`,
+  )
+  expect(png.markdown).toContain(origin + png.path)
+  expect(png.markdown).not.toContain('gif')
+  expect(pair.markdown).toContain(`srcset="${origin}${png.path.replaceAll('&', '&amp;')}"`)
+  expect(pair.markdown).toContain(`src="${origin}${gif.path.replaceAll('&', '&amp;')}"`)
+  expect(pair.markdown).toContain('prefers-reduced-motion: reduce')
+})

@@ -56,6 +56,11 @@ export function Guide({ close }: { close: () => void }) {
           </p>
         </div>
       </div>
+      <p>
+        To keep your README up to date, generate a GitHub world and choose{' '}
+        <strong>Export → Live README</strong>. Paste the Markdown once. The image follows your last
+        365 days of public activity.
+      </p>
       <p className="soft">
         Pick a landmark to explore the latest 365 days. Drag to pan, scroll or pinch to zoom. With
         the map focused, use the arrow keys to pan, + and − to zoom, 1 for native pixels and 0 to

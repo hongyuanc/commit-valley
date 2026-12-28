@@ -60,7 +60,7 @@ export function generate(
   const world = populate(
     {
       version: VERSION,
-      wonders: wonders(history),
+      wonders: wonders(history, progress),
       theme,
       login: login.toLowerCase(),
       stats: season,

@@ -1,5 +1,5 @@
 import type { World } from '../world/model'
-import type { Mooring } from '../world/islets'
+import { skyIslands, type Mooring } from '../world/islets'
 import { frames } from '../art/atlas'
 import { sheets } from './artwork'
 import { box, line, oval, surface, type Pen } from './pixels'
@@ -78,18 +78,20 @@ export function caves(world: World) {
 export function observatory(world: World, dock: Mooring | null) {
   if (!world.wonders.some((w) => w.id === 'sanctum')) return
   const { theme, land, region } = world
-  const x = (dock?.at[0] ?? land.seat[0]) < 280 ? 515 : 45
+  const perch = skyIslands(world).find((island) => island.purpose === 'beacon')
+  const x = perch?.at[0] ?? ((dock?.at[0] ?? land.seat[0]) < 280 ? 515 : 45)
   const neon = theme === 'neon'
   const p = surface(74, 78)
-  for (let i = -23; i <= 23; i++) {
-    const q = 37 + i,
-      v = 49 + Math.round((23 - Math.abs(i)) * 0.32)
-    const len = 4 + Math.round((23 - Math.abs(i)) * (0.36 + 0.25 * grain(i, 2, region)))
-    box(p, q, v, 1, len, '#312445')
-    box(p, q, v, 1, len - 2, i % 4 === 0 ? '#60447c' : '#865887')
-    box(p, q, v, 1, 2, neon ? '#47e0ff' : '#ffc355')
-    box(p, q, 98 - v, 1, 2 * (v - 49) + 1, neon ? '#424171' : '#ffe4a2')
-  }
+  if (!perch)
+    for (let i = -23; i <= 23; i++) {
+      const q = 37 + i,
+        v = 49 + Math.round((23 - Math.abs(i)) * 0.32)
+      const len = 4 + Math.round((23 - Math.abs(i)) * (0.36 + 0.25 * grain(i, 2, region)))
+      box(p, q, v, 1, len, '#312445')
+      box(p, q, v, 1, len - 2, i % 4 === 0 ? '#60447c' : '#865887')
+      box(p, q, v, 1, 2, neon ? '#47e0ff' : '#ffc355')
+      box(p, q, 98 - v, 1, 2 * (v - 49) + 1, neon ? '#424171' : '#ffe4a2')
+    }
   const [sx, sy, w, h] = frames.observatory
   p.drawImage(sheets[theme].village, sx, sy, w, h, 17, 8, w, h)
   for (let i = 0; i < 196; i++) {
@@ -105,7 +107,7 @@ export function observatory(world: World, dock: Mooring | null) {
   }
   return (dest: Pen, t: number) => {
     const a = (t * Math.PI) / 6,
-      y = 5 + Math.round(Math.sin(a * 2) * 3)
+      y = perch ? perch.at[1] - 49 : 5 + Math.round(Math.sin(a * 2) * 3)
     dest.drawImage(p.canvas, x - 37, y)
     for (const offset of [0, Math.PI]) {
       const u = x + 30 * Math.cos(a + offset),

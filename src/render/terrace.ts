@@ -90,7 +90,14 @@ function tower(p: Pen, x: number, y: number, dye: string) {
   box(p, x - 3, y - 9, 5, 1, '#ffda70')
 }
 
-export function terrace(p: Pen, seat: Point, seed: number, dye: string, theme: Theme) {
+export function terrace(
+  p: Pen,
+  seat: Point,
+  seed: number,
+  dye: string,
+  theme: Theme,
+  royal: boolean,
+) {
   const [x, y] = seat
   const neon = theme === 'neon'
   const stairs = neon
@@ -118,6 +125,12 @@ export function terrace(p: Pen, seat: Point, seed: number, dye: string, theme: T
     const landing = j === 11 || j === 12
     line(p, [u - 10, v - 3], [u + 10, v + 3], stairs[landing ? 5 : 6])
     line(p, [u - 10, v - 2], [u + 10, v + 4], stairs[landing ? 5 : 3])
+    if (royal) {
+      // A runner follows every riser, edged in brass at the landings.
+      line(p, [u - 5, v - 1], [u + 5, v + 1], neon ? '#b752bd' : '#e44c31')
+      line(p, [u - 5, v], [u + 5, v + 2], neon ? '#5e348e' : '#9b2535')
+      for (const side of [-1, 1]) box(p, u + side * 5, v + side, 1, 2, neon ? '#a6f9ff' : '#ffce66')
+    }
     for (const side of [-1, 1]) {
       const a = u + side * 10,
         b = v + side * 3
@@ -126,6 +139,12 @@ export function terrace(p: Pen, seat: Point, seed: number, dye: string, theme: T
       box(p, a - 2, b - h, 4, h + 2, stairs[side === -1 ? 4 : 3])
       box(p, a - 2, b - h, 2, h, stairs[5])
       box(p, a - 2, b - h - 1, 5, 2, stairs[6])
+      if (royal && h === 8) {
+        box(p, a - 2, b - h - 6, 5, 6, stairs[0])
+        box(p, a - 1, b - h - 5, 3, 4, neon ? '#35d9ff' : '#ff9025')
+        box(p, a - 1, b - h - 5, 2, 3, '#fffbaf')
+        box(p, a - 1, b - h - 7, 3, 1, stairs[1])
+      }
     }
   }
 }

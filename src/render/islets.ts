@@ -1,7 +1,7 @@
 import { bulkhead, deckPlate } from './industry'
 import type { Theme } from '../world/themes'
 import { airshipPosition } from '../world/discovery'
-import { outpostDoor, shelf, type Islet, type Mooring } from '../world/islets'
+import { outpostDoor, shelf, type Islet, type Shelf, type Mooring } from '../world/islets'
 import type { World } from '../world/model'
 import { grain, noise } from '../world/random'
 import { frames, type Sprite } from '../art/atlas'
@@ -16,7 +16,7 @@ import { abutment, drawBridge, frontRail } from './bridges'
 
 const shale = ['#392c46', '#64415a', '#85464b', '#b35d44', '#d4824b', '#e8a958']
 
-function slab(p: Pen, isle: Islet, seed: number, theme: Theme) {
+export function slab(p: Pen, isle: Shelf, seed: number, theme: Theme) {
   const {
     at: [x],
     radius: r,
@@ -28,6 +28,7 @@ function slab(p: Pen, isle: Islet, seed: number, theme: Theme) {
     const edge = z + height
     const depth = Math.min(
       296 - edge,
+      'mast' in isle ? height + 1 : 296,
       Math.floor(3 + height * 0.61 + 12 * noise(u / 6, 1, seed) + 4 * noise(u / 2, 2, seed)),
     )
     if (theme === 'neon') {
@@ -54,7 +55,7 @@ function slab(p: Pen, isle: Islet, seed: number, theme: Theme) {
   }
 }
 
-function prop(p: Pen, world: World, kind: Sprite, x: number, y: number, lot?: Plot) {
+export function prop(p: Pen, world: World, kind: Sprite, x: number, y: number, lot?: Plot) {
   const { theme, mirrored } = world
   const [sx, sy, w, h] = frames[kind]
   const site = { kind, at: [x, y] as const }

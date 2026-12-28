@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { fixture } from '../src/data/examples'
 import { generate } from '../src/world/generate'
-import { dragonPosition, airshipPosition } from '../src/world/discovery'
+import { dragonOrbit, dragonPosition, airshipPosition } from '../src/world/discovery'
 import { mooring } from '../src/world/islets'
 import { FPS } from '../src/render/ambient'
 import { flightFrames, flyby } from '../src/render/flyby'
@@ -19,14 +19,14 @@ it('joins the normal orbit at both ends and clears the airship on both sides', (
     const seat = world.land.seat
     const dock = mooring(world)
     sides.add(dock.at[0] > seat[0])
+    const orbit = dragonOrbit(world, dock)
     const scales = new Set<number>()
     for (let age = 0; age <= flightFrames; age++) {
       const time = (start + age) / FPS
-      const pose = flyby(seat, time, age, dock)
+      const pose = flyby(orbit, time, age, dock)
       const { x, y, scale } = pose
       const [u, v] = airshipPosition(dock, time)
-      if (age === 0 || age === flightFrames)
-        expect(pose).toEqual({ ...dragonPosition(seat, time), scale: 1 })
+      if (age === 0 || age === flightFrames) expect(pose).toEqual(dragonPosition(orbit, time))
       expect(Math.min(WIDTH - x, x)).toBeGreaterThanOrEqual(17 * scale)
       expect(Math.min(HEIGHT - y, y)).toBeGreaterThanOrEqual(19 * scale)
       expect(Math.abs(x - u) >= dock.width / 2 + 17 * scale || y - 19 * scale >= v).toBe(true)

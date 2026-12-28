@@ -4,11 +4,13 @@ import { caves, observatory } from './wonders'
 import { shade, lamplight } from './light'
 import { palm, islandFalls, cascade } from './regions'
 import { flyby } from './flyby'
+import { skyways } from './skyways'
 import { hilltop } from './skyline'
 import { turbine } from './industry'
 import { season } from '../world/season'
 import { lantern } from './lanterns'
 import { dragon } from './dragon'
+import { dragonOrbit } from '../world/discovery'
 import { mooring } from '../world/islets'
 import { airship, currents, foreground } from './islets'
 import { cherry, frames } from '../art/atlas'
@@ -127,7 +129,10 @@ export function makeScene(world: World) {
   const skyline = hilltop(world, bySite.get(world.sites[0]))
   const base = ground(world, plots, sheet, falls)
   const front = foreground(world)
+  const lifts = skyways(world)
+  const standards = world.land.kind === 'mountain' && world.wonders.some((w) => w.id === 'skyport')
   const dock = world.progress.earned.airship ? mooring(world) : null
+  const orbit = world.progress.earned.dragon ? dragonOrbit(world, dock) : null
   const hollow = caves(world)
   const shrine = observatory(world, dock)
   const pen = base.getContext('2d')!
@@ -170,15 +175,13 @@ export function makeScene(world: World) {
       p.scale(-1, 1)
     }
     if (t !== null) {
+      birds(p, t, theme, orbit ? flyby(orbit, t, flight, dock) : undefined)
+    }
+    lifts?.(p, t, mask)
+    if (t !== null) {
       shrine?.(p, t)
-      birds(
-        p,
-        t,
-        theme,
-        world.progress.earned.dragon ? flyby(world.land.seat, t, flight, dock) : undefined,
-      )
       if (dock) airship(p, dock, t, theme)
-      if (world.progress.earned.dragon) dragon(p, world.land.seat, t, true, theme, flight, dock)
+      if (orbit) dragon(p, orbit, t, true, theme, flight, dock)
     }
     if (mask) p.globalCompositeOperation = 'destination-out'
     p.drawImage(base, 0, 0)
@@ -211,6 +214,10 @@ export function makeScene(world: World) {
       }
       const { prop } = item
       const landmark = prop === world.sites[0] ? skyline : undefined
+      if (standards && prop === world.sites[0] && t !== null) {
+        const [x, y] = prop.at
+        for (const side of [-1, 1]) standard(p, x + 41 * side, y - 11, identity, t, theme)
+      }
       if (landmark) landmark(p, t, mask)
       else sprite(p, sheet, world, prop, t, mask, item.lot, fronds)
       if (
@@ -247,9 +254,9 @@ export function makeScene(world: World) {
       crossings(p, world, t, mask)
       fireflies(p, world, t)
     }
-    if (t !== null && world.progress.earned.dragon) {
+    if (t !== null && orbit) {
       p.globalCompositeOperation = 'source-over'
-      dragon(p, world.land.seat, t, false, theme, flight, dock)
+      dragon(p, orbit, t, false, theme, flight, dock)
     }
     shade(p, world.personal?.light)
     if (t !== null) lamplight(p, world, plots, t)

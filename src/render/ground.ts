@@ -343,6 +343,13 @@ export function ground(world: World, plots: Plot[], sheet: HTMLCanvasElement, fa
   for (const lot of plots) garden(p, world, lot, grid, clear)
   if (world.land.square) town(p, world, world.identity.dyes)
   if (!world.land.young && world.land.kind === 'mountain')
-    terrace(p, world.land.seat, world.region, world.identity.dyes[1], world.theme)
+    terrace(
+      p,
+      world.land.seat,
+      world.region,
+      world.identity.dyes[1],
+      world.theme,
+      !!world.progress.earned.castle,
+    )
   return p.canvas
 }

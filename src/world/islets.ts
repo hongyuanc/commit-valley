@@ -37,14 +37,22 @@ export function outpostDoor({ at: [x, y], landing }: Islet): Point {
   return [x + Math.sign(x - landing[0]) * 8, y + 1]
 }
 
-/** Height of the grass at each x on a foreground island. */
-export function shelf({ at: [x, y], radius: r }: Islet, seed: number, u: number) {
+export type Shelf = Islet | SkyIsland
+
+/** Height of the grass at each x. The distant shelves taper more steeply
+ * to leave open sky between their cliffs and the sails below. */
+export function shelf(island: Shelf, seed: number, u: number) {
+  const {
+    at: [x, y],
+    radius: r,
+  } = island
   const d = r - Math.abs(u - x)
   const height = Math.max(
     Math.min(16, Math.ceil(d * 1.24)),
     Math.round(d * 0.41 + Math.min(1, d / 9) * (3 + 6 * noise(u / 13, 4, seed))),
   )
   const z = y + Math.round(4 * noise(u / 7, 0, seed) + 2 * noise(u / 3, 19, seed) - 3)
+  if ('mast' in island) return { z, height: Math.min(height, Math.round(d * 0.49 + 3)) }
   return { z, height }
 }
 
@@ -132,6 +140,32 @@ export interface Mooring {
   lift: number
 }
 
+export interface SkyIsland extends Pick<Islet, 'at' | 'radius' | 'landing'> {
+  purpose: 'beacon' | 'skyport'
+  mast: Point
+}
+
+/** The beacon always rises on the castle side, leaving the opposite
+ * airspace to the trading post. Both cables run into the back bank. */
+export function skyIslands({ land, wonders }: Pick<World, 'land' | 'wonders'>): SkyIsland[] {
+  const islands: SkyIsland[] = []
+  const westCastle = land.seat[0] < 280
+  for (const purpose of ['beacon', 'skyport'] as const) {
+    if (!wonders.some((w) => w.id === purpose)) continue
+    const west = purpose === 'beacon' ? westCastle : !westCastle
+    const [x, y] = west ? [34, 57] : [519, 65]
+    const bank = west ? 110 : 449
+    islands.push({
+      purpose,
+      at: [x, y],
+      radius: west ? 29 : 34,
+      mast: [x + (west ? 21 : -24), y - 20],
+      landing: [bank, land.north[bank] + 4],
+    })
+  }
+  return islands
+}
+
 /** Reserve the swept area of the balloon and the dragon's whole orbit,
  * including tail sparks. If the skyline is full, fly farther up the valley. */
 export function mooring({
@@ -139,7 +173,14 @@ export function mooring({
   land,
   region,
   progress,
-}: Pick<World, 'props' | 'land' | 'region' | 'progress'>): Mooring {
+  wonders,
+}: Pick<World, 'props' | 'land' | 'region' | 'progress' | 'wonders'>): Mooring {
+  const islands = skyIslands({ land, wonders })
+  const port = islands.find((i) => i.purpose === 'skyport')
+  if (port) {
+    const [x, y] = port.at
+    return { at: [x, y - 22], width: 36, height: 31, sway: 5, lift: 2 }
+  }
   let best = -Infinity
   let anchor: Mooring | undefined
   for (const [width, height, sway, lift] of [
@@ -152,6 +193,7 @@ export function mooring({
     const sky = height + lift + 4
     for (let x = reach + 4; x <= 556 - reach; x += 5) {
       const gap = Math.abs(x - land.seat[0])
+      if (islands.some((i) => Math.abs(i.at[0] - x) < i.radius + reach + 5)) continue
       if (progress.earned.dragon && gap < 135 + reach) continue
       let ceiling = 100
       for (const {

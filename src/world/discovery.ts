@@ -21,15 +21,45 @@ export function airshipPosition({ at: [x, y], sway, lift }: Mooring, t: number):
   return [x + Math.round(Math.sin(a) * sway), y + Math.round(Math.cos(a * 2) * lift)]
 }
 
-export function dragonPosition([u, v]: Point, t: number) {
-  const angle = (t * Math.PI) / 6 + 0.42
+/** Fly in the widest stretch of open sky. The corners belong to the
+ * lifts. Measure between the actual summits and the outermost finials,
+ * even on the return leg where the dragon passes behind the landscape. */
+export function dragonOrbit(world: World, dock: Mooring | null) {
+  const { land, props, wonders } = world
+  const barriers = [{ x: land.seat[0], half: 39 }]
+  for (const prop of props) {
+    if (prop.kind === 'peak')
+      barriers.push({ x: prop.at[0], half: land.kind === 'mountain' ? 30 : 24 })
+  }
+  if (dock) barriers.push({ x: dock.at[0], half: dock.width / 2 + dock.sway + 6 })
+  let left = 88,
+    width = 0,
+    center = 0
+  for (const { x, half } of [...barriers, { x: 472, half: 0 }].sort((a, b) => a.x - b.x)) {
+    const gap = Math.min(472, x - half) - left
+    if (gap > width) {
+      width = gap
+      center = left + gap / 2
+    }
+    left = Math.max(left, x + half)
+  }
+  const scale = wonders.some((w) => w.id === 'elder') ? 2 : 1
+  return { center, radius: Math.min(108, Math.max(0, width / 2 - 18 * scale)), scale }
+}
+
+export type Orbit = ReturnType<typeof dragonOrbit>
+
+export function dragonFlight({ center, radius, scale }: Orbit, t: number, phase: number) {
+  const angle = (t * Math.PI) / 6 + 0.42 + phase
   const depth = Math.sin(angle)
-  const r = Math.min(108, u - 23, 537 - u)
-  const x = Math.round(u + r * Math.cos(angle))
-  const y = Math.round(
-    Math.max(32, Math.min(37, v - 86)) + 10 * depth + 2 * Math.sin(t * Math.PI * 3),
-  )
-  return { x, y, behind: depth < 0 }
+  const x = center + radius * Math.cos(angle)
+  const height = scale === 2 ? 44 + 4 * depth : 32 + 10 * depth
+  return { x, height, depth, angle, bob: 2 * Math.sin(t * Math.PI * 3) }
+}
+
+export function dragonPosition(orbit: Orbit, t: number) {
+  const { x, height, depth, bob } = dragonFlight(orbit, t, 0)
+  return { x: Math.round(x), y: Math.round(height + bob), behind: depth < 0, scale: orbit.scale }
 }
 
 /** Where the achievement is visible right now. Earlier forms such as a
@@ -66,7 +96,8 @@ export function place(world: World, id: Highlight, t = 0): Place | undefined {
     return { at: airshipPosition(dock, t), width: dock.width, height: dock.height }
   }
   if (id === 'dragon') {
-    const { x, y } = dragonPosition(world.land.seat, t)
-    return { at: [x, y + 18], width: 34, height: 37 }
+    const orbit = dragonOrbit(world, world.progress.earned.airship ? mooring(world) : null)
+    const { x, y, scale } = dragonPosition(orbit, t)
+    return { at: [x, y + 18 * scale], width: 34 * scale, height: 37 * scale }
   }
 }

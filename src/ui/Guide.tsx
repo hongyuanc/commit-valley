@@ -46,6 +46,17 @@ export function Guide({ close }: { close: () => void }) {
         </div>
       </div>
       <div className="guide-row">
+        <Mini kind="lighthouse" />
+        <div>
+          <strong>Ride the cable cars</strong>
+          <p>
+            Beacon Isle opens at 1,000 contributions and 80 active days. The Skyport follows at
+            3,000 contributions and 180 active days. Once you reach 5,000 contributions, your{' '}
+            {rewardName('dragon', theme).toLowerCase()} grows into an elder dragon.
+          </p>
+        </div>
+      </div>
+      <div className="guide-row">
         <Mini kind="blossom" />
         <div>
           <strong>Come back in any season</strong>

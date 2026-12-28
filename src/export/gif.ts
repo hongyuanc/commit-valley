@@ -6,7 +6,12 @@ import type { Film } from './film'
 
 /** One palette for the whole journey. A campsite alone is a poor sample
  * of the colors in the final harbor, roofs, water and dragon. */
-export async function gif(movie: Film, job: Job, stride: 1 | 2 = 1) {
+export async function gif(
+  movie: Film,
+  job: Job,
+  stride: 1 | 2 = 1,
+  onFrame?: (bytes: Uint8Array) => void,
+) {
   const {
     width: w,
     height: h,
@@ -38,6 +43,7 @@ export async function gif(movie: Film, job: Job, stride: 1 | 2 = 1) {
       delay: delay(i, rate),
       repeat: 0,
     })
+    onFrame?.(encoder.bytesView())
     previous = current
   })
   encoder.finish()

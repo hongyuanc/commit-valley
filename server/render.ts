@@ -12,11 +12,12 @@ export async function render(
   theme: Theme,
   style: Style,
   format: 'png' | 'gif',
+  onFrame: (bytes: Uint8Array) => void,
 ) {
   await loadArtwork()
   const scene = makeScene(generate(calendar, calendar.days, theme))
   const movie = await film(scene, style, '@' + calendar.login)
   if (format === 'png') return png(movie, 2)
   // Sample every other frame to keep the full 12-second loop small for README proxies.
-  return gif(movie, { signal: AbortSignal.timeout(20_000), progress: () => {} }, 2)
+  return gif(movie, { signal: AbortSignal.timeout(20_000), progress: () => {} }, 2, onFrame)
 }

@@ -24,13 +24,15 @@ function options(url: string) {
   return { login: username.toLowerCase(), theme, style, format } as const
 }
 
-async function draw({ login, theme, style, format }: ReturnType<typeof options>) {
+type Frame = (bytes: Uint8Array) => void
+
+async function draw({ login, theme, style, format }: ReturnType<typeof options>, onFrame: Frame) {
   // Always fetch anonymously, even on a local server with a GraphQL credential.
   const [calendar, { render }] = await Promise.all([
     fetchCalendar(login),
     import('../output/renderer/valley.mjs'),
   ])
-  const image = await render(calendar, theme, style, format)
+  const image = await render(calendar, theme, style, format, onFrame)
   const bytes = Buffer.from(await image.arrayBuffer())
   return { bytes, until: Date.now() + lifetime * 1000 }
 }
@@ -40,14 +42,14 @@ export function liveHandler() {
   // same result across instances, but mustn't extend the freshness window.
   const cache = new Map<string, Awaited<ReturnType<typeof draw>>>()
   const pending = new Map<string, ReturnType<typeof draw>>()
-  async function image(request: ReturnType<typeof options>) {
+  async function image(request: ReturnType<typeof options>, onFrame: Frame) {
     const key = JSON.stringify(request)
     const hit = cache.get(key)
     if (hit && hit.until > Date.now()) return hit
     const active = pending.get(key)
     if (active) return active
     if (pending.size >= 3) throw new LookupError(503)
-    const job = draw(request)
+    const job = draw(request, onFrame)
     pending.set(key, job)
     try {
       const result = await job
@@ -69,17 +71,30 @@ export function liveHandler() {
         throw new LookupError(405)
       }
       const request = options(req.url ?? '/')
-      const { bytes, until } = await image(request)
-      const seconds = Math.max(1, Math.ceil((until - Date.now()) / 1000))
-      res.setHeader('Content-Type', 'image/' + request.format)
-      res.setHeader('Content-Length', bytes.length)
-      res.setHeader('Cache-Control', 'no-cache')
-      res.setHeader(
-        'Vercel-CDN-Cache-Control',
-        'public, s-maxage=' + seconds + ', stale-if-error=86400',
-      )
-      res.end(req.method === 'HEAD' ? undefined : bytes)
+      function headers(seconds: number) {
+        res.setHeader('Content-Type', 'image/' + request.format)
+        res.setHeader('Cache-Control', 'no-cache')
+        res.setHeader(
+          'Vercel-CDN-Cache-Control',
+          'public, s-maxage=' + seconds + ', stale-if-error=86400',
+        )
+      }
+      // Send the cover as soon as it is encoded. A proxy needn't wait for
+      // all the historical scenes to be painted before seeing image data.
+      let sent = 0
+      const { bytes, until } = await image(request, (frames) => {
+        if (req.method === 'HEAD' || res.destroyed || (sent && frames.length - sent < 32768)) return
+        if (!sent) headers(lifetime)
+        res.write(frames.subarray(sent))
+        sent = frames.length
+      })
+      if (!sent) {
+        headers(Math.max(1, Math.ceil((until - Date.now()) / 1000)))
+        res.setHeader('Content-Length', bytes.length)
+      }
+      res.end(req.method === 'HEAD' ? undefined : sent ? bytes.subarray(sent) : bytes)
     } catch (error) {
+      if (res.headersSent) return res.destroy()
       res.statusCode = error instanceof LookupError ? error.status : 502
       res.end()
     }

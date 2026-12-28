@@ -17,6 +17,7 @@ declare module 'gifenc' {
       },
     ): void
     finish(): void
+    bytesView(): Uint8Array
     bytes(): Uint8Array<ArrayBuffer>
   }
 }

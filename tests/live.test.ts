@@ -18,10 +18,17 @@ async function request(url: string, method = 'GET', handler = endpoint) {
   req.method = method
   req.url = url
   const res = new ServerResponse(req)
+  const write = vi.spyOn(res, 'write').mockReturnValue(true)
   const end = vi.spyOn(res, 'end').mockReturnValue(res)
   await handler(req, res)
   req.destroy()
-  return { res, bytes: end.mock.calls[0]?.[0] as Buffer | undefined }
+  const tail = end.mock.calls[0]?.[0] as Buffer | undefined
+  const chunks = write.mock.calls.map(([bytes]) => bytes as Uint8Array)
+  return {
+    res,
+    streamed: chunks.length > 0,
+    bytes: chunks.length ? Buffer.concat([...chunks, tail!]) : tail,
+  }
 }
 
 function graph(count: number) {
@@ -105,7 +112,12 @@ it('serves a real looping GIF by default, isolating variants and retrying failed
   expect(failed.res.statusCode).toBe(404)
   expect(failed.res.getHeader('Cache-Control')).toBe('no-store')
   expect(failed.bytes).toBeUndefined()
-  const { res, bytes } = await request(url, 'GET', handler)
+  const { res, bytes, streamed } = await request(url, 'GET', handler)
+  expect(streamed).toBe(true)
+  const cached = await request(url, 'GET', handler)
+  expect(cached.streamed).toBe(false)
+  expect(cached.bytes?.equals(bytes!)).toBe(true)
+  expect(bytes?.at(-1)).toBe(0x3b)
   expect(res.getHeader('Content-Type')).toBe('image/gif')
   expect(bytes?.subarray(0, 6).toString()).toBe('GIF89a')
   expect(bytes?.includes('NETSCAPE2.0')).toBe(true)

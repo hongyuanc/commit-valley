@@ -58,7 +58,8 @@ export function routes(land: Terrain, seed: number, year: Pick<Stats, 'active'>)
         street(lane, below, [hx - 13, hy + 17], seat)
         street(lane, west.from, [a - 24, b + 8], [a - 53, b - 2], [a - 67, b - 12], [31, b])
         street(lane, east.to, [c + 25, d - 14], [c + 48, d - 16], [c + 67, d - 2], [530, d])
-        if (year.active > 38) street(3, [c + 25, d - 14], [c + 35, d + 4], [c + 51, d + 18])
+        // Lay out the eastern spur before the first houses settle around it.
+        street(3, [c + 25, d - 14], [c + 35, d + 4], [c + 51, d + 18])
         break
       }
       case 'lake': {

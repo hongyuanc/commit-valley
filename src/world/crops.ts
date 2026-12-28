@@ -24,7 +24,8 @@ export function farms(
   const count = crops.length
   const capacity =
     land.kind === 'islands' || land.kind === 'town' ? 2 : land.kind === 'forest' ? 3 : 4
-  const barn = props.find((p) => p.kind === 'barn')?.at
+  const mill = props.find((p) => p.kind === 'mill')?.at ?? props.find((p) => p.kind === 'barn')?.at
+  const home = props.find((p) => p.kind === 'cottage')?.at
 
   function free(x: number, y: number) {
     return dry(land, x, y, 3) && grid[y * WIDTH + x] > 1 && !reserved(land, x, y, 2)
@@ -57,13 +58,18 @@ export function farms(
     let best: Field | undefined,
       score = -Infinity
     const crop = crops[i]
+    // Wheat belongs to the mill, kitchen beds to the cottage. Later
+    // fields extend the harvest instead of scattering over the map.
+    const anchor = crop === 'greens' ? home : (fields[0]?.at ?? mill)
     const aim = i === 0 && scores.active >= 40 ? 15 : rng.int(10, 13)
     for (const { x, y } of plots) {
       if (!fits(x, y, 7)) continue
       let r = 7
       while (r < aim && fits(x, y, r + 1)) r++
-      const near = barn ? Math.abs(x - barn[0]) + Math.abs(y - barn[1]) : 0
-      const cost = r * 10 - Math.abs(y - 185) * 0.34 - Math.min(near, 220) * 0.08 + rng.next() * 16
+      const near = anchor ? Math.hypot(x - anchor[0], (y - anchor[1]) * 1.6) : 0
+      const behindMill = i === 0 && mill && y < mill[1] ? 22 : 0
+      const cost =
+        r * 6 - behindMill - Math.abs(y - 185) * 0.2 - Math.min(near, 240) * 0.68 + rng.next() * 8
       if (cost > score) {
         score = cost
         best = { at: [x, y], size: r, crop }

@@ -35,6 +35,13 @@ it.each(examples)(
       expect(frame.progress.scores.growth).toBe(moment.growth)
       expect(frame.progress.stage.level).toBe(moment.level)
       expect(frame.identity).toEqual(world.identity)
+      if (moment.level >= 4) {
+        for (const { kind, at } of frame.sites.slice(1)) {
+          if (!['mill', 'market', 'fountain', 'cottage', 'tower', 'hall', 'forge'].includes(kind))
+            continue
+          expect(world.sites.find((site) => site.kind === kind)?.at, id + ' ' + kind).toEqual(at)
+        }
+      }
       if (moment.highlight) {
         if (moment.highlight !== 'scaffold') expect(moment.rewards).toContain(moment.highlight)
         expect(place(frame, moment.highlight), moment.date + ' ' + moment.highlight).toBeDefined()
@@ -49,6 +56,17 @@ it.each(examples)(
     expect(clock.at(FPS * LOOP - 1)).toBe(moments.length - 1)
   },
 )
+
+it('keeps the small houses on the same lane when Every Friday opens its harbor', () => {
+  const { data } = sample('weekly')
+  const world = generate(data, data.history)
+  const houses = evolution(world)
+    .filter((m) => m.level >= 4)
+    .map((m) => atMoment(world, m).neighbors.filter((n) => n.kind === 'house'))
+  expect(houses.length).toBeGreaterThan(1)
+  expect(houses[0].length).toBeGreaterThan(0)
+  for (const lane of houses.slice(1)) expect(lane).toEqual(houses[0])
+})
 
 it('shows the scaffold while both castle requirements are within reach', () => {
   const world = generate(fixture('steady'))

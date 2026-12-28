@@ -37,7 +37,14 @@ export interface Prop {
   reward?: Reward
 }
 
+export interface Neighbor {
+  at: Point
+  origin: Point
+  kind: 'house' | 'stall' | 'hay' | 'timber'
+}
+
 interface Landscape {
+  neighbors: Neighbor[]
   /** The calendar fingerprint changes daily. The region stays with the handle. */
   seed: number
   region: number

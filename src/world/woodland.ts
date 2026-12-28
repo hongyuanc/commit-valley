@@ -1,13 +1,14 @@
 import { frames, type Sprite } from '../art/atlas'
 import { bank, onLand, reserved } from './land'
 import { WIDTH, type Point, type World } from './model'
+import { neighbors } from './neighbors'
 import { random } from './random'
 
 const evergreens = ['pine', 'spruce', 'fir', 'fir', 'oak'] as const
 const deciduous = ['oak', 'sapling', 'poplar', 'apple', 'ancient'] as const
 
 /** Plant from the ridge out. Protect entrances and keep open space along the paths. */
-export function populate(world: Omit<World, 'flock'>, routes: Float32Array): World {
+export function populate(world: Omit<World, 'flock' | 'neighbors'>, routes: Float32Array): World {
   const { region, land, fields } = world
   const rng = random(region + 24)
   const props = world.props.slice()
@@ -15,13 +16,14 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
   const forest = land.kind === 'forest' && !land.young
 
   // Reserve pasture before planting. Dense forests shouldn't hide a reward.
-  const flock = world.progress.earned.sheep
-    ? grazingSpots(land, fields, props, routes, region, world.progress.scores.weeks >= 6 ? 5 : 3)
-    : []
+  const yards = neighbors(world, routes)
+  const flock = world.progress.earned.sheep ? grazingSpots(world, routes, yards) : []
 
   function plant(kind: Sprite, x: number, y: number, orchard = false) {
     const [, , w, h] = frames[kind]
     if (flock.some(([u, v]) => Math.abs(u - x) < w / 2 + 7 && y >= v - 6 && y - h < v + 3)) return
+    if (yards.some(({ at: [u, v] }) => Math.abs(x - u) < w / 2 + 10 && y >= v - 9 && y - h < v + 3))
+      return
     const margin = h <= 14 ? 2 : 4
     if (reserved(land, x, y, Math.round(w / 3)) || x - w / 2 < 0 || x + w / 2 >= WIDTH) return
     if (land.fire) {
@@ -140,20 +142,19 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
       y,
     )
   }
-  return { ...world, props, flock }
+  return { ...world, props, flock, neighbors: yards }
 }
 
 /** Keep the sheep in visible clearings, away from paths and the crops. */
 function grazingSpots(
-  land: World['land'],
-  fields: World['fields'],
-  props: World['props'],
+  { land, fields, props, region, progress }: Omit<World, 'flock' | 'neighbors'>,
   routes: Float32Array,
-  region: number,
-  limit: number,
+  yards: World['neighbors'],
 ) {
+  const limit = progress.scores.weeks >= 6 ? 5 : 3
   const rng = random(region + 457)
   const flock: Point[] = []
+  const green = props.filter(({ kind }) => kind === 'market' || kind === 'fountain')
   for (let i = 0; i < 720 && flock.length < limit; i++) {
     const x = land.young === 2 ? rng.int(141, 405) : rng.int(45, 515)
     const y = rng.int(124, 228)
@@ -162,6 +163,23 @@ function grazingSpots(
     if (!onLand(land, x, y, 6) || bank(land, x, y) < 9 || routes[y * WIDTH + x] < 5) continue
     if (
       fields.some(({ at: [u, v], size }) => Math.abs(x - u) + 2 * Math.abs(y - v) < 2 * size + 11)
+    )
+      continue
+    // Graze together when there is room. Leave the paved market to
+    // foot traffic and use a second clearing only on narrow headlands.
+    if (
+      yards.some(
+        ({ at: [u, v], kind }) =>
+          Math.abs(u - x) < 17 && y >= v - (kind === 'house' ? 32 : 23) && y <= v + 7,
+      )
+    )
+      continue
+    if (green.some(({ at: [u, v] }) => Math.hypot(x - u, 2 * (y - v)) < 49)) continue
+    if (
+      !land.fire &&
+      flock.length &&
+      i < 620 &&
+      flock.every(([u, v]) => Math.hypot(x - u, 2 * (y - v)) > 54)
     )
       continue
     if (flock.some(([u, v]) => Math.hypot(x - u, 2 * (y - v)) < 20)) continue

@@ -118,10 +118,26 @@ it('takes the last few steps to a real road without rerouting walkers or crossin
 
 it('finds a side approach when a field and the cliff pinch the front of the hall', () => {
   const world = valley('steady', 'valley-test-48')
-  const plots = plotsFor(world)
-  const hall = plots.find((lot) => lot.prop.kind === 'hall')!
+  // Reproduce the narrow west bank from version 8 even when the new
+  // survey chooses another address for the guild hall.
+  const building = { ...world.sites.find((s) => s.kind === 'hall')!, at: [52, 161] as const }
+  world.sites = [building]
+  world.props = [building, { kind: 'apple', at: [25, 148] }, { kind: 'poplar', at: [32, 143] }]
+  world.fields = [{ at: [76, 176], size: 15, crop: 'wheat' }]
+  world.paths = [
+    {
+      width: 3,
+      points: [
+        [45, 153],
+        [117, 152],
+      ],
+    },
+  ]
+  world.neighbors = []
+  const [hall] = plotsFor(world)
   const grid = roads(world)
-  const open = clearance(world, plots)
+  const open = clearance(world, [hall])
+  expect(open(...hall.landing)).toBe(true)
   const path = approach(world, hall, grid, open)
   expect(path.length).toBeGreaterThan(0)
   expect(path[0]).not.toEqual(hall.landing)

@@ -48,6 +48,22 @@ export function shelf({ at: [x, y], radius: r }: Islet, seed: number, u: number)
   return { z, height }
 }
 
+function approachBank(land: Terrain, west: boolean, small: boolean) {
+  const chain = land.kind === 'islands' && !land.young
+  const x = chain ? (west ? 155 : 405) : west ? 56 : 504
+  const inv = (west ? 1 : -1) * (chain ? -1 : 1)
+  const bank = quay(land, x + inv * (chain ? 84 : small ? 76 : 89))
+  return { chain, x, inv, bank }
+}
+
+// Protect the future bridgeheads during the survey. A bigger harbor
+// shouldn't evict an established house when the next island appears.
+export function futureLandings(land: Terrain) {
+  const banks = [true, false].map((west) => approachBank(land, west, false).bank)
+  if (!land.crossings.length) banks.push(approachBank(land, land.seat[0] > 280, true).bank)
+  return banks
+}
+
 /** Additional shelves in the foreground have their own vertical profiles.
  * Place the harbor opposite the highest point, then extend the other bank. */
 export function islets(land: Terrain, progress: Progress, region: number): Islet[] {
@@ -55,14 +71,10 @@ export function islets(land: Terrain, progress: Progress, region: number): Islet
   if (!earned.harbor && (!earned.bridge || land.crossings.length)) return []
   const left = land.seat[0] > 280
   function attach(west: boolean, purpose: Islet['purpose']): Islet {
-    const chain = land.kind === 'islands' && !land.young
     const small = purpose === 'grove'
+    const { chain, x, inv, bank } = approachBank(land, west, small)
     const radius = small ? 32 : 49
-    const x = chain ? (west ? 155 : 405) : west ? 56 : 504
     const y = chain ? 247 : small ? 234 : 245
-    const inv = (west ? 1 : -1) * (chain ? -1 : 1)
-    const u = x + inv * (chain ? 84 : small ? 76 : 89)
-    const bank = quay(land, u)
     const at: Point = [x, y + Math.round(3 * grain(x, y, region))]
     const edge: Point = [x + inv * Math.round(radius * (small ? 0.43 : 0.52)), at[1] - 2]
     const bridge: Crossing = {

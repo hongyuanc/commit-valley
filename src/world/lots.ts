@@ -57,10 +57,57 @@ function silhouette(kind: Sprite) {
 
 const natural = new Set<Sprite>(['blossom', 'oak', 'ancient', 'spruce', 'apple'])
 
+// Choose an address relative to the places already on this street.
+// Distances here are in ground space, so a courtyard can wrap a corner.
+function neighborhood(kind: Sprite, land: Terrain, settled: Map<Sprite, Point>, seed: number) {
+  const [hx, hy] = land.seat
+  const market = settled.get('market')
+  const mill = settled.get('mill')
+  const cottage = settled.get('cottage')
+  const east = land.kind !== 'river' && (land.kind === 'mountain' || (seed & 1) === 1)
+  const near = (at: Point | undefined, reach: number, weight: number) => (x: number, y: number) =>
+    at ? Math.min(240, Math.abs(Math.hypot(x - at[0], (y - at[1]) * 1.7) - reach)) * weight : 0
+  switch (kind) {
+    case 'market': {
+      if (land.kind === 'lake' && !land.young && land.pool) {
+        const {
+          at: [x, y],
+          ry,
+        } = land.pool
+        return near([x, y + ry + 24], 22, 1)
+      }
+      const x = land.young || land.river ? 329 : hx < 250 ? hx + 90 : hx - 36
+      return near([x, Math.max(159, hy + 43)], 18, 1.15)
+    }
+    case 'fountain':
+      return near(market, 34, 2.5)
+    case 'cottage':
+      return near(market, land.square ? 75 : 56, 0.83)
+    case 'mill':
+      return near([east ? 464 : 96, 139], 30, 0.75)
+    case 'barn':
+      return near(mill, 58, 0.95)
+    case 'forge':
+      return near([east ? 110 : 450, 145], 58, 0.42)
+    case 'hall':
+      return near(settled.get('forge'), 59, 0.85)
+    case 'bakery':
+      return near(market, 61, 0.65)
+    case 'cabin':
+    case 'gables':
+    case 'homestead':
+    case 'thatch':
+      return near(cottage, 43, 0.8)
+    default:
+      return () => 0
+  }
+}
+
 /** Favor an open view of the door, roads between houses, and broad
  * horizontal separation for tall buildings. */
 export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[]) {
   const lots = survey(land, paths, seed)
+  const settled = new Map(fixed.map(({ kind, at }) => [kind, at]))
   const skyline = fixed.map(({ kind, at: [x, y] }) => {
     const [w, h] = silhouette(kind)
     return { x, y, w, h }
@@ -70,6 +117,7 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
     const [w, h] = silhouette(kind)
     const base = Math.round(w * 0.28)
     const tree = natural.has(kind)
+    const address = neighborhood(kind, land, settled, seed)
     let best: Lot | undefined,
       score = Infinity
     for (const lot of lots) {
@@ -125,7 +173,8 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
         if (gap < 30) cost += (30 - gap) * 70
       }
       if (nearest < 32 * 32) cost += (32 - Math.sqrt(nearest)) * 75
-      cost -= Math.min(78, Math.sqrt(nearest)) * 0.9
+      cost -= Math.min(tree ? 72 : 54, Math.sqrt(nearest)) * 0.65
+      cost += address(x, y)
       cost += Math.abs(distance - (tree ? 23 : 13)) * (tree ? 0.45 : 1)
       if (!tree && road[1] < y) cost += 9
       // The former seat of the region should still have its own skyline
@@ -133,9 +182,11 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
       if (!land.young && kind === regional[land.kind])
         cost += Math.max(0, 132 - Math.abs(x - land.seat[0])) * 2.4
       if (h > 45) cost += Math.max(0, y - 151) * 0.78
+      if (!tree) {
+        cost += Math.max(0, 104 - y) * 2
+        cost += Math.max(0, 20 + w / 2 - Math.min(x, WIDTH - x)) * 2
+      }
       if (kind === 'mill') cost += Math.max(0, 125 - Math.abs(x - 280)) * 0.48
-      if (kind === 'fountain' || kind === 'well') cost += Math.abs(x - 280) * 0.17
-      if (kind === 'market' && land.square) cost += Math.abs(x - land.square[0]) * 0.45
       if (
         cost < score &&
         supported(land, kind, x, y) &&
@@ -148,6 +199,7 @@ export function parcels(land: Terrain, paths: Path[], seed: number, fixed: Prop[
     if (!best) throw new Error('No dry land for ' + kind)
     const { x, y, road } = best
     skyline.push({ x, y, w, h })
+    settled.set(kind, [x, y])
     if (!vacant && !tree && best.distance > 8 && best.distance < 46) {
       const lane: Path = { width: 3, points: [[x, y], road] }
       let clear = true

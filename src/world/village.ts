@@ -1,8 +1,9 @@
 import { frames, type Sprite } from '../art/atlas'
 import type { Chapter } from '../data/calendar'
 import type { Progress } from './progression'
-import { approaches } from './islets'
+import { approaches, futureLandings } from './islets'
 import { landmarks, regional } from './landmarks'
+import { hash } from './random'
 import { parcels } from './lots'
 import type { Point, Prop, World } from './model'
 import { millDoor, routes } from './routes'
@@ -32,41 +33,38 @@ export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: nu
   const skyline = sites
     .filter(Boolean)
     .map((s, i): Prop => (i ? s : { ...s, kind: land.young ? 'observatory' : 'keep' }))
-  const plots = parcels(land, paths, seed, [...skyline, ...ridges])
-  // Survey before placing filler houses or trees. Keep room for the
-  // regional landmark to move off the hill when the castle is built,
-  // and for the blacksmith to expand into the larger forge.
-  const civic = land.young ? undefined : regional[land.kind]
+  // Survey along the permanent streets. Adding a side lane, paving it
+  // or opening a harbor cannot change an existing building's address.
+  const survey = { ...land, landings: futureLandings(land) }
+  const plots = parcels(survey, routes(land, seed, { active: 0 }), seed, [...skyline, ...ridges])
+  const waiting = choices
+    .map(({ kind }, rank) => ({ kind: kind === 'smithy' ? ('forge' as const) : kind, rank }))
+    .filter(({ rank }) => !sites[rank])
+
+  // Lay out the market and mill first, then the guild quarter. Leave
+  // space for upgrades even if another trade arrives first this year.
   const plan: (Sprite | undefined)[] = [
-    'cottage',
     'market',
     'fountain',
-    'forge',
-    civic,
+    'cottage',
     'mill',
-    'tower',
+    'forge',
     'hall',
+    'tower',
+    regional[land.kind],
     'observatory',
-    'worldTree',
   ]
-  const waiting = choices.map(({ kind }, rank) => ({ kind, rank })).filter((s) => !sites[s.rank])
-  if (civic && sites[0].kind === civic) waiting.push({ kind: civic, rank: -1 })
-  const remaining = waiting
-    .map(({ kind, rank }) => {
-      const footprint = kind === 'smithy' ? 'forge' : kind
-      const index = plan.indexOf(footprint)
-      return { kind: footprint, rank, order: index === -1 ? plan.length : index }
-    })
-    .sort(
-      (a, b) =>
-        a.order - b.order ||
-        frames[b.kind][3] - frames[a.kind][3] ||
-        frames[b.kind][2] - frames[a.kind][2],
-    )
-  for (const { kind, rank, order } of remaining) {
-    const at = plots.place(kind, order === plan.length ? rank + 20 : order, rank < 0)
-    if (rank >= 0) assign(rank, at)
+  for (const [order, kind] of plan.entries()) {
+    if (!kind || (land.square && (kind === 'market' || kind === 'fountain'))) continue
+    const index = waiting.findIndex((entry) => entry.kind === kind)
+    if (index < 0 && land.young) continue
+    const at = plots.place(kind, order, index < 0)
+    if (index >= 0) assign(waiting.splice(index, 1)[0].rank, at)
   }
+  waiting.sort(
+    (a, b) => frames[b.kind][3] - frames[a.kind][3] || frames[b.kind][2] - frames[a.kind][2],
+  )
+  for (const { kind, rank } of waiting) assign(rank, plots.place(kind, hash(kind)))
   return {
     fields: undefined,
     sites,

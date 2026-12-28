@@ -47,13 +47,13 @@ export function measure(theme: Theme = 'meadow') {
     [theme === 'meadow' ? 'meadow' : 'village', village],
     ['landmarks', capitals],
     ['rewards', rewards],
-    ['flight', {}],
+    ['dragons', {}],
   ] as const) {
     const sheet = PNG.sync.read(
       readFileSync(new URL('../src/art/' + folder + file + '.png', import.meta.url)),
     )
-    if (file === 'flight' && (sheet.width !== 136 || sheet.height !== 37))
-      throw new Error('Expected four 34 × 37 poses')
+    if (file === 'dragons' && (sheet.width !== 816 || sheet.height !== 222))
+      throw new Error('Expected three dragon strips of eight poses each')
     for (let i = 3; i < sheet.data.length; i += 4) {
       const alpha = sheet.data[i]
       if (alpha !== 0 && alpha !== 255)

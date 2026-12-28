@@ -69,7 +69,7 @@ export async function film(
     }
   }
   const [sky] = await Promise.all([
-    skyFor(scene.world.theme),
+    skyFor(scene.world.theme, 'sky', scene.world.personal?.light, scene.rightSun),
     ...(style === 'world'
       ? []
       : [
@@ -99,7 +99,9 @@ export async function film(
     }
     const age = moments.length > 1 ? frame - track.stops[moments.length - 1] : -Infinity
     current.draw(tile, frame / FPS, 'world', age)
+    if (skyY) p.drawImage(sky, 0, 0, width, 1, 0, 0, width, skyY)
     p.drawImage(sky, 0, skyY)
+    if (style === 'evolution') p.drawImage(sky, 0, 359, width, 1, 0, height - skyY, width, skyY)
     p.drawImage(tile.canvas, (width - WIDTH) / 2, origin + lift(age))
     if (style === 'world') return
     if (painted !== step) {

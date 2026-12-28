@@ -1,156 +1,60 @@
-import type { Theme } from '../world/themes'
-import { box, type Pen } from '../render/pixels'
+import type { Pen } from '../render/pixels'
+import type { World } from '../world/model'
 
-/** The same trim appears on the statistics card and the Evolution timeline. */
-export const mounts = {
-  meadow: {
-    deep: '#173444',
-    panel: '#235453',
-    light: '#fff7d4',
-    accent: '#fbca5c',
-    shadow: '#b05d2b',
-    half: '#ef9032',
-    off: '#5c8782',
-    caption: '#e4f5d8',
-    ink: '#203543',
-    paper: '#fff3ce',
-    label: '#455653',
-    divider: '#e6cd91',
-    line: '#fffced',
-    track: '#a58057',
-    fill: '#34745f',
-    glint: '#76bf64',
-    counter: '#235453',
-  },
-  sakura: {
-    deep: '#431f37',
-    panel: '#782f4a',
-    light: '#ffefdb',
-    accent: '#ffce85',
-    shadow: '#bd594e',
-    half: '#fc8189',
-    off: '#ac626d',
-    caption: '#ffdfc9',
-    ink: '#48223b',
-    paper: '#fff2dd',
-    label: '#704052',
-    divider: '#edb6a2',
-    line: '#fffdf5',
-    track: '#c99181',
-    fill: '#b43f60',
-    glint: '#ff858c',
-    counter: '#792943',
-  },
-  neon: {
-    deep: '#100f29',
-    panel: '#282247',
-    light: '#edfcff',
-    accent: '#50f7f9',
-    shadow: '#356bc6',
-    half: '#24b3e9',
-    off: '#655899',
-    caption: '#e5dffa',
-    ink: '#fff3ff',
-    paper: '#251e42',
-    label: '#d6cdfd',
-    divider: '#594978',
-    line: '#3b3360',
-    track: '#514370',
-    fill: '#d8369a',
-    glint: '#ff8ee3',
-    counter: '#6df5ff',
-  },
+const mounts = {
+  meadow: { ink: '#123448', muted: '#365564', paper: '#f1faf9' },
+  sakura: { ink: '#341528', muted: '#73384b', paper: '#fff4ea' },
+  neon: { ink: '#fcfaff', muted: '#dad1ff', paper: '#1a123e' },
 }
 
-export function jewel(p: Pen, theme: Theme, x: number, y: number, on = true) {
-  const { deep, accent, off, light, half } = mounts[theme]
-  const top = on ? accent : off
-  const base = on ? half : off
-  if (theme === 'neon') {
-    // Diagonally cut status lights.
-    for (let i = -4; i <= 4; i++) {
-      const start = x - 4 - Math.round(i / 3)
-      box(p, start, y + i, 9, 1, deep)
-      if (Math.abs(i) < 4) box(p, start + 1, y + i, 7, 1, i > 0 ? base : top)
-    }
-  } else if (theme === 'sakura') {
-    // Five petals with a single lit center.
-    for (const [i, j] of [
-      [0, -3],
-      [3, -1],
-      [-3, -1],
-      [2, 2],
-      [-2, 2],
-    ]) {
-      box(p, x + i - 1, y + j - 2, 3, 5, deep)
-      box(p, x + i - 2, y + j - 1, 5, 3, deep)
-    }
-    for (const [i, j] of [
-      [0, -3],
-      [3, -1],
-      [-3, -1],
-      [2, 2],
-      [-2, 2],
-    ]) {
-      const color = j > 0 ? base : top
-      box(p, x + i - 1, y + j - 1, 3, 3, color)
-    }
-    box(p, x - 1, y - 1, 3, 3, base)
-  } else {
-    for (let i = -4; i <= 4; i++) {
-      const r = 4 - Math.abs(i)
-      box(p, x - r, y + i, 2 * r + 1, 1, deep)
-      if (r) box(p, x - r + 1, y + i, 2 * r - 1, 1, i > 0 ? base : top)
-    }
+/** Keep the sky intact. A little haze lifts the replay captions off the skyline. */
+export function lettering(p: Pen, world: World, style: 'evolution' | 'card') {
+  const light = world.personal?.light
+  const colors = mounts[light === 'night' ? 'neon' : light === 'sunset' ? 'sakura' : world.theme]
+  if (style === 'evolution') {
+    const haze = p.createLinearGradient(0, 384, 0, 340)
+    haze.addColorStop(0, colors.paper + 'dc')
+    // Clouds cross the captions during the landing, even after dark.
+    if (light === 'night' || light === 'sunset') haze.addColorStop(0.65, colors.paper + 'a0')
+    haze.addColorStop(1, colors.paper + '00')
+    p.fillStyle = haze
+    p.fillRect(0, 340, 640, 44)
   }
-  if (on) box(p, x - 1, theme === 'sakura' ? y - 1 : y - 2, 2, 2, light)
+  return colors
 }
 
-export function rule(p: Pen, theme: Theme, y: number) {
-  const { deep, shadow, accent } = mounts[theme]
-  box(p, 6, y, 628, 5, deep)
-  box(p, 6, y + 1, 628, 3, shadow)
-  box(p, 6, y + 1, 628, 2, accent)
-  if (theme === 'neon') {
-    for (const edge of [20, 580]) {
-      for (let i = 0; i < 5; i++) {
-        box(p, edge + 8 * i, y + 1, 4, 3, deep)
-        box(p, edge + 8 * i + 1, y + 1, 2, 2, '#fd6ebb')
-      }
-    }
-  }
-}
+/*! @license MarkGithubIcon, 24px, @primer/octicons-react
+ * MIT License
+ *
+ * Copyright (c) 2026 GitHub Inc.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+// Use the vector outline directly so canvas exports don't depend on the app DOM.
+const mark =
+  'M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943'
 
-export function binding(p: Pen, theme: Theme) {
-  const w = 640,
-    h = 480
-  const { deep, shadow, accent, light } = mounts[theme]
-  const band =
-    theme === 'neon'
-      ? [deep, deep, shadow, accent, deep, shadow, deep]
-      : [deep, deep, shadow, accent, light, shadow, deep]
-  for (let i = 0; i < 4; i++) {
-    p.save()
-    p.translate(i % 2 ? w : 0, i >= 2 ? h : 0)
-    p.scale(i % 2 ? -1 : 1, i >= 2 ? -1 : 1)
-    for (const [j, c] of band.entries()) {
-      box(p, j, j, 1, h / 2, c)
-      box(p, j, j, w / 2, 1, c)
-    }
-    if (theme === 'neon') {
-      for (let j = 0; j < 17; j++) box(p, 0, j, 17 - j, 1, deep)
-      for (let j = 0; j < 8; j++) box(p, 3 + j, 10 - j, 2, 2, '#ff65bb')
-      box(p, 16, 3, 20, 1, '#ff65bb')
-      box(p, 3, 16, 1, 20, '#ff65bb')
-    } else {
-      box(p, 2, 2, 11, 11, deep)
-      box(p, 3, 3, 9, 9, shadow)
-      box(p, 3, 3, 9, 2, light)
-      box(p, 3, 3, 2, 9, accent)
-      jewel(p, theme, 8, 8)
-      box(p, 13, 6, 5, 3, deep)
-      box(p, 6, 13, 3, 5, deep)
-    }
-    p.restore()
-  }
+export function github(p: Pen, x: number, y: number, size: number, ink: string) {
+  p.save()
+  p.translate(x, y)
+  p.scale(size / 24, size / 24)
+  p.fillStyle = ink
+  p.fill(new Path2D(mark))
+  p.restore()
 }

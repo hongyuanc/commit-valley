@@ -73,8 +73,9 @@ it.each(examples)('shares the actual story from $name with every style and theme
 it('keeps the picture independent of the private setup link', () => {
   const world = generate(fixture('busy'))
   const story = profile(world, 'github', '')
-  expect(story.caption).toContain(world.progress.scores.active + ' active days on GitHub')
-  expect(story.caption).toContain('My airship took flight on Sep 8, 2025.')
+  expect(story.caption).toContain('A 60-day streak built the cathedral on the hill.')
+  const custom = generate({ ...fixture('busy'), personal: { focal: 'belfry' } })
+  expect(milestone(custom)).toContain('My airship took flight on Sep 8, 2025.')
   expect(embed('gif', 'world', true, 'meadow', story).markdown).toMatch(/^<picture>/)
   expect(embed('gif', 'world', false, 'meadow', story).markdown).toMatch(/^!\[/)
 })

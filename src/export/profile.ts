@@ -1,3 +1,4 @@
+import { skylinePlan } from '../world/skyline'
 import type { WorldSelection } from '../data/books'
 import { countLabel, fullDate } from '../ui/landmarks'
 import { rewardName, title } from '../ui/naming'
@@ -53,8 +54,16 @@ export function milestone(world: World) {
       title('tent', theme).toLowerCase() +
       ', a ' +
       hearth +
-      ' and a cat by the pond.'
+      ' and a ' +
+      (world.personal?.companion ?? 'cat') +
+      ' by the pond.'
     )
+  }
+  if (skylinePlan(world)?.choice === 'cathedral') {
+    return `My GitHub contributions grew ${name}. A 60-day streak built the cathedral on the hill.`
+  }
+  if (world.wonders.some((w) => w.id === 'hollow') && reward !== 'ancient') {
+    return `My GitHub contributions grew ${name}. The caves lit up after my third return from a break of two weeks or more.`
   }
   const feature = rewardName(reward, theme).toLowerCase()
   const date = fullDate(earned[reward]!)

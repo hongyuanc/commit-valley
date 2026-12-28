@@ -35,7 +35,7 @@ export function details(style: Style, format: Format) {
       size: '1280 × 960',
       info:
         (format === 'gif' ? 'A 12-second loop' : 'A still portrait') +
-        ' with your crest, statistics and next goal.',
+        ' with your crest, founding date and GitHub activity.',
     }
   return {
     label,

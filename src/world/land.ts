@@ -19,16 +19,6 @@ export function bank({ pool, river }: Terrain, x: number, y: number) {
   return 100
 }
 
-// Trace the vertical cascade to open water, leaving room for the foam
-// along the irregular north shore. Coordinates are in unreflected space.
-export function springDrop(land: Terrain) {
-  if (!land.pool || land.kind !== 'lake' || land.young) return 0
-  const [x, y] = land.peaks[0]
-  let v = y
-  while (v < land.pool.at[1] && bank(land, x, v) > -8) v++
-  return v - y
-}
-
 /** Leave room for the stairs, dock, town square and bridgeheads. */
 export function reserved(land: Terrain, x: number, y: number, pad = 0) {
   if (land.landings?.some(([u, v]) => Math.abs(x - u) < 13 + pad && Math.abs(y - v) < 9 + pad))

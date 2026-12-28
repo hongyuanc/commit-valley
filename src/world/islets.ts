@@ -1,5 +1,5 @@
 import { frames } from '../art/atlas'
-import { dry } from './land'
+import { bank, dry } from './land'
 import { sampleRoute } from './roads'
 import type { Path, Point, World } from './model'
 import type { Progress } from './progression'
@@ -37,7 +37,12 @@ export function outpostDoor({ at: [x, y], landing }: Islet): Point {
   return [x + Math.sign(x - landing[0]) * 8, y + 1]
 }
 
-export type Shelf = Islet | SkyIsland
+interface SpringIsland {
+  purpose: 'spring'
+  at: Point
+  radius: number
+}
+export type Shelf = Islet | SkyIsland | SpringIsland
 
 /** Height of the grass at each x. The distant shelves taper more steeply
  * to leave open sky between their cliffs and the sails below. */
@@ -52,8 +57,22 @@ export function shelf(island: Shelf, seed: number, u: number) {
     Math.round(d * 0.41 + Math.min(1, d / 9) * (3 + 6 * noise(u / 13, 4, seed))),
   )
   const z = y + Math.round(4 * noise(u / 7, 0, seed) + 2 * noise(u / 3, 19, seed) - 3)
+  if (island.purpose === 'spring') return { z, height: Math.min(height, Math.round(d * 0.31 + 1)) }
   if ('mast' in island) return { z, height: Math.min(height, Math.round(d * 0.49 + 3)) }
   return { z, height }
+}
+
+// Keep open air beneath the fall on both shallow and deep lakes. Its
+// lip follows the island's turf, its last droplets stop halfway to shore.
+export function skySpring(land: Terrain, seed: number) {
+  if (!land.pool || land.kind !== 'lake' || land.young) return
+  const [x, y] = land.peaks[0]
+  const isle: SpringIsland = { purpose: 'spring', at: [x, y - 55], radius: 31 }
+  const { z, height } = shelf(isle, seed, x)
+  const lip = z + height
+  let shore = y
+  while (shore < land.pool.at[1] && bank(land, x, shore) > 0) shore++
+  return { isle, lip, mist: Math.round((lip + shore) / 2) }
 }
 
 function approachBank(land: Terrain, west: boolean, small: boolean) {

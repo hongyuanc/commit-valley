@@ -1,138 +1,107 @@
 import type { World } from '../world/model'
+import { shelf, skySpring } from '../world/islets'
+import { grain } from '../world/random'
+import { prop, slab } from './islets'
 import { box, oval, type Pen } from './pixels'
-import { materials } from './masonry'
 
 const clouds = {
-  neon: ['#311f5a', '#6043ab', '#586ee0', '#62caff', '#9cffff', '#e5feff'],
-  sakura: ['#765481', '#ae75a4', '#d996bc', '#f5bfda', '#ffe2e5', '#fffcef'],
-  meadow: ['#4c6994', '#688bc0', '#91c6e8', '#bce9fa', '#e4faff', '#fffef0'],
+  neon: ['#392a76', '#7058ca', '#58a3f8', '#96ffff', '#e5feff'],
+  sakura: ['#af7aa8', '#da97be', '#ffbfd5', '#ffe2e5', '#fffcef'],
+  meadow: ['#698cc2', '#91c6e8', '#bce9fa', '#e4faff', '#fffef0'],
 }
 
-// The back bank curls above the lower bowl. Small wisps wrap the rim.
-function cloud({ p, theme, sun }: ReturnType<typeof materials>) {
+// A wispy cloud curls around the rock on both sides of the spillway.
+function mistBank(p: Pen, color: string[], x: number, y: number, side: number) {
+  for (const [dx, dy, r] of [
+    [31, 0, 5],
+    [26, -2, 8],
+    [20, 0, 7],
+    [16, 1, 4],
+    [24, 3, 5],
+  ]) {
+    const u = x + side * dx,
+      v = y + dy
+    const h = Math.ceil(r * 0.72)
+    oval(p, u, v, r + 1, h + 1, color[0])
+    oval(p, u, v, r, h, color[1])
+    oval(p, u, v - 1, r, h - 1, color[2])
+    oval(p, u, v - 2, r - 1, h - 2, color[3])
+    oval(p, u - 1, v - h + 1, r - 3, 1, color[4])
+  }
+  for (const [dx, dy, w] of [
+    [27, 1, 13],
+    [18, 4, 15],
+    [16, 5, 7],
+  ]) {
+    box(p, x + side * dx - (side < 0 ? w : 0), y + dy, w, 1, color[3])
+  }
+}
+
+export function cloudSpring(p: Pen, world: World, x: number, y: number) {
+  const { land, theme, region } = world
+  const spring = skySpring(land, region)
+  if (!spring) return
+  const { isle, lip, mist } = spring
+  const top = isle.at[1]
+  const neon = theme === 'neon'
   const color = clouds[theme]
-  const puffs = [
-    [-36, -29, 6],
-    [-28, -33, 9],
-    [-18, -33, 7],
-    [9, -34, 9],
-    [23, -35, 10],
-    [35, -29, 7],
-    [-27, -23, 7],
-    [-17, -24, 10],
-    [0, -26, 10],
-    [17, -25, 9],
-    [28, -23, 6],
-    [-34, -24, 5],
-    [-8, -21, 7],
-    [9, -22, 7],
-  ]
-  for (const [x, y, r] of puffs) oval(p, x, y, r + 1, Math.ceil(r * 0.84) + 1, color[0])
-  for (const [x, y, r] of puffs) {
-    const h = Math.ceil(r * 0.84)
-    oval(p, x, y, r, h, color[1])
-    oval(p, x, y - 1, r, h - 1, color[2])
-    oval(p, x + sun, y - 2, r - 1, h - 2, color[3])
-    oval(p, x + sun * 2, y - 3, r - 2, h - 3, color[4])
-    oval(p, x + sun * 2, y - h + 2, Math.ceil(r / 2), 1, color[5])
-    box(p, x + sun * (r - 2), y - 3, 2, 2, color[5])
-  }
-  for (const side of [-1, 1]) {
-    for (const [x, y, w] of [
-      [32, -28, 10],
-      [22, -24, 16],
-      [13, -21, 10],
-    ]) {
-      box(p, side * x - (side < 0 ? w : 0), y, w, 1, color[4])
-    }
-  }
-}
+  p.translate(-x, -y)
+  slab(p, isle, region, theme)
+  for (const side of [-1, 1]) mistBank(p, color, x, top + 7 + side, side)
 
-export function cloudSpring(p: Pen, world: World, drop: number) {
-  const lift = 9
-  const end = drop + lift
-  p.translate(0, -lift)
-  const art = materials(p, world, false)
-  const { roof, gold, sun } = art
-  cloud(art)
-  for (const [h, r] of [
-    [-32, 22],
-    [-47, 11],
-  ]) {
-    oval(p, 0, h + 3, r, 5, gold[0])
-    oval(p, 0, h + 2, r, 5, gold[2])
-    oval(p, 0, h, r, 5, gold[4])
-    oval(p, 0, h, r - 2, 4, roof[0])
-    oval(p, 0, h, r - 3, 3, '#38cef0')
-    for (const side of [-1, 1]) {
-      box(p, side * (r - 4) - 1, h + 4, 3, 2, gold[5])
-      box(p, side * (r - 6) - 1, h, 3, 1, '#bcfffc')
-    }
-    box(p, -2, h - 9, 5, 10, roof[0])
-    box(p, -1, h - 9, 3, 9, gold[3])
-    box(p, sun, h - 8, 1, 8, gold[5])
-    oval(p, 0, h - 9, 4, 2, gold[0])
-    oval(p, sun, h - 10, 3, 1, gold[4])
+  // A shallow blue pool narrows into a channel at the near edge.
+  oval(p, x + 2, top, 14, 6, neon ? '#6b5ccc' : '#73a641')
+  oval(p, x + 2, top, 13, 5, neon ? '#65b9ff' : '#ffe9a3')
+  oval(p, x + 2, top, 12, 4, '#4be5ef')
+  oval(p, x + 3, top - 1, 9, 3, neon ? '#4d3cdf' : '#1a97c4')
+  prop(p, world, theme === 'sakura' ? 'blossom' : 'oak', x - 16, top + 1)
+  prop(p, world, 'boulder', x + 16, top - 1)
+  prop(p, world, 'shrub', x + 20, top + 3)
+  prop(p, world, 'bush', x - 13, top + 4)
+  for (let i = 0; i < 9; i++) {
+    const u = x + 11 + i
+    const v = top + 4 + Math.floor(grain(i, 2, region) * 3)
+    box(p, u, v, 1, 1, i % 2 ? '#fff6ac' : '#f38381')
   }
 
-  // Each sheet of water curls over the lip and narrows as it falls.
-  const streams = [
-    [-7, -46, -31, 2],
-    [7, -46, -31, 2],
-    [0, -31, end, 4],
-  ]
-  for (const [x, top, bottom, r] of streams) {
-    for (let y = top; y < bottom; y++) {
-      const fall = y - top
-      const width =
-        r + Math.max(0, 3 - Math.abs(fall - 3)) - Number(fall > 10) + Math.max(0, y - bottom + 4)
-      box(p, x - width, y, width * 2 + 1, 1, '#2585cb')
-      box(p, x - width + 1 + sun, y, width + 1, 1, fall < 4 ? '#d4ffff' : '#58e8fa')
-      box(p, x + sun * width, y, 1, 1, '#e4ffff')
-      if (fall % 6 < 4) box(p, x - sun * width, y, 1, 1, '#9effff')
-      if (r > 2 && fall > 4 && fall < 13) {
-        for (const side of [-1, 1]) box(p, x + side * 7, y, 1, 1, '#a0ffff')
-      }
+  // Break the sheet into streamers. The narrowing tails and the moving
+  // droplets share a fade so there is no hard horizontal waterline.
+  const length = mist - lip
+  for (let i = -6; i <= 6; i++) {
+    const u = x + i
+    const { z, height } = shelf(isle, region, u)
+    const edge = z + height
+    const end = mist - Math.abs(i) * 2 - Math.floor(grain(i, 7, region) * 7)
+    p.globalAlpha = 1
+    for (let v = top + 2; v < edge; v++) {
+      const offset = Math.abs(i - Math.round((edge - v) * 0.34))
+      if (offset > 6) continue
+      box(p, u, v, 1, 1, offset === 6 ? '#abffff' : offset > 3 ? '#55dfed' : '#26bdda')
     }
-    oval(p, x, bottom, r + 2, 1, '#ddffff')
+    const stream = ['#32bce3', '#83fcff', '#57def4', '#229ad3', '#5eebfb'][
+      Math.floor(grain(i, 4, region) * 5)
+    ]
+    for (let v = edge; v < end; v++) {
+      const f = (v - edge) / (end - edge)
+      const opacity = Math.min(1, (1 - f) * 1.55)
+      if (f > 0.66 && grain(i, v, region) > opacity) continue
+      p.globalAlpha = Math.round(opacity * 12) / 12
+      box(p, u, v, 1, 1, v < edge + 2 ? '#eeffff' : Math.abs(i) === 6 ? '#beffff' : stream)
+    }
   }
-  oval(p, 0, end + 1, 13, 3, '#1682b8')
-  oval(p, 0, end, 12, 3, '#64f5ef')
-  for (const [x, y, r] of [
-    [-6, 0, 4],
-    [6, -1, 3],
-    [1, 0, 6],
-    [-3, -2, 3],
-  ]) {
-    oval(p, x, end + y, r, 2, '#b7ffff')
-    oval(p, x, end + y - 1, r - 1, 1, '#ffffff')
-  }
+  p.globalAlpha = 1
   return (dest: Pen, t: number) => {
-    dest.translate(0, -lift)
-    for (const [u, top, bottom, r] of streams) {
-      for (let i = 0; i < 12; i++) {
-        const f = (t * (i % 2 ? 1 : 1.5) + i * 0.29) % 1
-        const offset = ((i * 5) % (2 * r - 1)) - r + 1
-        box(
-          dest,
-          u + offset,
-          top + f * (bottom - top - 4),
-          1,
-          (i % 3) + 2,
-          i % 2 ? '#c1ffff' : '#21bdf3',
-        )
-      }
+    dest.translate(-x, -y)
+    for (let i = 0; i < 29; i++) {
+      const f = (t * (i % 2 ? 1 : 1.5) + i * 0.294) % 1
+      const dx = (grain(i, 3, region) - 0.5) * (12 + f * f * 8)
+      const v = lip + f * (length - 3)
+      dest.globalAlpha = Math.round(12 * Math.min(1, (1 - f) * 1.45)) / 12
+      box(dest, x + dx, v, 1, f < 0.62 ? 3 : 1, i % 3 ? '#d6ffff' : '#61e7ff')
     }
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 9; i++) {
-        const f = (i / 9 + t) % 1
-        box(dest, side * f * 10, -57 - 32 * f + 42 * f * f, 2, 2, i % 2 ? '#75eeff' : '#fffde8')
-        box(dest, side * f * 11, end - 5 * Math.sin(f * Math.PI), 2, 2, '#d7ffff')
-        if (i % 2)
-          box(dest, side * (6 + (i % 3)), -19 + f * (end + 15), 1, 3, i % 3 ? '#c1ffff' : '#69e7f9')
-      }
-      const ripple = (t * 1.5) % 1
-      box(dest, side * (9 + ripple * 5) - 2, end + ripple * 4, 5, 1, '#c5ffff')
+    dest.globalAlpha = 1
+    for (let i = 0; i < 3; i++) {
+      box(dest, x - 5 + i * 4 + Math.sin(Math.PI * t + i) * 2, top + i * 2, 3, 1, '#bbffff')
     }
   }
 }

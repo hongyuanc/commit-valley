@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
+import { frames } from '../src/art/atlas'
 import { fixture } from '../src/data/examples'
-import { bank, springDrop } from '../src/world/land'
+import { bank } from '../src/world/land'
+import { shelf, skySpring } from '../src/world/islets'
 import { generate } from '../src/world/generate'
 import { sample } from '../src/data/books'
 import { evolution, atMoment } from '../src/world/evolution'
@@ -76,7 +78,7 @@ it('grounds a single mountain and both wooded shoulders from the first market on
   }
 })
 
-it('keeps one lakeside spring above open water as the village grows', () => {
+it('keeps the sky island in place and dissolves its waterfall halfway to shore', () => {
   const { data } = sample('legacy')
   for (let i = 0; i < 12; i++) {
     const mature = generate({ ...data, login: 'lakeshore-' + i }, data.history)
@@ -84,20 +86,27 @@ it('keeps one lakeside spring above open water as the village grows', () => {
       mature,
       evolution(mature).find((m) => m.level === 3)!,
     )
-    expect(mature.land.kind).toBe('lake')
+    const spring = skySpring(mature.land, mature.region)!
+    expect(spring).toEqual(skySpring(village.land, village.region))
+    const { isle, lip, mist } = spring
+    const x = isle.at[0]
+    const { z, height } = shelf(isle, mature.region, x)
+    expect(lip).toBe(z + height)
     for (const { land, props } of [village, mature]) {
       const ridge = props.filter((p) => p.kind === 'peak' || p.kind === 'crag')
       expect(ridge.map((p) => p.at)).toEqual([mature.land.peaks[0]])
-      const [x, y] = ridge[0].at
-      const drop = springDrop(land)
-      expect(drop).toBeGreaterThan(0)
-      expect(bank(land, x, y + drop)).toBeLessThanOrEqual(-8)
-      expect(
-        props.filter(
-          (p) => p !== ridge[0] && Math.abs(p.at[0] - x) < 9 && p.at[1] >= y && p.at[1] < y + drop,
-        ),
-      ).toEqual([])
+      expect(x).toBe(land.peaks[0][0])
+      for (const prop of props) {
+        if (prop === ridge[0]) continue
+        const [, , w, h] = frames[prop.kind]
+        if (Math.abs(prop.at[0] - x) < 36 + w / 2)
+          expect(prop.at[1] - h).toBeGreaterThanOrEqual(isle.at[1] + 16)
+      }
+      let shore = lip
+      while (shore < land.pool!.at[1] && bank(land, x, shore) > 0) shore++
+      expect(mist).toBeGreaterThan(lip)
+      expect(mist).toBeLessThan(shore)
+      expect(Math.abs(mist - lip - (shore - mist))).toBeLessThanOrEqual(1)
     }
-    expect(springDrop(mature.land)).toEqual(springDrop(village.land))
   }
 })

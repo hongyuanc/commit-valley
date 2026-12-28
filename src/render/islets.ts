@@ -29,7 +29,7 @@ export function slab(p: Pen, isle: Shelf, seed: number, theme: Theme) {
     const edge = z + height
     const depth = Math.min(
       296 - edge,
-      'mast' in isle ? height + 1 : 296,
+      isle.purpose === 'spring' ? height + 2 : 'mast' in isle ? height + 1 : 296,
       Math.floor(3 + height * 0.61 + 12 * noise(u / 6, 1, seed) + 4 * noise(u / 2, 2, seed)),
     )
     if (theme === 'neon') {

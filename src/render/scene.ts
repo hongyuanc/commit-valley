@@ -167,7 +167,7 @@ export function makeScene(world: World) {
   })
   const items = [
     ...world.props.map((prop) => ({
-      depth: prop === backdrop?.prop ? backdrop.depth : prop.at[1],
+      depth: prop.at[1],
       prop,
       lot: bySite.get(prop),
     })),
@@ -175,7 +175,7 @@ export function makeScene(world: World) {
     ...world.neighbors.map((building) => ({ depth: building.at[1], building })),
     ...errands(world, plots).map(({ y, paint }) => ({ depth: y, paint })),
   ]
-  // The mast can cross the northern shore. It passes in front of the falls.
+  // Sort the mast in front of the northern shore.
   if (kind === 'lake' && pool && pool.rx > 70) {
     items.push({
       depth: pool.at[1],

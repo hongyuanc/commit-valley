@@ -1,11 +1,9 @@
 import { frames } from '../art/atlas'
-import { springDrop } from '../world/land'
 import type { World } from '../world/model'
 import { grain } from '../world/random'
 import { sheetFor } from './artwork'
 import { materials } from './masonry'
-import { badge } from './pennants'
-import { box, line, oval, surface, type Pen } from './pixels'
+import { box, oval, surface, type Pen } from './pixels'
 import { cloudSpring } from './spring'
 
 type Art = ReturnType<typeof materials>
@@ -88,86 +86,24 @@ function grotto({ p, theme, sun }: Art, seed: number) {
   }
 }
 
-// The gate grows around the same opening. Its uprights sit in the
-// water's stone rim and the lintel follows the local roof tradition.
-function pass({ p, theme, sun, wall, roof, gold, identity }: Art) {
-  const shrine = theme === 'sakura'
-  const r = shrine ? 3 : 5
-  for (const side of [-1, 1]) {
-    const x = side * 19
-    for (let i = -r; i <= r; i++) {
-      const a = i * sun
-      const tone = Math.abs(i) === r ? 0 : a === r - 1 ? 5 : a >= 0 ? 3 : 1
-      box(p, x + i, -37, 1, 41, wall[tone])
-      if (!shrine)
-        for (let j = -29; j < 0; j += 6) box(p, x + i, j, 1, 1, wall[Math.max(0, tone - 1)])
-    }
-    for (const y of [-34, -26, -2, 2]) {
-      box(p, x - r - 1, y, 2 * r + 3, 3, wall[0])
-      box(p, x - r, y, 2 * r + 1, 1, gold[4])
-      box(p, x - r, y + 1, 2 * r + 1, 1, gold[1])
-    }
-    if (theme === 'neon') box(p, x - 1, -30, 2, 27, roof[4])
-    if (theme === 'meadow') {
-      for (const u of [-5, 0, 5]) box(p, x + u - 1, -43, 3, 6, wall[0])
-      for (const u of [-5, 0, 5]) box(p, x + u - 1, -43, 2, 5, wall[4])
-    }
-  }
-  for (let i = -29; i <= 29; i++) {
-    const d = Math.abs(i)
-    const rise = shrine ? Math.floor(6 * (d / 29) ** 4) : theme === 'neon' ? Math.max(0, d - 23) : 0
-    const y = -38 - rise
-    box(p, i, y, 1, 7, wall[0])
-    box(p, i, y, 1, 1, roof[4])
-    box(p, i, y + 1, 1, 2, roof[1])
-    box(p, i, y + 4, 1, 2, d > 27 ? gold[3] : wall[3])
-    if (d > 24) continue
-    box(p, i, -29, 1, 4, wall[0])
-    box(p, i, -29, 1, 1, wall[4])
-    box(p, i, -28, 1, 2, wall[2])
-    if (!shrine && d < 15) {
-      const h = Math.floor((d * d) / 28)
-      box(p, i, -25, 1, h + 1, wall[0])
-      if (h > 0) box(p, i, -25, 1, h, wall[3])
-    }
-  }
-  if (shrine) {
-    for (let i = -15; i <= 15; i++) {
-      const y = -20 - Math.round((i * i) / 51)
-      box(p, i, y, 1, 2, gold[0])
-      box(p, i, y, 1, 1, gold[4])
-      if (i % 5 === 0) box(p, i, y + 2, 1, 3, gold[5])
-    }
-  }
-  box(p, -5, -36, 11, 12, wall[0])
-  box(p, -4, -35, 9, 10, gold[3])
-  box(p, -3, -34, 7, 8, roof[1])
-  badge(p, 0, -30, identity.emblem, gold[5])
-}
-
 function mountain(p: Pen, world: World) {
   const art = materials(p, world, false)
   const [sx, sy, w, h] = frames.peak
   p.drawImage(sheetFor('peak', world.theme), sx, sy, w, h, -43, -74, 86, 74)
   grotto(art, world.region)
-  const built = !!world.progress.earned.castle
-  if (built) pass(art)
-  const lights = built ? 12 : 18
-  const y = built ? -18 : -9
-  for (const side of [-1, 1]) {
-    const x = side * lights
-    if (!built) box(p, x - 1, y, 3, 14, art.wall[0])
-    else line(p, [x, -26], [x, y], art.wall[0])
+  // Both lanterns stand on the rock rim. The castle remains on its own hill.
+  const y = -9
+  for (const x of [-18, 18]) {
+    box(p, x - 1, y, 3, 14, art.wall[0])
     box(p, x - 2, y - 3, 5, 8, art.wall[0])
     box(p, x - 3, y - 4, 7, 2, art.roof[0])
     box(p, x - 2, y - 5, 5, 1, art.gold[3])
     box(p, x - 1, y - 2, 3, 6, art.gold[2])
   }
   return (dest: Pen, t: number) => {
-    for (const side of [-1, 1]) {
-      const x = side * lights
+    for (const x of [-18, 18]) {
       oval(dest, x, y, 5, 5, world.theme === 'neon' ? '#ff37dd30' : '#ff851b35')
-      box(dest, x - 1, y - 2, 2, Math.sin(t * Math.PI * 3 + side) > 0 ? 5 : 4, art.gold[5])
+      box(dest, x - 1, y - 2, 2, Math.sin(t * Math.PI * 3 + Math.sign(x)) > 0 ? 5 : 4, art.gold[5])
     }
     box(dest, 0, -10 + ((t * 2) % 1) * 6, 1, 2, '#eefffe')
     for (let i = 0; i < 6; i++) {
@@ -185,11 +121,11 @@ export function ridge(world: World) {
   const prop = world.props.find((p) => p.kind === 'peak')
   if (!prop) return
   const [x, y] = prop.at
-  const drop = springDrop(land)
-  const p = surface(112, 102 + drop)
+  const p = surface(112, 106)
   p.translate(56, 94)
-  const motion = land.kind === 'mountain' ? mountain(p, world) : cloudSpring(p, world, drop)
-  function draw(dest: Pen, t: number | null, mask: boolean) {
+  const motion = land.kind === 'mountain' ? mountain(p, world) : cloudSpring(p, world, x, y)
+  if (!motion) return
+  const draw = (dest: Pen, t: number | null, mask: boolean) => {
     dest.save()
     dest.translate(x, y)
     if (mask) dest.globalCompositeOperation = 'destination-out'
@@ -200,5 +136,5 @@ export function ridge(world: World) {
     }
     dest.restore()
   }
-  return { prop, depth: y + drop, draw }
+  return { prop, draw }
 }

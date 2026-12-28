@@ -117,7 +117,12 @@ export function makeScene(world: World) {
 
   // Splitting the scene for SVG preserves the same draw order. In the motion
   // pass the landscape and buildings only mask the moving pixels behind them.
-  function draw(p: Pen, seconds: number, layer: 'world' | 'landscape' | 'motion' = 'world') {
+  function draw(
+    p: Pen,
+    seconds: number,
+    layer: 'world' | 'landscape' | 'motion' = 'world',
+    flight = 0,
+  ) {
     const t = layer === 'landscape' ? null : seconds % LOOP
     const mask = layer === 'motion'
     p.save()
@@ -130,7 +135,7 @@ export function makeScene(world: World) {
     if (t !== null) {
       birds(p, t, theme)
       if (dock) airship(p, dock, t, theme)
-      if (world.progress.earned.dragon) dragon(p, world.land.seat, t, true, theme)
+      if (world.progress.earned.dragon) dragon(p, world.land.seat, t, true, theme, flight, dock)
     }
     if (mask) p.globalCompositeOperation = 'destination-out'
     p.drawImage(base, 0, 0)
@@ -182,7 +187,7 @@ export function makeScene(world: World) {
     }
     if (t !== null && world.progress.earned.dragon) {
       p.globalCompositeOperation = 'source-over'
-      dragon(p, world.land.seat, t, false, theme)
+      dragon(p, world.land.seat, t, false, theme, flight, dock)
     }
     p.restore()
   }

@@ -7,6 +7,7 @@ import { atMoment, evolution, type Moment } from '../world/evolution'
 import { HEIGHT, WIDTH, type World } from '../world/model'
 import { cardArt, evolutionArt } from './frameArt'
 import { timeline } from './timeline'
+import { finale, lift } from './finale'
 
 export const styles = {
   evolution: 'Evolution',
@@ -96,9 +97,10 @@ export async function film(
       current = scenes.get(step) ?? makeScene(atMoment(scene.world, moment))
       scenes.set(step, current)
     }
-    current.draw(tile, frame / FPS)
+    const age = moments.length > 1 ? frame - track.stops[moments.length - 1] : -Infinity
+    current.draw(tile, frame / FPS, 'world', age)
     p.drawImage(sky, 0, skyY)
-    p.drawImage(tile.canvas, (width - WIDTH) / 2, origin)
+    p.drawImage(tile.canvas, (width - WIDTH) / 2, origin + lift(age))
     if (style === 'world') return
     if (painted !== step) {
       layer.clearRect(0, 0, width, height)
@@ -106,8 +108,9 @@ export async function film(
       else evolutionArt(layer, current.world, owner, step, moments.length, moment, title)
       painted = step
     }
-    if (moment && step > 0 && step < moments.length - 1)
+    if (moment && step > 0 && step < moments.length - 1 && age <= -5)
       discovery(p, current.world, moment, frame - track.stops[step], frame / FPS)
+    finale(p, current.world, age, origin)
     p.drawImage(layer.canvas, 0, 0)
   }
   return { width, height, style, moments, track, draw }

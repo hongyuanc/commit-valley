@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
 import { village, capitals, rewards, type Sprite } from '../src/art/atlas.ts'
+import { flightStrips, posesPerStrip } from '../src/art/dragons.ts'
 
 // Maximum visible rise from the front threshold. Exclude projecting
 // canopies, roof eaves and the barrel of the telescope.
@@ -52,8 +53,12 @@ export function measure(theme: Theme = 'meadow') {
     const sheet = PNG.sync.read(
       readFileSync(new URL('../src/art/' + folder + file + '.png', import.meta.url)),
     )
-    if (file === 'dragons' && (sheet.width !== 816 || sheet.height !== 222))
-      throw new Error('Expected three dragon strips of eight poses each')
+    if (file === 'dragons') {
+      const { width, y, height } = flightStrips[2]
+      const poses = posesPerStrip[theme]
+      if (sheet.width !== width * poses || sheet.height !== y + height)
+        throw new Error(`Expected three ${theme} dragon strips of ${poses} poses each`)
+    }
     for (let i = 3; i < sheet.data.length; i += 4) {
       const alpha = sheet.data[i]
       if (alpha !== 0 && alpha !== 255)

@@ -1,3 +1,5 @@
+import type { Personal } from './personal'
+import type { Wonder } from './wonders'
 import type { Theme } from './themes'
 import type { Islet } from './islets'
 import type { Chapter, Day, Stats } from '../data/calendar'
@@ -50,6 +52,8 @@ interface Landscape {
 }
 
 export interface World extends Landscape {
+  personal?: Personal
+  wonders: Wonder[]
   settlement: ReturnType<typeof settlement>
   progress: Progress
   history: Day[]

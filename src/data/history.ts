@@ -1,3 +1,4 @@
+import { readPersonal, type Personal } from '../world/personal'
 import { isTheme, type Theme } from '../world/themes'
 import { VERSION } from '../world/version'
 import { calendar, shiftDay, validateDay, type Calendar, type Day } from './calendar'
@@ -19,6 +20,7 @@ export function remember(previous: Day[], incoming: Day[]): Day[] {
 
 export interface RecordBook extends Calendar {
   history: Day[]
+  personal?: Personal
 }
 
 /** Compact, portable, network-free snapshot. A run begins at an explicit
@@ -54,7 +56,7 @@ function unpack(runs: Run[]): Day[] {
   return result
 }
 
-export function serialize({ login, days, history }: RecordBook, theme?: Theme) {
+export function serialize({ login, days, history, personal }: RecordBook, theme?: Theme) {
   return JSON.stringify({
     format: signature,
     generator: VERSION,
@@ -62,6 +64,7 @@ export function serialize({ login, days, history }: RecordBook, theme?: Theme) {
     login,
     calendar: pack(days),
     record: pack(history),
+    personal: readPersonal(personal),
   })
 }
 
@@ -80,7 +83,7 @@ export function readSnapshot(json: string): { data: RecordBook; theme: Theme } {
   if (record.length && record.at(-1)!.date > present.at(-1)!.date)
     throw new Error('Record is newer than this calendar')
   return {
-    data: { ...current, history: remember(record, present) },
+    data: { ...current, history: remember(record, present), personal: readPersonal(data.personal) },
     theme: isTheme(data.theme) ? data.theme : 'meadow',
   }
 }

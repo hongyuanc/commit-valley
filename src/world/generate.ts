@@ -1,3 +1,5 @@
+import { wonders } from './wonders'
+import { personalize, type Personal } from './personal'
 import type { Theme } from './themes'
 import { chapters, stats, type Calendar, type Day } from '../data/calendar'
 import { farms } from './crops'
@@ -22,7 +24,7 @@ const GEOGRAPHY = 2
 /** Days belong to the current season. The record already includes those
  * dates and can span multiple years with gaps. Both inputs are immutable. */
 export function generate(
-  { login, days }: Calendar,
+  { login, days, personal }: Calendar & { personal?: Personal },
   history: Day[] = days,
   theme: Theme = 'meadow',
 ): World {
@@ -53,9 +55,10 @@ export function generate(
     level <= 2 ? homestead(land, progress, periods) : settle(land, progress, periods, region)
   const grid = roads(buildings)
   const fields = buildings.fields ?? farms(land, grid, buildings.props, progress, region)
-  return populate(
+  const world = populate(
     {
       version: VERSION,
+      wonders: wonders(history),
       theme,
       login: login.toLowerCase(),
       stats: season,
@@ -76,4 +79,5 @@ export function generate(
     },
     grid,
   )
+  return personalize(world, personal)
 }

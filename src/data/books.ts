@@ -85,6 +85,7 @@ export function fromGitHub(snapshot: Calendar, last = stored(snapshot.login)): R
     login,
     days: last.days.at(-1)!.date > days.at(-1)!.date ? last.days : days,
     history: remember(last.history, days),
+    personal: last.personal,
   }
 }
 

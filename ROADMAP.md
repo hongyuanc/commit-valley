@@ -12,12 +12,16 @@
 - [x] Draw original village-scale architecture, supported foundations, bridges and contact shadows
 - [x] Explore by keyboard or touch with native-pixel zoom and reduced motion
 - [x] Download Pure World, Adventurer Card or Evolution and optionally pair animation with a still
+- [x] Open Evolution on the finished valley and replay the dates that built it
+- [x] Give quiet calendars a woodland trail, a pond and a fireside companion
+- [x] Write a personal milestone caption and a theme-aware invitation for profile readers
+- [x] Refresh a local README from a public calendar and configure a generator address at build time
 - [x] Exercise exports and offline playback in Chromium and WebKit
 
 ## After hands-on feedback
 
 1. Try a short, a sparse and a long-running record on physical phones. Check whether the next reward is clear without opening the collection.
-2. Check all three embeds on a signed-in profile. Decide whether an opt-in refresh command or scheduled workflow would make a README easier to maintain.
+2. Check all three embeds on a signed-in profile. Ask readers which detail caught their eye and how far they got making their own. Decide whether to offer scheduled refreshes.
 3. Review calendar visibility, credentials, request limits and the license for code and art before deciding on hosting or a public release.
 4. Review how each theme reads at native size. Try small seasonal celebrations around the existing neighborhoods.
 

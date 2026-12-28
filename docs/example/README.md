@@ -1,11 +1,15 @@
 # A valley in a README
 
-The six Meadow examples below are unmodified downloads of **Steady builder**, a fictional calendar. The replay below uses the **Evolution** ZIP option. A browser with reduced motion enabled can show the finished village immediately.
+The six Meadow examples below are unmodified downloads of **Steady builder**, a fictional calendar. The **Evolution** ZIP opens on the finished village. The animation then jumps back to the first campsite. Readers who prefer reduced motion keep the finished view.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png">
-  <img src="./commit-valley-evolution.gif" alt="How my Commit Valley grew">
+  <img src="./commit-valley-evolution.gif" alt="Fictional example · Larkbrook, a pixel valley grown from GitHub contributions in Meadow · Growth replay">
 </picture>
+
+Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
+
+[Grow yours with Commit Valley](../../README.md#grow-your-first-valley)
 
 ## Use this in a profile
 
@@ -13,14 +17,18 @@ The six Meadow examples below are unmodified downloads of **Steady builder**, a 
 2. Choose **Export → Evolution → Include a still for reduced motion (ZIP)**. Download and open the archive.
 3. Put both images beside your `README.md`. Paste the contents of `embed.md` into the README. Commit your images and README together.
 
-```html
+```markdown
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png" />
-  <img src="./commit-valley-evolution.gif" alt="How my Commit Valley grew" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="./commit-valley-evolution-still.png">
+  <img src="./commit-valley-evolution.gif" alt="Fictional example · Larkbrook, a pixel valley grown from GitHub contributions in Meadow · Growth replay">
 </picture>
+
+Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
+
+[Grow yours with Commit Valley](https://github.com/hongyuanc/commit-valley#grow-your-first-valley)
 ```
 
-These files work without a server. To refresh the picture, replace the files with new downloads under the same names. If you move the images into a folder, update both relative paths.
+The images work offline. The setup link requires repository access until you [configure a generator address](../development.md#generator-address). To refresh the picture, export again or use the [local refresh command](../../README.md#refresh-from-the-command-line). If you move the images into a folder, update both relative paths. The shorter snippets below have **Include a personal caption and link** turned off.
 
 ## Pure World
 

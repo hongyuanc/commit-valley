@@ -2,14 +2,16 @@
 
 **Grow a little world, one commit at a time.**
 
-Your first active day lights a campfire. A bridge opens after three active weeks. Forty active weeks in a year bring a dragon to your sky.
+Even an empty calendar gets a pond, a tent and a cat by the campfire. Five active days build your first cottage. Three active weeks earn a bridge.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/example/commit-valley-evolution-still.png">
   <img src="./docs/example/commit-valley-evolution.gif" alt="A hillside camp grows into a riverside village with a small hilltop castle, a working mill and a waterfall">
 </picture>
 
-**Steady builder in Meadow** · 1,386 contributions · 251 active days · 52 active weeks · [See all six downloads](./docs/example/README.md)
+Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
+
+**[Grow yours with Commit Valley](#grow-your-first-valley)** · [See all six downloads](./docs/example/README.md)
 
 Commit Valley turns a GitHub contribution calendar into an animated pixel-art world for your README. Pick a roof to revisit the dates behind it, follow your first cottage as new neighborhoods appear and save a copy to keep offline.
 
@@ -17,7 +19,7 @@ Commit Valley turns a GitHub contribution calendar into an animated pixel-art wo
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Larkbrook in Sakura with cherry trees, a mountain keep, rice paddies and vermilion bridges](./docs/example/commit-valley-sakura-card.png) | ![Larkbrook in Neon with a command station, solar arrays, a light bridge and a mecha dragon](./docs/example/commit-valley-neon-card.png) |
 
-All three pictures use the same fictional calendar. Switch between **Meadow**, **Sakura** and **Neon** in the header. Each theme has its own buildings, wildlife, bridges, sky and trophies. Your valley keeps its name, geography, camera position, growth and discovery dates.
+All three pictures use **Steady builder**, a fictional calendar with 1,386 contributions across 251 days and 52 weeks. Switch between **Meadow**, **Sakura** and **Neon** in the header. Each theme has its own buildings, wildlife, bridges, sky and trophies. Your valley keeps its name, geography, camera position, growth and discovery dates.
 
 [Desktop](./docs/images/viewer.png) · [Phone](./docs/images/mobile.png) · [Valley Chronicle](./docs/images/journal.png) · [Meadow art](./docs/art.md) · [Sakura and Neon art](./docs/theme-art.md)
 
@@ -30,7 +32,7 @@ npm ci
 npm run dev
 ```
 
-Open [Commit Valley on your computer](http://127.0.0.1:5173/) or the loopback address Vite prints. All twelve fictional examples work without a token or a network connection once dependencies are installed. After the page and its artwork load, you can switch themes, open a saved calendar and export all six files offline in that tab. Reloading the page still requires the local server.
+Open [Commit Valley on your computer](http://127.0.0.1:5173/?grow=1) and enter your GitHub username, or use the loopback address Vite prints. All twelve fictional examples work without a token or a network connection once dependencies are installed. After the page and its artwork load, you can switch themes, open a saved calendar and export all six files offline in that tab. Reloading the page still requires the local server.
 
 1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
 2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
@@ -85,25 +87,51 @@ The username sets the region, orientation, crest, name and palette. This compari
 
 **The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the chosen theme, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 5 recalculates growth and unlock dates from recorded counts. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the chosen theme, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 6 expands the first two landscapes and keeps the existing growth rules. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
 
-Choose **Export**, download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. A Meadow replay uses this snippet.
+Choose **Export**, download an image and use **Copy Markdown**. Put the image next to your `README.md`, paste the snippet and commit both files. The caption comes from your own calendar and the landmarks visible in your valley. Here is the Steady builder example.
 
 ```markdown
-![How my Commit Valley grew](./commit-valley-evolution.gif)
+![Fictional example · Larkbrook, a pixel valley grown from GitHub contributions in Meadow · Growth replay](./commit-valley-evolution.gif)
+
+Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
+
+[Grow yours with Commit Valley](https://github.com/hongyuanc/commit-valley#grow-your-first-valley)
 ```
 
-| Style           | Downloads                                                                                                                   | Contents                                                                  |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Pure World      | [GIF](./docs/example/commit-valley.gif) · [PNG](./docs/example/commit-valley.png) · [SVG](./docs/example/commit-valley.svg) | An animated world with its sky, or a transparent cutout                   |
-| Adventurer Card | [GIF](./docs/example/commit-valley-card.gif) · [PNG](./docs/example/commit-valley-card.png)                                 | Your crest, handle, village, statistics and discoveries                   |
-| Evolution       | [GIF](./docs/example/commit-valley-evolution.gif)                                                                           | A 12-second replay of actual recorded dates, ending in the living village |
+**The setup link requires repository access while the project is private.** Clear **Include a personal caption and link** for an image alone. A [configured generator address](./docs/development.md#generator-address) makes the picture and invitation open a blank username field with your theme selected.
+
+| Style           | Downloads                                                                                                                   | Contents                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Pure World      | [GIF](./docs/example/commit-valley.gif) · [PNG](./docs/example/commit-valley.png) · [SVG](./docs/example/commit-valley.svg) | An animated world with its sky, or a transparent cutout         |
+| Adventurer Card | [GIF](./docs/example/commit-valley-card.gif) · [PNG](./docs/example/commit-valley-card.png)                                 | Your crest, handle, village, statistics and discoveries         |
+| Evolution       | [GIF](./docs/example/commit-valley-evolution.gif)                                                                           | A 12-second replay that opens and closes on the finished valley |
 
 Sakura and Neon use distinct filenames such as `commit-valley-sakura-card.png` and `commit-valley-neon-evolution.gif`. You can keep downloads for all three themes in the same folder.
 
 For motion-sensitive readers, select **Include a still for reduced motion (ZIP)**. Extract the two images alongside your README and paste the content of `embed.md`. The [working example](./docs/example/README.md) uses this option. GIF works well for motion. PNG always stays still. Some viewers show only the first frame of an animated SVG.
+
+### Refresh from the command line
+
+After `npm ci`, install Chromium once and build the app. Replace `octocat` with your username.
+
+```sh
+npx playwright install chromium
+npm run build
+npm run profile -- octocat --style evolution
+```
+
+This writes the GIF, a reduced-motion PNG and `embed.md` to `output/profile/octocat/`. Choose `--style world|card|evolution` and `--theme meadow|sakura|neon`. The defaults are Pure World and Meadow. Rebuild after changing the source or generator address.
+
+To update an existing local profile checkout, pass the path to its README.
+
+```sh
+npm run profile -- octocat --style evolution --readme ../octocat/README.md
+```
+
+The first run appends a marked section and puts the two images beside the README. Run the same command again to replace that section and those images. Review and commit the files yourself. The command uses the latest 365 days of public activity in a fresh browser. For a saved record or earlier years, use **Export** in the app.
 
 ## Local development
 
@@ -122,8 +150,8 @@ Both Vite servers include the calendar API. Serving `dist/` alone supports examp
 - The default server reads the public GitHub contribution graph. Changes in GitHub's markup, rate limits or visibility settings can affect results. Counts follow the calendar and can include activity beyond commits. [GitHub's contribution guide](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/viewing-contributions-on-your-profile)
 - For the optional [GraphQL calendar](https://docs.github.com/en/graphql/reference/users), put `COMMIT_VALLEY_GITHUB_TOKEN` in an ignored `.env.local` and restart Vite. Keep the server on loopback. Keep credentials out of `VITE_` variables, files you share and browser code. Review which counts are visible before sharing a snapshot.
 - The first lookup covers 365 days. Earlier activity must be added from History. Counts in your saved record can exceed current public counts after corrections. The world picker identifies examples, live GitHub results, saved records and imports.
-- An address like [`?user=octocat&theme=neon`](http://127.0.0.1:5173/?user=octocat&theme=neon) starts a lookup on a running local server. A linked theme applies to that visit. Links do not transfer your saved history. Downloaded pictures are self-contained snapshots. Refreshing a README means exporting and committing a new file.
+- An address like [`?user=octocat&theme=neon`](http://127.0.0.1:5173/?user=octocat&theme=neon) starts a lookup on a running local server. A linked theme applies to that visit. Links do not transfer your saved history. Downloaded pictures are self-contained snapshots. Refresh them in the app or with the local command.
 
 ## Next in the valley
 
-Try it on a real profile, compare how different histories feel and test touch controls on physical phones. An opt-in image refresh and a hosted generator are future decisions. See the [roadmap](./ROADMAP.md).
+Try it on a real profile, compare how different histories feel and test touch controls on physical phones. Scheduling and public hosting remain separate decisions. See the [roadmap](./ROADMAP.md).

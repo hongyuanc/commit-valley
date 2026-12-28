@@ -2,7 +2,9 @@
 
 Start with a path, a patch of grass and a place to put the door. From above, a player should recognize a building by its roof before they pick out a window. Keep a little breathing room between the market, farms and trees.
 
-[![A campfire and a canvas tent in a small meadow](./images/new.png)](./images/new.png)
+[![A tent, a cat by the campfire and a duck pond with a wooden landing](./images/new.png)](./images/new.png)
+
+The [first two landscapes](../src/world/frontier.ts) frame the clearing with a wooded ridge. A trail connects the water, the tent and the wagon. Watch the [cat](../src/render/hearth.ts) blink and flick its tail on the rug. The pond and the fireside are there even before the first recorded contribution.
 
 ## The size of a village
 

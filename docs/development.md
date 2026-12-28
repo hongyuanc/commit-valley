@@ -4,7 +4,28 @@
 
 Use Node.js 22.13 or later. Keep both Vite servers bound to loopback. A fresh checkout needs `npm ci`. Start the development server with `npm run dev`. Its default address is [127.0.0.1:5173](http://127.0.0.1:5173/).
 
-The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. Combine either with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. Links refer to the local instance. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
+The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. `?grow=1` focuses a blank username field. Combine these with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
+
+### Generator address
+
+Leave `COMMIT_VALLEY_PUBLIC_URL` unset for private use. Exported invitations lead to the setup instructions in the private repository. To test the hosted configuration, use a bare HTTPS origin with a domain name. Replace this example with the address you control before sharing any links.
+
+```sh
+COMMIT_VALLEY_PUBLIC_URL=https://valley.example.org npm run build
+PORT=4173 npm start
+```
+
+The address is public information in the compiled bundle. It accepts an optional port and trailing slash. Paths, credentials, query strings, fragments, IP addresses and localhost are rejected. Set it in the build environment or in an ignored `.env.local`. Restart Vite for local development, or rebuild and restart the production server. Re-export to change an existing snippet.
+
+The exported image and invitation now link to `https://valley.example.org/?grow=1&theme=meadow` for a Meadow world. The URL carries only the theme and the request to focus the form. The artwork and caption still live alongside the README.
+
+The [built server](../server/site.ts) listens on `127.0.0.1` and serves the compiled assets and anonymous calendar API. It ignores GitHub credentials. Configuring a URL does not publish anything. If hosting is approved later, put the loopback server behind an HTTPS reverse proxy at the site root and configure access and request limits there. Keep the development and preview servers private.
+
+### Profile exports
+
+The [caption](../src/export/profile.ts) uses visible landmarks, their recorded discovery dates and the selected theme. The weekly habit requires one contribution on the same weekday every seven days, for at least 40 weeks. Examples and imports carry a source label. Clear the caption option to omit the entire invitation. Copy Markdown and the reduced-motion ZIP use the same [embed code](../src/export/format.ts).
+
+The [local refresh command](../README.md#refresh-from-the-command-line) starts a temporary copy of the built server, loads the latest public year in a fresh Chromium context and downloads the same ZIP. With `--readme`, it maintains a single section between `<!-- commit-valley:start -->` and `<!-- commit-valley:end -->` on separate lines. The first run appends it. The command refuses ambiguous markers, a README edited during rendering or existing images outside its section. Switching styles leaves earlier files intact. It never commits, pushes or schedules changes.
 
 ## Follow a calendar
 
@@ -48,7 +69,7 @@ A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `r
 
 ### Generation and rewards
 
-All three skins use [generator version 5](../src/world/version.ts). The geography comes from a hash of `meadow:2:` and the lowercase handle. This preserves the regional identity of old records. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
+All three skins use [generator version 6](../src/world/version.ts). The geography comes from a hash of `meadow:2:` and the lowercase handle. This preserves the regional identity of old records. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
 
 The [growth rules](../src/world/progression.ts) run in chronological order. Each active day earns 5, 6, 7, 8, 9 or 10 points at 1, 2, 4, 8, 16 or 31 contributions respectively. Add 10 for every distinct active week after the first and 20 for every distinct active month after the first. Weeks start at midnight on Monday UTC. A break never costs points. The first date that meets every requirement becomes the discovery date.
 
@@ -110,7 +131,7 @@ The browser suite uses the built bundle, an ephemeral loopback port, local art a
 3. **Walk the map.** Check doorway alignment and the contact between bridge piers and land in all three themes. The [foundation tests](../tests/footing.test.ts) cover narrow banks, obstructed lanes, outpost jetties and one-pixel channels. Try `1` at native pixels, `0` to reset, both bridge directions, minimum zoom on a small phone, a drag and a pinch. Review an entire 12-second loop, especially the bridge feet, turning sails, contact shadows, flags and flying rewards. See the [art guide](./art.md) before changing sprite geometry.
 4. **Check failure and recovery.** Block a sprite sheet twice and retry. A failed sky image should leave transparent cutouts available. Check malformed input, a missing public handle, offline lookup and keyboard return to the last good village.
 5. **Go online.** Load a public handle and check its source label. Add a previous year, including a leap year. Verify the distinct-date total, save JSON, load it through the picker without the network and compare the pixels. Only forget a test record.
-6. **Try the downloads.** Preview all six files per theme in an image element with external requests blocked. Check 144 frames at 12 fps, the loop boundary, the first SVG frame with animation stripped and the last completed Evolution checkpoint. The optional ZIP should choose its still under reduced motion. Try the [README example](./example/README.md).
+6. **Try the downloads.** Preview all six files per theme in an image element with external requests blocked. Check 144 frames at 12 fps, the loop boundary and the first SVG frame with animation stripped. Evolution shows the completed world for 18 frames, replays real dates and returns to the final world for at least three seconds. A single checkpoint stays visible throughout. The optional ZIP should choose its finished still under reduced motion. Try the [README example](./example/README.md).
 
 ### Verification boundaries
 

@@ -6,6 +6,7 @@ output/
 .playwright-cli/
 *.tsbuildinfo
 .vite/
+.vercel
 *.log
 
 # Local settings and credentials

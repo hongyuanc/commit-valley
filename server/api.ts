@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Connect, Plugin } from 'vite'
 import { validLogin, type Calendar } from '../src/data/calendar.ts'
 import { fetchCalendar, LookupError } from './github.ts'
@@ -30,11 +31,9 @@ export function calendarLookup(token?: string) {
   }
 }
 
-export function middleware(token?: string): Connect.NextHandleFunction {
+export function calendarHandler(token?: string) {
   const lookup = calendarLookup(token)
-  return async (req, res, next) => {
-    const raw = req.url ?? '/'
-    if (raw.split('?', 1)[0] !== '/api/calendar') return next()
+  return async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     try {
@@ -42,7 +41,7 @@ export function middleware(token?: string): Connect.NextHandleFunction {
         res.setHeader('Allow', 'GET')
         throw new LookupError(405)
       }
-      const url = new URL(raw, 'http://localhost')
+      const url = new URL(req.url ?? '/', 'http://localhost')
       const year = url.searchParams.get('year')
       if (year !== null && (!/^\d{4}$/.test(year) || url.searchParams.getAll('year').length !== 1))
         throw new LookupError(422)
@@ -56,6 +55,14 @@ export function middleware(token?: string): Connect.NextHandleFunction {
       res.statusCode = problem.status
       res.end(JSON.stringify({ error: problem.message }))
     }
+  }
+}
+
+export function middleware(token?: string): Connect.NextHandleFunction {
+  const handle = calendarHandler(token)
+  return (req, res, next) => {
+    if (req.url?.split('?', 1)[0] !== '/api/calendar') return next()
+    return handle(req, res)
   }
 }
 

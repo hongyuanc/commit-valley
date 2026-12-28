@@ -3,3 +3,4 @@ dist/
 output/
 coverage/
 .playwright-cli/
+.vercel/

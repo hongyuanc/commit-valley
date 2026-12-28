@@ -41,3 +41,20 @@ it('uses the regional building alone unless the owner chooses another landmark',
     }
   }
 })
+
+it.each(['cathedral', 'spires'] as const)(
+  'staggers the %s towers behind and in front of the central roof',
+  (focal) => {
+    const { data } = sample('busy')
+    for (const theme of themes) {
+      const world = generate({ ...data, personal: { focal } }, data.history, theme)
+      const plan = skylinePlan(world)!
+      const [back, front] = plan.turrets!
+      expect(back.dx).toBeGreaterThan(0)
+      expect(front.dx).toBeLessThan(0)
+      expect(plan.top).toBeLessThan(back.top)
+      expect(back.top).toBeLessThan(front.top)
+      expect(siteHeight(world, world.sites[0])).toBeGreaterThan(world.land.seat[1] - plan.top)
+    }
+  },
+)

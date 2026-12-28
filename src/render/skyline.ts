@@ -1,4 +1,4 @@
-import { skylinePlan, turretOffsets } from '../world/skyline'
+import { skylinePlan } from '../world/skyline'
 import type { World } from '../world/model'
 import { frames } from '../art/atlas'
 import { sheets } from './artwork'
@@ -10,35 +10,46 @@ import type { Plot } from './plots'
 
 type Art = ReturnType<typeof materials>
 
-function clock({ p, roof, gold }: Art, x: number, y: number) {
-  oval(p, x, y + 1, 9, 9, roof[0])
-  oval(p, x, y, 9, 9, roof[0])
-  oval(p, x, y, 8, 8, gold[3])
-  oval(p, x, y, 7, 7, gold[0])
-  oval(p, x, y, 6, 6, gold[5])
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6
-    box(p, x + 5.5 * Math.cos(a), y + 5.5 * Math.sin(a), 1, 1, gold[1])
+// Glass, bezel and hands share the slope of the wall they sit on.
+function dial({ p, roof, gold }: Art, x: number, y: number, rose: boolean) {
+  for (let u = -6; u <= 6; u++) {
+    const v = y + Math.floor(u / 2)
+    for (let j = -9; j <= 9; j++) {
+      const d = u * u * 2 + j * j
+      if (d > 84) continue
+      const star = Math.abs(u) * 2 + Math.abs(j) <= 5 || (j === 0 && Math.abs(u) <= 4)
+      const tick = (Math.abs(j) === 5 && !u) || (Math.abs(u) === 4 && !j)
+      const ink =
+        d > 60
+          ? roof[0]
+          : d > 43
+            ? gold[4]
+            : d > 36
+              ? gold[1]
+              : rose
+                ? star
+                  ? gold[5]
+                  : roof[2]
+                : tick
+                  ? gold[2]
+                  : gold[5]
+      box(p, x + u, v + j, 1, 1, ink)
+    }
   }
-  line(p, [x - 3, y - 2], [x, y], roof[0])
-  line(p, [x, y], [x + 2, y - 4], roof[0])
-  box(p, x, y, 2, 2, gold[2])
+  if (!rose) {
+    line(p, [x - 2, y - 3], [x, y], roof[0])
+    line(p, [x, y], [x + 2, y - 2], roof[0])
+    box(p, x, y, 1, 1, gold[2])
+  }
 }
 
-function sunDisc({ p, roof, gold }: Art, x: number, y: number) {
-  for (let i = 0; i < 16; i++) {
-    const angle = (Math.PI * i) / 8,
-      dx = Math.sin(angle),
-      dy = Math.cos(angle)
-    const reach = i % 2 ? 11 : 14
-    line(p, [x + 8 * dx, y + 8 * dy], [x + reach * dx, y + reach * dy], gold[3])
+function turret(art: Art, lot: Plot, x: number, top: number) {
+  shaft(art, x, top + 16, 8, lot)
+  spire(art, x, top, 10, 16)
+  for (const side of [-1, 1]) {
+    lancet(art, x + side * 4, top + 19, 8)
+    if (top + 42 < -30) lancet(art, x + side * 4, top + 33, 8)
   }
-  oval(p, x, y, 10, 10, roof[0])
-  oval(p, x, y, 9, 9, gold[4])
-  oval(p, x, y, 7, 7, roof[2])
-  for (let u = -2; u <= 2; u++)
-    box(p, x + u, y - 6 + Math.abs(u) * 2, 1, 13 - Math.abs(u) * 4, gold[5])
-  box(p, x - 5, y, 11, 1, gold[5])
 }
 
 function orbit(a: number) {
@@ -92,48 +103,42 @@ export function hilltop(world: World, lot?: Plot) {
   p.translate(50, 104)
   const art = materials(p, world, choice === 'cathedral')
   const { wall, roof, gold } = art
-  const center = Math.round((lot.door - x) * 0.35)
+  const center = plan.turrets ? 3 : Math.round((lot.door - x) * 0.35)
   if (choice === 'canopy') {
     const [u, v, w, h] = frames.worldTree
     p.drawImage(sheets[theme].rewards, u, v, w, h, -Math.floor(w / 2), -h, w, h)
   } else {
     const sun = choice === 'cathedral'
     const eaves = top + (sun ? 30 : choice === 'spires' ? 24 : 21)
-    const r = choice === 'orrery' ? 16 : 13
-    shaft(art, center, eaves, r, -18)
-    if (choice === 'belfry') {
-      spire(art, center, top, r + 3, eaves - top)
-      clock(art, center, eaves + 14)
-    } else if (choice === 'orrery') {
+    const r = choice === 'orrery' ? 16 : 14
+    if (plan.turrets) turret(art, lot, plan.turrets[0].dx, plan.turrets[0].top - y)
+    shaft(art, center, eaves, r, lot)
+    if (choice === 'orrery') {
       dome(art, center, top)
-      for (const i of [-1, 0, 1]) lancet(art, center + i * 8, eaves + 6, 10)
+      for (const i of [-11, -5, 5, 11])
+        lancet(art, center + i, eaves + 7 - Math.floor(Math.abs(i) / 2), 10)
     } else {
-      spire(art, center, sun ? top + 10 : top, 16, sun ? 20 : 24)
-      if (sun) sunDisc(art, center, eaves + 10)
+      spire(art, center, top, r + (sun ? 2 : 3), eaves - top)
+      for (const i of [5, 11]) lancet(art, center + i, eaves + 6 - Math.floor(i / 2), 13)
+      if (sun || choice === 'belfry') dial(art, center - 7, eaves + 11, sun)
       else {
-        for (const i of [-1, 1]) lancet(art, center + i * 7, eaves + 6, 12)
         box(p, center - 1, top - 13, 3, 10, roof[0])
         box(p, center, top - 13, 1, 10, gold[4])
         for (let u = -4; u <= 4; u++) {
           const h = 18 - Math.abs(u)
-          box(p, center + u, eaves + 6, 1, h, wall[0])
+          const x = center - 7 + u
+          const v = eaves + 3 + Math.floor(u / 2)
+          box(p, x, v, 1, h, wall[0])
           if (Math.abs(u) < 4) {
-            box(p, center + u, eaves + 6, 1, h - 1, identity.dyes[u < 0 ? 0 : 1])
-            box(p, center + u, eaves + 4 + h, 1, 1, gold[4])
+            box(p, x, v, 1, h - 1, identity.dyes[u < 0 ? 0 : 1])
+            box(p, x, v + h - 2, 1, 1, gold[4])
           }
+          box(p, x, v - 1, 1, 1, gold[4])
         }
-        badge(p, center, eaves + 11, identity.emblem, gold[5])
-        box(p, center - 4, eaves + 5, 9, 1, gold[4])
+        badge(p, center - 7, eaves + 8, identity.emblem, gold[5])
       }
     }
-    if (plan.turretTop !== undefined)
-      for (const u of turretOffsets) {
-        const v = plan.turretTop - y
-        shaft(art, u, v + 16, 7, -18)
-        spire(art, u, v, 10, 16)
-        lancet(art, u, v + 21)
-        if (sun) lancet(art, u, v + 36)
-      }
+    if (plan.turrets) turret(art, lot, plan.turrets[1].dx, plan.turrets[1].top - y)
     hall(art, lot, choice === 'spires')
   }
   p.translate(-x, -y)

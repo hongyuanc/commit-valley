@@ -1,5 +1,5 @@
 import type { World } from '../world/model'
-import { skylinePlan, turretOffsets } from '../world/skyline'
+import { skylinePlan } from '../world/skyline'
 import type { Plot } from './plots'
 import type { Personal } from '../world/personal'
 import type { Theme } from '../world/themes'
@@ -116,8 +116,9 @@ export function lamplight(p: Pen, world: World, lots: Plot[], t: number) {
     }
     box(p, door - 1, y - 2, 3, 5, glow)
     box(p, door - 1, y - 2, 2, wave < 0 ? 2 : 4, neon ? '#fffafd' : '#fff7a6')
-    if (late && prop === world.sites[0] && landmark?.turretTop !== undefined) {
-      for (const dx of turretOffsets) pool(prop.at[0] + dx, landmark.turretTop + 26, 7)
+    if (late && prop === world.sites[0] && landmark?.turrets) {
+      for (const { dx, top } of landmark.turrets)
+        pool(prop.at[0] + dx + Math.sign(dx) * 4, top + 23, 6)
     }
   }
   if (land.fire && late) pool(land.fire[0], land.fire[1] - 4, 18)

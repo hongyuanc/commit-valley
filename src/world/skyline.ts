@@ -28,13 +28,16 @@ export function skylinePlan(world: World) {
           : 'belfry')
   const height = mature && world.progress.earned.airship ? 88 : mature || cathedral ? 80 : 78
   const top = choice === 'canopy' ? y - frames.worldTree[3] : Math.max(17, y - height)
-  // Keep the night lights on the two windows even when the roof is personalized.
-  const turretTop = choice === 'spires' ? top + 15 : choice === 'cathedral' ? top : undefined
-
-  return { choice, top, turretTop } as const
+  // Painter's order. The rear bell tower rises above the far aisle.
+  const turrets =
+    choice === 'cathedral' || choice === 'spires'
+      ? ([
+          { dx: 19, top: top + (choice === 'cathedral' ? 9 : 15) },
+          { dx: -17, top: top + (choice === 'cathedral' ? 21 : 25) },
+        ] as const)
+      : undefined
+  return { choice, top, turrets } as const
 }
-
-export const turretOffsets = [-18, 18] as const
 
 export function siteHeight(world: World, site: Prop) {
   const plan = site === world.sites[0] ? skylinePlan(world) : undefined

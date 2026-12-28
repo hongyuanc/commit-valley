@@ -1,6 +1,7 @@
 import type { World } from '../world/model'
 import { box, line, oval, type Pen } from './pixels'
 import type { Plot } from './plots'
+import { gable } from './roofs'
 import { badge } from './pennants'
 
 // Dark outline, reflected light, half tones, sunlit face and edge light.
@@ -37,14 +38,9 @@ export function materials(p: Pen, { theme, mirrored, land, identity }: World, ca
 }
 type Art = ReturnType<typeof materials>
 
-// The centre face stays wide enough for the clock. The two returns step
-// away at 2:1, continuing through the stone bands and the overhanging eaves.
-function bevel(u: number, r: number) {
-  return Math.floor(Math.max(0, Math.abs(u) - Math.floor(r * 0.48)) / 2)
-}
-
-function light(u: number, r: number, sun: number) {
-  return u * sun > r * 0.48 ? 5 : u * sun < -r * 0.48 ? 2 : u * sun < 0 ? 3 : 4
+// The nearest corner is the low point of every cornice and roof edge.
+function rise(u: number) {
+  return Math.floor(Math.abs(u) / 2)
 }
 
 function pier(a: Art, x: number, base: number, high: number, tone: number) {
@@ -125,11 +121,11 @@ export function hall(a: Art, lot: Plot, fortified: boolean) {
     r = lot.last - x,
     door = lot.door - x
   const foot = (u: number) => (lot.wall[u - l] ?? lot.level(x + u)) - y - 1
-  const eave = (u: number) => -22 - Math.floor(Math.max(0, Math.abs(u - door) - 9) / 2)
+  const eave = (u: number) => -19 - rise(u - door - 9)
   for (let u = l; u <= r; u++) {
     const end = foot(u)
-    const side = u > door + 9 ? 1 : u < door - 9 ? -1 : 0
-    const tone = side === sun ? 5 : side ? 3 : 4
+    const side = u > door + 9 ? 1 : -1
+    const tone = side === sun ? 5 : 3
     for (let j = 0; j <= end - eave(u); j++) {
       const seam = (u + Math.floor(j / 4) * 4) % 9 === 0
       const shade =
@@ -150,7 +146,7 @@ export function hall(a: Art, lot: Plot, fortified: boolean) {
     const low = eave(u)
     const reach = Math.max(0, Math.min(u - l + 2, r + 2 - u))
     const h = Math.min(8, 2 + reach)
-    const tone = light(u, Math.max(-l, r), sun)
+    const tone = (u - door - 9) * sun > 0 ? 5 : 3
     for (let j = 0; j < h; j++) {
       const color =
         j === 0 || j === h - 1
@@ -178,39 +174,46 @@ export function hall(a: Art, lot: Plot, fortified: boolean) {
     }
     const post = edge - side
     pier(a, post, foot(post), eave(post) + 2, side === sun ? 5 : 3)
-    if (w > 10) pier(a, door + side * 9, foot(door + side * 9), -22, 4)
+    if (w > 10) pier(a, door + side * 9, foot(door + side * 9), eave(door + side * 9), 4)
   }
-  // The entrance gable is bonded into the eaves of both aisles.
-  for (let u = -10; u <= 10; u++) {
-    const v = -32 + (theme === 'neon' ? Math.max(0, Math.abs(u) - 5) : Math.abs(u))
-    box(p, door + u, v, 1, Math.max(0, -17 - v), wall[u * sun > 0 ? 5 : 4])
-    box(p, door + u, v - 1, 1, 5, roof[0])
-    box(p, door + u, v, 1, 2, roof[u * sun >= 0 ? 4 : 2])
-    box(p, door + u, v + 3, 1, 1, wall[6])
-  }
+  gable(p, door, -37, 10, 13, 12, roof, wall[sun < 0 ? 5 : 3], sun)
   oval(p, door, -23, 4, 4, wall[0])
   oval(p, door, -23, 3, 3, a.identity.dyes[0])
   badge(p, door, -23, a.identity.emblem, a.gold[5])
   portal(a, door, lot.level(lot.door) - y - 1, lot.tilt)
 }
 
-export function shaft(a: Art, x: number, top: number, r: number, base: number) {
+export function shaft(a: Art, x: number, top: number, r: number, lot: Plot) {
   const { p, wall, sun, gold, theme } = a
   for (let u = -r; u <= r; u++) {
-    const v = top - bevel(u, r)
-    const c = light(u, r, sun)
+    const v = top - rise(u)
+    // Corbel projecting bays back into the aisle on narrower plots.
+    const column = lot.prop.at[0] + x + u
+    const overhang = Math.max(0, lot.first - column, column - lot.last)
+    const base = -19 - Math.floor(overhang * 1.5)
+    const lit = u * sun > 0
     const edge = Math.abs(u) === r
-    const corner = Math.abs(u) === Math.floor(r * 0.48)
+    const tone = lit ? 5 : 3
     for (let y = v; y <= base; y++) {
       const j = y - v
-      const seam = j % 5 === 0 || (u + Math.floor(j / 5) * 4) % 9 === 0
-      const shade = edge || y === base ? 0 : j < 3 ? 1 : corner ? 6 : c - Number(seam)
+      const seam = j % 5 === 0 || (u + Math.floor(j / 5) * 4) % 10 === 0
+      const shade =
+        edge || y === base
+          ? 0
+          : y >= base - 2 || j < 4
+            ? 1
+            : u === 0
+              ? 6
+              : u === -sun
+                ? 1
+                : tone - Number(seam)
       box(p, x + u, y, 1, 1, wall[shade])
     }
-    for (const j of [2, base - top - 5]) {
-      box(p, x + u, v + j, 1, 3, wall[0])
+    for (const j of [2, r > 10 ? 25 : 15]) {
+      if (v + j + 3 >= base) continue
+      box(p, x + u, v + j, 1, 3, wall[1])
       if (u % 4 === 0) box(p, x + u, v + j + 3, 1, 2, wall[1])
-      box(p, x + u, v + j + 1, 1, 1, theme === 'sakura' ? gold[3] : wall[5])
+      box(p, x + u, v + j + 1, 1, 1, theme === 'sakura' ? gold[3] : wall[tone + 1])
     }
   }
 }
@@ -230,34 +233,34 @@ export function spire(a: Art, x: number, y: number, r: number, h: number) {
   const neon = theme === 'neon'
   for (let u = -r; u <= r; u++) {
     const s = Math.abs(u) / r
-    const v = y + h - bevel(u, r)
+    const v = y + h - rise(u)
     const edge =
       y +
       Math.round(
-        (h - bevel(r, r)) * (neon ? Math.max(0, (s - 0.34) / 0.66) : s ** (pagoda ? 0.6 : 0.84)),
+        (h - rise(r)) * (neon ? Math.max(0, (s - 0.34) / 0.66) : s ** (pagoda ? 0.62 : 0.83)),
       )
     for (let j = edge; j <= v + 2; j++) {
       const d = v - j
       const seam = (u + Math.floor(d / 4) * 3) % 7 === 0
       const tile = d % 4 === 0 || (seam && d % 4 !== 3)
-      const course = Math.round(((j - y) * r) / h)
-      const hip = Math.abs(u) === Math.round(course * 0.46)
-      const c = light(u, course, sun)
+      const lit = u * sun > 0
       const shade =
         j === edge || d === -2 || d === 0
           ? 0
           : d === -1
-            ? 4
-            : hip
+            ? lit
               ? 5
-              : Math.max(1, c - 1 - Number(tile))
+              : 3
+            : u === 0 || (lit && j === edge + 1)
+              ? 5
+              : (lit ? 4 : 2) - Number(tile)
       box(p, x + u, j, 1, 1, roof[shade])
     }
   }
   if (pagoda) {
     for (const side of [-1, 1])
       for (let i = 0; i < 6; i++) {
-        const v = y + h - bevel(r, r) - Math.floor((i * i) / 6)
+        const v = y + h - rise(r) - Math.floor((i * i) / 6)
         box(p, x + side * (r + i), v, 1, 3, roof[0])
         box(p, x + side * (r + i), v + 1, 1, 1, gold[4])
       }

@@ -31,7 +31,7 @@
 
 1. Try a short, a sparse and a long-running record on physical phones. Check whether the next reward is clear without opening the collection.
 2. Check all three embeds on a signed-in profile. Ask readers which detail caught their eye and how far they got making their own. Decide whether to offer scheduled refreshes.
-3. Review calendar visibility, credentials, request limits and the license for code and art before deciding on hosting or a public release.
+3. Monitor public calendar requests and review the license for code and art before a source release.
 4. Review how each theme reads at native size. Try small seasonal celebrations around the existing neighborhoods.
 
-The repository stays private during the local review. Hosting, scheduling and public release are separate decisions.
+The [hosted app](https://commit-valley.vercel.app/) is public. The repository stays private.

@@ -19,7 +19,13 @@ The address is public information in the compiled bundle. It accepts an optional
 
 The exported image and invitation now link to `https://valley.example.org/?grow=1&theme=meadow` for a Meadow world. The URL carries only the theme and the request to focus the form. The artwork and caption still live alongside the README.
 
-The [built server](../server/site.ts) listens on `127.0.0.1` and serves the compiled assets and anonymous calendar API. It ignores GitHub credentials. Configuring a URL does not publish anything. If hosting is approved later, put the loopback server behind an HTTPS reverse proxy at the site root and configure access and request limits there. Keep the development and preview servers private.
+The [built server](../server/site.ts) listens on `127.0.0.1` and serves the compiled assets and anonymous calendar API. It ignores GitHub credentials. Configuring a URL does not publish anything. Keep the development and preview servers private.
+
+### Vercel deployment
+
+[Commit Valley](https://commit-valley.vercel.app/) serves the Vite build with a [Node function](../api/calendar.ts) at `/api/calendar`. The function shares the [calendar handler](../server/api.ts) with local development and always uses the anonymous GitHub graph. Export links use `VERCEL_PROJECT_PRODUCTION_URL` unless `COMMIT_VALLEY_PUBLIC_URL` is set explicitly.
+
+The production project is `commit-valley` in Hong’s projects. For a direct deployment, check the linked project with `npx vercel project inspect commit-valley` and review the upload with `npx vercel deploy --dry`. Run `npx vercel deploy` for a preview or `npx vercel deploy --prod` to publish. Verify a real username, a completed year and the invitation in a fresh export.
 
 ### Profile exports
 

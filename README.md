@@ -11,7 +11,7 @@ Five active days build your first cottage. Three active weeks earn a bridge. Kee
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
 
-**[Grow yours with Commit Valley](#grow-your-first-valley)** · [See all six downloads](./docs/example/README.md)
+**[Grow yours with Commit Valley](https://commit-valley.vercel.app/?grow=1)** · [Run locally](#grow-your-first-valley) · [See all six downloads](./docs/example/README.md)
 
 Commit Valley turns your GitHub calendar into an animated pixel-art world for your README. Open a roof to revisit the dates behind it. Even an empty calendar gets a pond, a tent and a cat by the campfire.
 
@@ -35,7 +35,9 @@ All three pictures use **Steady builder**, a fictional calendar with 1,386 contr
 
 ## Grow your first valley
 
-Use Node.js 22.13 or newer and npm. From the project root, run
+[Open Commit Valley](https://commit-valley.vercel.app/) to try it in your browser. The hosted app reads public GitHub activity. A local installation keeps its own separate history.
+
+To run it locally, use Node.js 22.13 or newer and npm. From the project root, run
 
 ```sh
 npm ci
@@ -114,7 +116,7 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 [Grow yours with Commit Valley](https://github.com/hongyuanc/commit-valley#grow-your-first-valley)
 ```
 
-**The setup link requires repository access while the project is private.** Clear **Include a personal caption and link** for an image alone. A [configured generator address](./docs/development.md#generator-address) makes the picture and invitation open a blank username field with your theme selected.
+The hosted app links back to [Commit Valley](https://commit-valley.vercel.app/). Local builds use the repository setup link above by default, which requires repository access while the project is private. Clear **Include a personal caption and link** for an image alone. A [configured generator address](./docs/development.md#generator-address) makes the picture and invitation open a blank username field with your theme selected.
 
 | Style           | Downloads                                                                                                                   | Contents                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -167,4 +169,4 @@ Both Vite servers include the calendar API. Serving `dist/` alone supports examp
 
 ## Next in the valley
 
-Try it on a real profile, compare how different histories feel and test touch controls on physical phones. Scheduling and public hosting remain separate decisions. See the [roadmap](./ROADMAP.md).
+Try it on a real profile, compare how different histories feel and test touch controls on physical phones. Scheduled refreshes are still under consideration. See the [roadmap](./ROADMAP.md).

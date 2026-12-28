@@ -29,8 +29,15 @@ export function insertValley(original: string, snippet: string) {
           : newline + newline
     return original + gap + block + newline
   }
-  if (a === -1 || b < a || a !== original.lastIndexOf(start) || b !== original.lastIndexOf(end))
-    throw new Error('Expected one matching pair of Commit Valley markers.')
+  if (
+    a === -1 ||
+    b < a ||
+    a !== original.lastIndexOf(start) ||
+    b !== original.lastIndexOf(end) ||
+    !/^<!-- commit-valley:start -->$/m.test(original) ||
+    !/^<!-- commit-valley:end -->$/m.test(original)
+  )
+    throw new Error('Expected one matching pair of Commit Valley markers on their own lines.')
   return original.slice(0, a) + block + original.slice(b + end.length)
 }
 

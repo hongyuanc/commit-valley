@@ -20,6 +20,14 @@ it.each(['\n', '\r\n'])(
 it('refuses to replace unmatched, reversed or repeated markers', () => {
   const start = '<!-- commit-valley:start -->'
   const end = '<!-- commit-valley:end -->'
-  for (const invalid of [start, end, end + start, start + start + end, start + end + start + end])
+  for (const invalid of [
+    start,
+    end,
+    end + start,
+    start + start + end,
+    start + end + start + end,
+    `Use ${start} and ${end}.`,
+    `${start}\nsome text\n${end} suffix`,
+  ])
     expect(() => insertValley(invalid, 'new')).toThrow(/markers/)
 })

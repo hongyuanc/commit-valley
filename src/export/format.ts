@@ -71,29 +71,33 @@ export function embed(
     ? '\n\n' + story.caption + '\n\n[' + invitation + '](' + story.href + ')'
     : ''
   const title = story
-    ? story.alt
+    ? story.alt + { world: '', evolution: ' · Growth replay', card: ' · Adventurer card' }[style]
     : {
         world: 'My Commit Valley',
         evolution: 'How my Commit Valley grew',
         card: 'My Commit Valley adventurer card',
       }[style] + (theme === 'meadow' ? '' : ' · ' + themeName[theme])
   if (!includeStill || format === 'png') {
+    const picture = '![' + title + '](./' + image + ')'
     return {
       filename: image,
       image,
       still: null,
-      markdown: '![' + title + '](./' + image + ')' + caption,
+      markdown: (story?.hosted ? '[' + picture + '](' + story.href + ')' : picture) + caption,
     }
   }
   const base = stem + (format === 'svg' ? '-svg' : '')
   const still = base + '-still.png'
+  const picture = [
+    '<picture>',
+    '  <source media="(prefers-reduced-motion: reduce)" srcset="./' + still + '">',
+    '  <img src="./' + image + '" alt="' + title + '">',
+    '</picture>',
+  ].join('\n')
   const markdown =
-    [
-      '<picture>',
-      '  <source media="(prefers-reduced-motion: reduce)" srcset="./' + still + '">',
-      '  <img src="./' + image + '" alt="' + title + '">',
-      '</picture>',
-    ].join('\n') + caption
+    (story?.hosted
+      ? '<a href="' + story.href.replaceAll('&', '&amp;') + '">\n' + picture + '\n</a>'
+      : picture) + caption
   return { filename: base + '-readme.zip', image, still, markdown }
 }
 

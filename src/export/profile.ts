@@ -70,15 +70,7 @@ export function milestone(world: World) {
         feature +
         ' moved in.'
       )
-    return (
-      'My GitHub contributions grew ' +
-      name +
-      '. After 40 active weeks, a ' +
-      feature +
-      ' arrived on ' +
-      date +
-      '.'
-    )
+    return `After 40 active weeks on GitHub, a ${feature} moved into ${name} on ${date}.`
   }
   if (reward === 'camp') {
     const more = 5 - scores.active
@@ -97,12 +89,13 @@ export function milestone(world: World) {
       '.'
     )
   }
-  const beginning = 'My GitHub contributions grew ' + name + '. '
+  const days = scores.active.toLocaleString('en-US')
+  const beginning = `I grew ${name} over ${days} active days on GitHub. `
   switch (reward) {
     case 'ancient':
       return beginning + 'After ten active years, the ' + feature + ' took root on ' + date + '.'
     case 'airship':
-      return beginning + 'My ' + feature + ' took flight on ' + date + '.'
+      return beginning + `My ${theme === 'meadow' ? 'airship' : feature} took flight on ${date}.`
     case 'castle':
       return beginning + 'I got the keys to my ' + feature + ' on ' + date + '.'
     case 'harbor':
@@ -123,6 +116,7 @@ export interface Profile {
   caption: string
   alt: string
   href: string
+  hosted: boolean
 }
 
 export function profile(world: World, source: WorldSelection['source'], origin: string): Profile {
@@ -136,5 +130,6 @@ export function profile(world: World, source: WorldSelection['source'], origin: 
       ', a pixel valley grown from GitHub contributions in ' +
       themeName[world.theme],
     href: growLink(world.theme, origin),
+    hosted: Boolean(origin),
   }
 }

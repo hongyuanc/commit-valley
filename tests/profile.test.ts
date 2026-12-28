@@ -46,6 +46,13 @@ it.each(examples)('shares the actual story from $name with every style and theme
       for (const format of choices[style]) {
         for (const pair of [false, true]) {
           const { markdown } = embed(format, style, pair, theme, story)
+          if (pair && format !== 'png') {
+            expect(markdown).toContain(`<a href="${origin}/?grow=1&amp;theme=${theme}">\n<picture>`)
+            expect(markdown).toContain('</picture>\n</a>')
+          } else {
+            expect(markdown.startsWith('[![')).toBe(true)
+            expect(markdown).toContain(')](' + story.href + ')')
+          }
           expect(markdown).toContain('\n\n' + story.caption + '\n\n')
           expect(markdown).toContain(
             '[Grow yours with Commit Valley](' + origin + '/?grow=1&theme=' + theme + ')',
@@ -55,6 +62,15 @@ it.each(examples)('shares the actual story from $name with every style and theme
       }
     }
   }
+})
+
+it('keeps the picture independent of the private setup link', () => {
+  const world = generate(fixture('busy'))
+  const story = profile(world, 'github', '')
+  expect(story.caption).toContain(world.progress.scores.active + ' active days on GitHub')
+  expect(story.caption).toContain('My airship took flight on Sep 8, 2025.')
+  expect(embed('gif', 'world', true, 'meadow', story).markdown).toMatch(/^<picture>/)
+  expect(embed('gif', 'world', false, 'meadow', story).markdown).toMatch(/^!\[/)
 })
 
 it('keeps local addresses, credentials and user data out of invitations', () => {

@@ -64,6 +64,8 @@ export function landmarks(kind: Region, progress: Progress, spans: Chapter[], se
   if (earned.fountain) add('fountain', 'fountain')
   if (earned.market) add('market', 'market')
   add('cottage', 'cottage')
+  // Older settlements keep a ruin on an unclaimed residential plot.
+  if (scores.years >= 3 && list.length < spans.length) add('ruins')
   const size =
     level === 3 ? Math.max(list.length, 7 + Math.min(3, Math.floor(scores.active / 31))) : 13
   const extra: Record<Region, Sprite> = {

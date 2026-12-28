@@ -386,8 +386,7 @@ function archipelago(ridge: Ridge, rng: Rng): Features {
   return { seat: [crown, rng.int(105, 113)], peaks: [], crossings }
 }
 
-export function terrain(seed: number, quietDays: number): Terrain {
-  const kind = regionFor(seed)
+export function terrain(seed: number, quietDays: number, kind = regionFor(seed)): Terrain {
   const rng = random(seed)
   const quiet = Math.min(12, Math.round(Math.sqrt(quietDays)))
   const { ridge, ...land } = outline(seed, kind)

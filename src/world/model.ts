@@ -3,6 +3,7 @@ import type { Islet } from './islets'
 import type { Chapter, Day, Stats } from '../data/calendar'
 import type { Progress, Reward } from './progression'
 import type { Identity } from './identity'
+import type { settlement } from './settlement'
 import type { Sprite } from '../art/atlas'
 import type { Crossing, Terrain } from './terrain'
 
@@ -49,6 +50,7 @@ interface Landscape {
 }
 
 export interface World extends Landscape {
+  settlement: ReturnType<typeof settlement>
   progress: Progress
   history: Day[]
   periods: Chapter[]

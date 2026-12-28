@@ -9,13 +9,14 @@ import { progression } from './progression'
 import { hash, random } from './random'
 import { roads } from './roads'
 import { terrain } from './terrain'
+import { regionFor } from './regions'
+import { settlement } from './settlement'
 import { settle } from './village'
 import { populate } from './woodland'
 
 import { VERSION } from './version'
 export { VERSION }
-// Geographic identity was established in Meadow 2. Advancing the simulation
-// version shouldn't move a returning resident to a different region.
+// Preserve each resident's original name, heraldry and local seed.
 const GEOGRAPHY = 2
 
 /** Days belong to the current season. The record already includes those
@@ -37,8 +38,12 @@ export function generate(
   } = progress
   const season = stats(days)
   const periods = chapters(days)
+  const home = regionFor(region)
+  const plan = settlement(history, progress)
   const land =
-    level <= 3 ? frontier(region, progress) : terrain(region, random(region + 516).int(0, 160))
+    level <= 3
+      ? frontier(region, progress, plan?.kind ?? home)
+      : terrain(region, random(region + 516).int(0, 160), plan?.kind ?? home)
   for (const bridge of land.crossings) {
     bridge.surface = earned.stone ? 'stone' : earned.bridge ? 'timber' : 'rock'
   }
@@ -58,7 +63,8 @@ export function generate(
       periods,
       progress,
       region,
-      identity: identity(region, land.kind),
+      settlement: plan,
+      identity: identity(region, home),
       land,
       seed,
       mirrored: random(region).next() < 0.5,

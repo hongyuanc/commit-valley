@@ -22,6 +22,7 @@ import {
 import { district, expansion, rewardName } from './naming'
 import { useTheme } from './Theme'
 import { themeName } from '../world/themes'
+import { homeStory } from './settlement'
 import { Crest } from './Crest'
 import { RewardIcon } from './RewardIcon'
 import { Modal } from './Modal'
@@ -132,6 +133,7 @@ function Territory({ world, source, name }: { world: World; source: string; name
           )}
         </div>
       </div>
+      <p className="home-story">{homeStory(world)}</p>
       <details className="growth-guide">
         <summary>How your valley grew</summary>
         <dl>

@@ -1,0 +1,50 @@
+import { expect, it } from 'vitest'
+import { fixture } from '../src/data/examples'
+import { generate } from '../src/world/generate'
+import { sample } from '../src/data/books'
+import { evolution, atMoment } from '../src/world/evolution'
+import { regions, type Region } from '../src/world/regions'
+
+const rhythms: Record<Region, (index: number) => boolean> = {
+  town: () => true,
+  forest: (i) => i % 7 === 3 || i % 7 === 4,
+  river: (i) => i % 7 < 5,
+  islands: (i) => i % 7 === 2 || i > 290,
+  mountain: (i) => i % 21 < 6,
+  lake: (i) => i % 7 === 0 || i % 7 === 3,
+}
+
+it('builds six different street plans from the same handle, 96 active days and 1,500 contributions', () => {
+  const source = fixture('steady')
+  const worlds = regions.map((kind) => {
+    let n = 0
+    const days = source.days.map(({ date }, i) => ({
+      date,
+      count: rhythms[kind](i) && n < 96 ? 15 + Number(n++ < 60) : 0,
+    }))
+    const w = generate({ ...source, days })
+    expect(w.progress.scores).toMatchObject({ active: 96, total: 1500 })
+    expect(w.land.kind).toBe(kind)
+    const frames = evolution(w).filter((m) => m.level >= 3)
+    expect(frames.length).toBeGreaterThan(0)
+    for (const m of frames) expect(atMoment(w, m).settlement).toEqual(w.settlement)
+    return w
+  })
+  expect(new Set(worlds.map((w) => w.identity.name)).size).toBe(1)
+  expect(new Set(worlds.map((w) => JSON.stringify(w.paths))).size).toBe(6)
+  expect(new Set(worlds.map((w) => JSON.stringify(w.land.north))).size).toBe(6)
+  expect(new Set(worlds.map((w) => w.sites.map((s) => s.kind).join()))).toHaveLength(6)
+})
+
+it('ignores unobserved dates when measuring a seasonal break', () => {
+  const data = fixture('busy')
+  const history = data.days.filter((_, i) => i < 9 || i > 50)
+  expect(generate(data, history).settlement?.longest).toBeLessThan(14)
+})
+
+it('gives a long record a ruin while preserving every trophy', () => {
+  const { data } = sample('legacy')
+  const world = generate(data, data.history)
+  expect(world.sites.some((p) => p.kind === 'ruins')).toBe(true)
+  expect(world.sites.some((p) => p.kind === 'worldTree')).toBe(true)
+})

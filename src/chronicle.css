@@ -676,3 +676,10 @@
     max-width: 76px;
   }
 }
+
+.chronicle .home-story {
+  color: var(--ink);
+  line-height: 1.45;
+  font-weight: 700;
+  text-wrap: pretty;
+}

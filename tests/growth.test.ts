@@ -172,12 +172,15 @@ it('keeps established enterprises on their plots while the hilltop is upgraded',
   }
 })
 
-it('gives two 1,500-contribution records different buildings even on the exact same terrain', () => {
+it('gives two 1,500-contribution records different landscapes and buildings for the same handle', () => {
   const a = fixture('grove')
   const b = fixture('stargazer')
   const green = generate(a)
   const stars = generate({ ...b, login: a.login })
-  expect(green.land.north).toEqual(stars.land.north)
+  expect(green.identity).toEqual(stars.identity)
+  expect(green.land.square).toBeDefined()
+  expect(stars.land.peaks.length).toBeGreaterThan(3)
+  expect(stars.land.north).not.toEqual(green.land.north)
   expect(green.stats).toMatchObject({ total: 1500, active: 250, best: 45 })
   expect(stars.stats).toMatchObject({ total: 1500, active: 65, best: 7 })
   expect(green.progress.stage.name).toEqual('Flourishing Valley')

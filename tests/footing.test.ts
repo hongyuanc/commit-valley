@@ -157,7 +157,8 @@ it('carries the outer foundation into the cliff and stops before the waterfall',
   expect(
     wall.every((h, x) => h === 0 || (h <= land.depth[x] - 4 && bank(land, x, land.south[x]) >= 4)),
   ).toBe(true)
-  const town = valley('market')
+  const town = valley('busy')
+  expect(town.land.square).toBeDefined()
   expect(retainingDepth(town, plotsFor(town)).every((h) => !h)).toBe(true)
 })
 

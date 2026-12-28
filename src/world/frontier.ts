@@ -13,13 +13,12 @@ const shelfOffset = 211
 /** The original homestead expands around its hearth. A second patch of
  * ground rises to the west, then a river valley opens around both parcels.
  * The six regional landforms take over once the settlement becomes a town. */
-export function frontier(seed: number, progress: Progress): Terrain {
+export function frontier(seed: number, progress: Progress, kind = regionFor(seed)): Terrain {
   const {
     stage: { level },
     earned,
   } = progress
   if (level > 3) throw new Error('Expected a frontier stage')
-  const kind = regionFor(seed)
   const { ridge, ...soil } = outline(seed, kind)
   const rng = random(seed + 1107)
   const x = (level === 2 || earned.bridge ? 293 : 259) + rng.int(-6, 6),

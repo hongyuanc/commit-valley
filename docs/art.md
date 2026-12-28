@@ -20,7 +20,9 @@ The mill has turning sails, the forge a single warm opening and the inn a red ro
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | ![A path and market flank a small pond](./images/casual.png) | ![A broad stone staircase leads up to a mountain observatory](./images/bursts.png) |
 
-![A golden cathedral above a market square and fortified promenade](./images/busy.png)
+A mountain village has one summit. The wooded shoulders beside the citadel keep its silhouette clear. The [cable cars](../src/render/skyways.ts) connect distant islands to the ridge. The [elder dragon](../src/render/dragon.ts) uses the four original poses, with finer contours and new details for each skin.
+
+![A golden cathedral between two cable car routes with a dragon above the town](./images/busy.png)
 
 The market stalls and fountain share a [paved square](../src/render/courtyards.ts). Follow the smaller paths to find the [houses](../src/render/neighbors.ts) behind garden hedges, stacked timber at the forge and hay by the windmill. Leave openings in the hedges for doorways and paths. On a stone bridge, the same crest marks both ends of the crossing.
 

@@ -78,11 +78,14 @@ After your first active week, each additional active week adds **10 points**. Ea
 
 **22 achievements** add character to your world. Five active days build your first cottage. The bridge turns to stone at 26 active weeks. The hilltop castle takes 1,400 points and 80 active days. The sky dragon visits after 40 active weeks in any stretch of 52 weeks. Open the Collection to see your next goal or locate a reward on the map.
 
-Three more discoveries come from particular patterns. In **Chronicle → Rare discoveries**, you can see the dates behind the ones you’ve found.
+Open **Chronicle → Rare discoveries** to see when each of these first appeared in your recorded history.
 
 - **Sky observatory** floats above the valley when you contribute on the same weekday for 12 weeks in a row with no activity in between. One contribution each week is enough.
 - **Lantern caverns** light up on your third return after breaks of at least 14 days each.
 - **Sun cathedral** rises on the hill after 60 consecutive active days.
+- **Beacon Isle** opens its cable car at 1,000 contributions and 80 active days.
+- **Skyport** opens a second route at 3,000 contributions and 180 active days. The airship docks here once you reach Grand Valley.
+- **Elder dragon** takes flight once you have both the sky dragon and 5,000 contributions.
 
 Watch a farmer carry a bundle across the field or a smith strike the anvil. On the lake, the angler reels in a fish while a sailboat returns to the dock. In the smallest camps, a visitor stops to pet your companion.
 
@@ -98,7 +101,7 @@ Watch a farmer carry a bundle across the field or a smith strike the anvil. On t
 
 **The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 10 keeps homes and fields on their original plots as you add new days. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 11 keeps homes and fields on their original plots as new islands open above the village. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
 

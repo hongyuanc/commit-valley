@@ -49,7 +49,7 @@ Open [Commit Valley on your computer](http://127.0.0.1:5173/?grow=1) and enter y
 1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
 2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
 3. **Watch it grow** in the Chronicle. Pause on a new island or scrub back to your first recorded workday.
-4. **Export** your replay, a framed card or a plain landscape. For a personal touch, open **Personalize your valley**. The preview and download include the whole landscape at any camera position.
+4. **Export** your replay, a framed card or a plain landscape. Choose **Live README** for an image that updates automatically, or **Download files** to personalize and keep a snapshot.
 
 Drag or use the arrow keys to pan. Pinch, scroll or use `+` and `−` to zoom. With the map focused, `1` shows one device pixel per artwork pixel and `0` restores the overview. The viewer starts paused if you prefer reduced motion. Use the left and right arrows on a theme button to switch looks. An explicit choice becomes the default in this browser.
 
@@ -101,6 +101,22 @@ Watch a farmer carry a bundle across the field or a smith strike the anvil. On t
 The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 10 keeps homes and fields on their original plots as you add new days. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
+
+### Keep it up to date
+
+[Generate a GitHub world](https://commit-valley.vercel.app/?grow=1), choose **Export → Live README**, then **Copy live Markdown**. Paste it into your README and commit once. Anyone who clicks the image can explore that handle in Commit Valley. No file uploads, scheduled workflows or repository permissions are needed.
+
+For a simple image without a link, replace `octocat` with your username.
+
+```markdown
+![My Commit Valley](https://commit-valley.vercel.app/api/valley?username=octocat&theme=meadow&style=evolution&format=gif)
+```
+
+The image follows the **last 365 days of public GitHub activity**. The first request after an hour refreshes it. [GitHub’s image proxy](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls) can take longer to show a change. Activity that rolls out of the year can change the landscape or lower the totals.
+
+All three themes and styles support GIF and PNG. **Include a still for reduced motion** supplies two hosted URLs in a single snippet. Use a download to keep earlier years, customizations, imported calendars or examples.
+
+### Keep a snapshot
 
 Choose **Export** to preview Evolution. The opening frame puts your GitHub handle, contributions and active days above the village. A small crest and the valley name sit below. The replay starts on your finished village and shows how your calendar earned each featured landmark. As the clouds part, a dragon sweeps past if you earned one. Smaller settlements release lanterns. A single checkpoint keeps its quiet view throughout.
 
@@ -169,4 +185,4 @@ Both Vite servers include the calendar API. Serving `dist/` alone supports examp
 
 ## Next in the valley
 
-Try it on a real profile, compare how different histories feel and test touch controls on physical phones. Scheduled refreshes are still under consideration. See the [roadmap](./ROADMAP.md).
+Try it on a real profile, compare how different histories feel and test touch controls on physical phones. See the [roadmap](./ROADMAP.md).

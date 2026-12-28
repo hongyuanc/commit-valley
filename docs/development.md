@@ -19,13 +19,23 @@ The address is public information in the compiled bundle. It accepts an optional
 
 The exported image and invitation now link to `https://valley.example.org/?grow=1&theme=meadow` for a Meadow world. The URL carries only the theme and the request to focus the form. The artwork and caption still live alongside the README.
 
-The [built server](../server/site.ts) listens on `127.0.0.1` and serves the compiled assets and anonymous calendar API. It ignores GitHub credentials. Configuring a URL does not publish anything. Keep the development and preview servers private.
+The [built server](../server/site.ts) listens on `127.0.0.1` and serves the compiled assets, anonymous calendar API and live image endpoint. It ignores GitHub credentials. Configuring a URL does not publish anything. Keep the development and preview servers private.
 
 ### Vercel deployment
 
 [Commit Valley](https://commit-valley.vercel.app/) serves the Vite build with a [Node function](../api/calendar.ts) at `/api/calendar`. The function shares the [calendar handler](../server/api.ts) with local development and always uses the anonymous GitHub graph. Export links use `VERCEL_PROJECT_PRODUCTION_URL` unless `COMMIT_VALLEY_PUBLIC_URL` is set explicitly.
 
 The production project is `commit-valley` in Hong’s projects. For a direct deployment, check the linked project with `npx vercel project inspect commit-valley` and review the upload with `npx vercel deploy --dry`. Run `npx vercel deploy` for a preview or `npx vercel deploy --prod` to publish. Verify a real username, a completed year and the invitation in a fresh export.
+
+### Live README images
+
+Use `GET /api/valley?username=octocat` to render the latest 365 days of public activity. Optional single-value parameters are `theme=meadow|sakura|neon`, `style=evolution|card|world` and `format=gif|png`. The first value in each list is the default. A PNG shows the completed valley with its sky. The GIF samples the same 12-second timeline at six frames per second. Downloads keep all twelve frames per second.
+
+The [handler](../server/live.ts) never uses a GitHub token, stored history or personal settings. It streams the first GIF frame, merges duplicate requests and caches up to 12 completed images per instance. It asks the Vercel CDN to cache successful responses for the remaining part of an hour and allow a stale image on errors for one day. Downstream clients are asked to revalidate. There is no scheduled task. GitHub can cache external images independently.
+
+The [renderer build](../server/renderer.config.ts) packs the scene, GIF encoder, sprites and fonts into `output/renderer/valley.mjs`. The `#canvas` import selects the Node canvas adapter for this build only. Dev, test and production scripts build it automatically. Restart the dev server after editing the shared scene to rebuild the live renderer.
+
+The **Live README** preview uses the current server. Copied links use the configured generator address or the public Commit Valley site when running locally without one. A self-hosted address must serve both the app and the [image function](../api/valley.ts). Test it with a GET twice and check for a cache hit and the correct image content type.
 
 ### Profile exports
 

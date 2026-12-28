@@ -16,6 +16,7 @@
 - [x] Give quiet calendars a woodland trail, a pond and a fireside companion
 - [x] Write a personal milestone caption and a theme-aware invitation for profile readers
 - [x] Refresh a local README from a public calendar and configure a generator address at build time
+- [x] Copy a hosted GIF or PNG that refreshes from a public GitHub calendar
 - [x] Show GitHub activity and the requirements behind each featured discovery in the replay
 - [x] Grow six different layouts from six activity patterns for the same handle and total
 - [x] Give the final reveal a dragon flyby or a lantern release above the clouds
@@ -30,7 +31,7 @@
 ## After hands-on feedback
 
 1. Try a short, a sparse and a long-running record on physical phones. Check whether the next reward is clear without opening the collection.
-2. Check all three embeds on a signed-in profile. Ask readers which detail caught their eye and how far they got making their own. Decide whether to offer scheduled refreshes.
+2. Check all three live styles on a signed-in profile. Measure how long updates take to appear through GitHub’s image cache.
 3. Monitor public calendar requests and review the license for code and art before a source release.
 4. Review how each theme reads at native size. Try small seasonal celebrations around the existing neighborhoods.
 

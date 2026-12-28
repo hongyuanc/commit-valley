@@ -1,7 +1,7 @@
 import type { Theme } from '../world/themes'
 import { frames, type Sprite } from '../art/atlas'
 import { bank, onLand } from '../world/land'
-import { boat, angler } from './harbor'
+import { boat, angler, marina } from './harbor'
 import type { World, Point, Prop } from '../world/model'
 import { grain } from '../world/random'
 import { box, oval, type Pen } from './pixels'
@@ -76,11 +76,13 @@ export function smoke(p: Pen, prop: Prop, t: number, theme: Theme) {
   p.globalAlpha = 1
 }
 
-export function birds(p: Pen, t: number, theme: Theme) {
+export function birds(p: Pen, t: number, theme: Theme, dragon?: { x: number; y: number }) {
   // Two small flocks on opposite sides of the ridge.
   for (let i = 0; i < 5; i++) {
     const x = ((t * 48 + 72 + (i > 2 ? 345 : 0) - i * 12) % 576) - 8
-    const y = 32 + 9 * Math.sin((t * tau) / LOOP + i * 0.22) + (i > 2 ? 21 : 0) + (i % 3) * 4
+    const path = 32 + 9 * Math.sin((t * tau) / LOOP + i * 0.22) + (i > 2 ? 21 : 0) + (i % 3) * 4
+    const near = dragon ? Math.max(0, 1 - Math.hypot(dragon.x - x, dragon.y - path) / 76) : 0
+    const y = path + near * near * (i % 2 ? 36 : -23)
     if (theme === 'neon') {
       box(p, x - 4, y - 1, 8, 3, '#161430')
       box(p, x - 1, y - 2, 4, 1, '#9898d6')
@@ -158,14 +160,15 @@ export function water(p: Pen, { land, identity, theme }: World, t: number) {
   if (pool)
     school(
       p,
-      pool.at[0] + (land.fire ? 10 : pool.rx > 70 ? -42 : 0),
-      pool.at[1] + (pool.rx > 70 ? 13 : 0),
+      pool.at[0] + (land.fire ? 10 : pool.rx > 70 ? -24 : 0),
+      pool.at[1] + (pool.rx > 70 ? 24 : 0),
       phase,
       theme,
     )
   if (pool && pool.rx > 70 && land.kind === 'lake') {
     angler(p, pool.at, pool.rx, phase, theme)
-    boat(p, pool.at, identity, phase, theme)
+    marina(p, pool.at, pool.rx, theme, phase)
+    boat(p, pool.at, identity, phase, theme, pool.rx)
   }
   if (!river) return
   for (let i = 0; i < 26; i++) {

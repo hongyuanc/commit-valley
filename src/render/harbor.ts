@@ -80,8 +80,11 @@ export function boat(
   { dyes, emblem }: Identity,
   phase: number,
   theme: Theme,
+  radius: number,
 ) {
-  const x = cx + Math.round(11 + Math.cos(phase) * 13)
+  // Ease into the western berth, dwell, then make the return trip.
+  const berth = Math.min(1, (1 - Math.cos(phase)) * 0.54)
+  const x = cx + Math.round(17 - berth * (radius - 34))
   const y = cy + Math.round(6 + Math.sin(phase * 2) * 3)
   // Broken reflections behind the keel.
   oval(p, x + 1, y, 21, 4, '#124c7a99')
@@ -150,13 +153,36 @@ export function angler(p: Pen, [cx, cy]: Point, rx: number, phase: number, theme
   const x = cx + rx - 24,
     y = cy + 7
   const bob = Math.round(Math.sin(phase * 4))
-  const end: Point = [x - 14, y - 16 + bob]
-  line(p, end, [x - 17, y + 6 + bob], '#fff6dc')
+  const bite = (phase * 6) / Math.PI
+  const reel = Math.max(0, Math.min(1, (bite - 4) * 2, (7 - bite) * 2))
+  const end: Point = [x - 14 + 9 * reel, y - 16 + bob - 7 * reel]
+  const u = Math.round(x - 17 + reel * 9),
+    v = Math.round(y + 6 + bob - reel * 19)
+  line(p, end, [u, v], '#fff6dc')
   line(p, [x - 3, y - 6], end, '#442f39')
-  line(p, [x - 3, y - 7], [x - 12, y - 15 + bob], '#dc9950')
-  box(p, x - 18, y + 7 + bob, 4, 1, '#bff6f1')
-  box(p, x - 18, y + 5 + bob, 3, 2, '#e94330')
-  box(p, x - 18, y + 4 + bob, 3, 1, '#fff5c9')
+  line(p, [x - 3, y - 7], [end[0] + 1, end[1]], '#dc9950')
+  if (reel > 0.1 && bite < 6.5) {
+    oval(p, u, v + 1, 4, 2, '#104472')
+    oval(p, u, v, 3, 1, '#68fbfa')
+    box(p, u + 2, v, 1, 1, '#362541')
+    box(p, u - 5, v - 1, 2, 3, '#ffffb7')
+    if (bite < 4.8)
+      for (let i = -3; i <= 3; i++) {
+        const dt = bite - 4
+        box(
+          p,
+          x - 17 + 6 * i * dt,
+          y + 5 - 12 * Math.sin(dt * 4) * (1 - Math.abs(i) / 5),
+          2,
+          2,
+          '#e4ffff',
+        )
+      }
+  } else {
+    box(p, u - 1, v + 1, 4, 1, '#bff6f1')
+    box(p, u - 1, v - 1, 3, 2, '#e94330')
+    box(p, u - 1, v - 2, 3, 1, '#fff5c9')
+  }
   box(p, x - 4, y - 1, 6, 2, hull[0])
   box(p, x - 4, y, 2, 3, hull[1])
   box(p, x - 3, y - 7, 6, 7, hull[0])
@@ -177,4 +203,31 @@ export function angler(p: Pen, [cx, cy]: Point, rx: number, phase: number, theme
   box(p, x - 2, y - 15, 5, 4, hull[3])
   box(p, x - 2, y - 13, 5, 1, '#ae3a2d')
   box(p, x - 2, y - 15, 4, 1, '#fff197')
+}
+
+export function marina(p: Pen, [x, y]: Point, rx: number, theme: Theme, phase: number) {
+  const beam = theme === 'neon' ? '#4ae3ff' : '#ffbd56'
+  const u = x - rx + 20
+  for (let j = -10; j <= 15; j++) {
+    const a = u + Math.round(j / 2),
+      b = y + 6 + j
+    box(p, a - 5, b, 11, 3, hull[0])
+    box(p, a - 4, b, 9, 1, j % 3 === 0 ? beam : hull[2])
+    if (j % 8 === 0) {
+      box(p, a - 6, b - 6, 3, 9, hull[0])
+      box(p, a - 6, b - 6, 2, 2, beam)
+    }
+  }
+  // Two fishing skiffs tied to opposite ends of the pier.
+  for (const side of [-1, 1]) {
+    const a = u + 4 + side * 8,
+      b = y + 6 + side * 17 + Math.round(Math.sin(phase * 4 + side))
+    line(p, [u + side * 4, y + 6 + side * 8], [a, b], hull[1])
+    oval(p, a, b, 11, 4, '#11397780')
+    oval(p, a, b - 2, 10, 4, hull[0])
+    oval(p, a, b - 3, 9, 3, beam)
+    oval(p, a, b - 3, 8, 2, hull[1])
+    for (const i of [-4, 1, 5]) box(p, a + i, b - 5, 2, 5, hull[3])
+    line(p, [a - 3, b - 6], [a + 5, b + 2], beam)
+  }
 }

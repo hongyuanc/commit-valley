@@ -5,7 +5,7 @@ import { routeShape } from '../world/roads'
 import type { Point, World } from '../world/model'
 import { mix } from '../world/random'
 import { LOOP } from './ambient'
-import { box, oval, type Pen } from './pixels'
+import { box, line, oval, type Pen } from './pixels'
 
 interface Walker {
   x: number
@@ -13,6 +13,7 @@ interface Walker {
   facing: number
   step: number
   outfit: number
+  cart?: boolean
 }
 
 /** Place feet by arc length so the stride doesn't speed up on short corners. */
@@ -70,13 +71,41 @@ export function travelers({ paths, land, stats }: World, t: number): Walker[] {
     const span = Math.min(path.crossing ? 66 : 54, length)
     const offset = (length - span) * (path.crossing ? 0.5 : (i * 0.382 + 0.31) % 1)
     walk(points, offset, span, (0.28 + i * 0.37) % 1, i % 4)
+    if (i === 0 && path.crossing && land.young !== 1 && land.young !== 2)
+      walkers.at(-1)!.cart = true
   }
   return walkers.sort((a, b) => a.y - b.y)
 }
 
 const coats = ['#d63b2a', '#3363b3', '#1b8456', '#9b4085']
 const light = ['#ff9361', '#72c4f3', '#80cf63', '#ee82a6']
-export function villager(p: Pen, { x, y, step, facing: d, outfit: i }: Walker, theme: Theme) {
+function handcart(p: Pen, x: number, y: number, step: number, theme: Theme) {
+  const dark = '#39213b',
+    rim = theme === 'neon' ? '#2cf7ff' : '#ffc553'
+  oval(p, x, y, 9, 2, '#28233d65')
+  box(p, x - 10, y - 5, 21, 2, dark)
+  box(p, x - 7, y - 10, 15, 8, dark)
+  box(p, x - 6, y - 9, 13, 5, theme === 'neon' ? '#604796' : '#b55b2d')
+  box(p, x - 6, y - 9, 13, 1, rim)
+  box(p, x - 6, y - 6, 13, 1, rim)
+  for (const i of [-4, 0, 4]) {
+    oval(p, x + i, y - 11, 2, 2, dark)
+    oval(p, x + i, y - 11, 1, 1, theme === 'neon' ? rim : i ? '#ffae21' : '#f6501d')
+  }
+  oval(p, x, y - 3, 4, 4, dark)
+  oval(p, x, y - 3, 3, 3, '#8c492f')
+  const angle = (step * Math.PI) / 4
+  for (let i = 0; i < 4; i++) {
+    const a = angle + (i * Math.PI) / 2
+    line(p, [x, y - 3], [x + Math.cos(a) * 3, y - 3 + Math.sin(a) * 3], rim)
+  }
+  box(p, x - 1, y - 4, 2, 2, dark)
+}
+export function villager(p: Pen, { x, y, step, facing: d, outfit: i, cart }: Walker, theme: Theme) {
+  if (cart) {
+    handcart(p, x, y, step, theme)
+    x += d * 10
+  }
   const dark = theme === 'neon' ? '#150f30' : '#482f3d'
   const mid = step % 2 === 1
   const y0 = y - (mid ? 1 : 0)
@@ -151,6 +180,7 @@ export function crossings(p: Pen, world: World, t: number, mask: boolean) {
           facing: phase < 0.5 ? -1 : 1,
           step: Math.floor((f * distance) / 1.5) % 4,
           outfit: i + 1,
+          cart: i === 0 && !world.land.crossings.length && !!world.progress.earned.market,
         },
         theme,
       )

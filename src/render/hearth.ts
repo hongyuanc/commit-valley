@@ -1,3 +1,4 @@
+import type { Personal } from '../world/personal'
 import type { Theme } from '../world/themes'
 import type { Point } from '../world/model'
 import { box, oval, line, type Pen } from './pixels'
@@ -6,7 +7,6 @@ const flames = ['#9b3228', '#e34c21', '#ff8c21', '#ffcb36', '#fff8ae']
 
 /** Stone ring, split logs, and five little tongues of fire. */
 export function campfire(p: Pen, [x, y]: Point, t: number, theme: Theme) {
-  firesideCat(p, x + 15, y + 9, t, theme)
   if (theme === 'neon') return reactor(p, x, y, t)
   oval(p, x + 2, y + 1, 12, 5, '#37374770')
   oval(p, x, y, 10, 4, '#553441')
@@ -77,30 +77,58 @@ function reactor(p: Pen, x: number, y: number, t: number) {
   }
 }
 
-/** A cat on the fireside rug keeps the clearing occupied between visits.
- * Its ears, slow blink and striped tail repeat on the twelve-second loop. */
-function firesideCat(p: Pen, x: number, y: number, t: number, theme: Theme) {
+/** A fireside companion with a slow blink and a twelve-second idle loop. */
+export function companion(
+  p: Pen,
+  x: number,
+  y: number,
+  t: number,
+  theme: Theme,
+  kind: Personal['companion'] = 'cat',
+) {
+  const rabbit = kind === 'rabbit'
+  const fox = kind === 'fox'
   const neon = theme === 'neon'
   const dark = neon ? '#150f32' : '#4a2c33'
-  const coat = neon ? '#7385ff' : theme === 'sakura' ? '#fef3d8' : '#f18b35'
-  const light = neon ? '#67fcff' : '#ffe8a8'
+  const coat = rabbit
+    ? '#fffbec'
+    : fox
+      ? '#e95822'
+      : neon
+        ? '#7385ff'
+        : theme === 'sakura'
+          ? '#fef3d8'
+          : '#f18b35'
+  const light = rabbit ? '#ffc3bd' : fox ? '#fff4d6' : neon ? '#67fcff' : '#ffe8a8'
   const stripe = neon ? '#32388e' : '#a84a28'
   oval(p, x + 1, y + 1, 11, 4, '#26344b66')
   oval(p, x, y, 10, 3, dark)
   oval(p, x, y, 9, 2, neon ? '#ef41b4' : '#b23940')
   const tail = Math.round(Math.sin(t * Math.PI) * 2)
-  for (let i = 0; i < 6; i++) {
-    const u = x + 5 + i,
-      v = y - 2 - Math.round(((3 + tail) * i * i) / 25)
-    box(p, u - 1, v - 1, 3, 3, dark)
-    box(p, u, v, 1, 1, i > 3 ? light : coat)
-  }
+  if (rabbit) oval(p, x + 6, y - 4, 2, 2, '#fffdfa')
+  else
+    for (let i = 0; i < (fox ? 9 : 6); i++) {
+      const u = x + 5 + i,
+        v = y - 2 - Math.round(((3 + tail) * i * i) / 25)
+      if (fox) {
+        oval(p, u, v, 2, 2, dark)
+        oval(p, u, v, 1, 1, i > 5 ? light : coat)
+        continue
+      }
+      box(p, u - 1, v - 1, 3, 3, dark)
+      box(p, u, v, 1, 1, i > 3 ? light : coat)
+    }
   oval(p, x + 1, y - 3, 5, 3, dark)
   oval(p, x + 1, y - 3, 4, 2, coat)
-  for (const u of [x + 1, x + 3]) box(p, u, y - 5, 1, 2, stripe)
+  if (kind === 'cat') for (const u of [x + 1, x + 3]) box(p, u, y - 5, 1, 2, stripe)
   box(p, x - 6, y - 1, 6, 1, light)
   const blink = t % 4 < 3.75
   for (const u of [x - 6, x - 1]) {
+    if (rabbit) {
+      const ear = y - 15 + Math.round(Math.sin(t * Math.PI + u))
+      box(p, u, ear, 3, 9, dark)
+      box(p, u + 1, ear + 1, 1, 7, light)
+    }
     box(p, u, y - 10, 2, 4, dark)
     box(p, u, y - 9, 1, 2, coat)
   }

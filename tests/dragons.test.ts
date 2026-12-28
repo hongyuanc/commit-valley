@@ -44,6 +44,12 @@ for (const theme of themes) {
         PNG.bitblt(sheet, cel, x, y, width, height, 0, 0)
         const alpha = cel.data.filter((_, i) => i % 4 === 3)
         expect(alpha.every((value) => value === 0 || value === 255)).toBe(true)
+        // Leave a transparent pixel between the silhouette and every edge.
+        const inset = alpha.every((value, i) => {
+          const x = i % width
+          return !value || (x > 0 && x < width - 1 && i >= width && i < width * (height - 1))
+        })
+        expect(inset, 'frame ' + frame).toBe(true)
         expect(connected(alpha, width), 'frame ' + frame).toBe(true)
         // Sharp, single-pixel details disappear in a blown-up thumbnail.
         const colors = new Uint32Array(cel.data.buffer, cel.data.byteOffset, width * height)

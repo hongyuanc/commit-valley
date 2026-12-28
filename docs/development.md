@@ -69,7 +69,7 @@ A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `r
 
 ### Generation and rewards
 
-All three skins use [generator version 9](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
+All three skins use [generator version 10](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
 
 The [settlement rules](../src/world/settlement.ts) use the recorded days from the first contribution through the first market, inclusive. A missing date resets runs and breaks. Check the rules in order. The first match wins.
 
@@ -84,7 +84,9 @@ The [settlement rules](../src/world/settlement.ts) use the recorded days from th
 
 The Homestead and Hamlet keep their smaller footprints. The Village starts the new geography and the Township opens the full region. Later activity preserves this choice. Adding earlier records or filling a gap before the market can change the result. A fresh public lookup from the command line uses only its own rolling window. See the [six equal-total fixtures](../tests/settlement.test.ts).
 
-From Township onward, the [street plan](../src/world/village.ts) reserves space for the market, fountain, cottage, windmill, guild hall and future bridgeheads. It uses the permanent roads so that a wider lane or a new harbor leaves these plots in place. The survey allows room for a smithy to grow into a forge. The hilltop can change hands. [Smaller houses and work yards](../src/world/neighbors.ts) fill dry ground after the main buildings and fields are in place. They can move as space changes and have no chapter or reward of their own.
+The [founding plots](../src/world/founding.ts) depend only on the handle. All six landscapes leave room for the original cottage, cabin, tower, windmill, wheat field and kitchen garden. The two crops can arrive in either order.
+
+At Village, the [street plan](../src/world/village.ts) sets aside space for wider roads, future landings and the forge that can replace the smithy. It places the remaining fields and [smaller houses](../src/world/neighbors.ts) in a fixed order. Growth reveals each plot when it is earned. Once all 13 chapters have landmarks, additional homes remain visible as scenery. The hilltop can still change hands.
 
 The [earned titles](../src/world/titles.ts) carry the date of their first qualifying day. Most follow discoveries. Other titles mark the layout, the 24th active weekend day or the first weekday to reach 26 active dates. The Chronicle shows the exact requirements. The default frame omits titles. The browser stores [personal choices](../src/world/personal.ts) per GitHub record. Name and motto are limited to 18 and 26 characters respectively and validated for the Markdown and picture embeds. A motto replaces the title. The renderer checks earned crests, titles and hilltop choices against the current record, including the prefix at each checkpoint. The local command starts fresh.
 

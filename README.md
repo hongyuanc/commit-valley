@@ -68,7 +68,7 @@ After your first active week, each additional active week adds **10 points**. Ea
 | Growth points | Stage              | Local example                                                                                        |
 | ------------: | ------------------ | ---------------------------------------------------------------------------------------------------- |
 |             0 | Homestead          | [Newcomer](http://127.0.0.1:5173/?example=new) · a clearing and a campfire                           |
-|            75 | Hamlet             | [Hobbyist](http://127.0.0.1:5173/?example=hobby) · a garden across the gap                           |
+|            75 | Hamlet             | [Hobbyist](http://127.0.0.1:5173/?example=hobby) · a wheat field across the gap                      |
 |           300 | Village            | [Casual coder](http://127.0.0.1:5173/?example=casual) · a market by the forest pond                  |
 |           700 | Township           | [Weekend maker](http://127.0.0.1:5173/?example=market) · a treehouse and a castle under construction |
 |         1,400 | Flourishing Valley | [Steady builder](http://127.0.0.1:5173/?example=steady) · a harbor below the falls                   |
@@ -96,7 +96,7 @@ Watch a farmer carry a bundle across the field or a smith strike the anvil. On t
 
 **The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 9 groups buildings around shared streets and courtyards. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 10 keeps homes and fields on their original plots as you add new days. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
 

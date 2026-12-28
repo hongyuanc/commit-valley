@@ -191,6 +191,7 @@ async function missingSky(page) {
   await page.route('**/morning*.png*', (route) => (blocked ? route.abort() : route.continue()))
   await page.goto(base)
   await button(page, 'Export').click()
+  await button(page, 'Pure World').click()
   const gif = page.locator('.formats button').filter({ hasText: 'GIF' })
   await gif.click()
   await button(page, 'Retry preview').waitFor()
@@ -206,6 +207,7 @@ async function missingSky(page) {
 async function embed(page, theme = 'meadow') {
   await page.goto(base + '?theme=' + theme)
   await button(page, 'Export').click()
+  await button(page, 'Pure World').click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     button(page, 'Download PNG').click(),
@@ -264,6 +266,7 @@ async function reducedEmbed(page) {
   }
   assert.equal(skies.size, 3)
   await button(page, 'Export').click()
+  await button(page, 'Pure World').click()
   await page.locator('.formats button').filter({ hasText: 'SVG' }).click()
   await page.getByRole('checkbox', { name: /Include a still/ }).check()
   const snippet = await page.locator('code.snippet').textContent()
@@ -317,6 +320,14 @@ async function invitation(page) {
   await page.goto(base + '?example=weekly&theme=neon')
   await button(page, 'Export').click()
   const snippet = page.locator('code.snippet')
+  assert.equal(await button(page, 'Evolution').getAttribute('aria-pressed'), 'true')
+  const titles = page.getByRole('combobox', { name: 'Earned title' })
+  assert.equal(await titles.inputValue(), 'The Friday Regular')
+  await titles.selectOption('The Dragonkeeper')
+  assert.match(await snippet.textContent(), /The Dragonkeeper/)
+  await titles.selectOption('')
+  assert.doesNotMatch(await snippet.textContent(), /The Dragonkeeper/)
+  await button(page, 'Pure World').click()
   const story = await snippet.textContent()
   assert.match(story, /Fictional example · .*Friday.*mecha dragon/)
   const href = await page
@@ -348,7 +359,10 @@ async function shortWindow(page) {
   await button(page, 'Find Scroll archive on the map').click()
   const archive = await page.locator('.pin').boundingBox()
   const note = await page.locator('#landmark').boundingBox()
-  assert.ok(note.x + note.width < archive.x, 'The note moves away from the small island')
+  assert.ok(
+    archive.x < 480 ? note.x > archive.x + archive.width : note.x + note.width < archive.x,
+    'The note moves to the side opposite the archive',
+  )
 }
 
 async function picker(page) {

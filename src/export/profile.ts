@@ -119,7 +119,12 @@ export interface Profile {
   hosted: boolean
 }
 
-export function profile(world: World, source: WorldSelection['source'], origin: string): Profile {
+export function profile(
+  world: World,
+  source: WorldSelection['source'],
+  origin: string,
+  title = '',
+): Profile {
   const prefix =
     source === 'example' ? 'Fictional example · ' : source === 'file' ? 'Imported calendar · ' : ''
   return {
@@ -128,7 +133,8 @@ export function profile(world: World, source: WorldSelection['source'], origin: 
       prefix +
       world.identity.name +
       ', a pixel valley grown from GitHub contributions in ' +
-      themeName[world.theme],
+      themeName[world.theme] +
+      (title ? ' · ' + title : ''),
     href: growLink(world.theme, origin),
     hosted: Boolean(origin),
   }

@@ -371,7 +371,6 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
             scene={scene}
             close={close}
             source={selection.source}
-            initial={modal === 'export' ? 'world' : 'evolution'}
             owner={
               name + (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')
             }

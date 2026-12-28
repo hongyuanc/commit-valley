@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CopyIcon, DownloadIcon } from '@primer/octicons-react'
 import { invitation, profile } from '../export/profile'
 import type { WorldSelection } from '../data/books'
@@ -9,40 +9,44 @@ import type { Scene } from '../render/scene'
 import { save } from '../export/image'
 import { film, styles, type Film, type Style } from '../export/film'
 import { choices, details, embed, render, type Format } from '../export/format'
+import { titles } from '../world/titles'
+import { fullDate } from './landmarks'
+import { titleReason } from './settlement'
 
 interface Props {
   scene: Scene
   owner: string
   source: WorldSelection['source']
-  initial: Style
   close: () => void
 }
 
 const preferred = (): Format =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif'
-export function Export({ scene, owner, source, initial, close }: Props) {
-  const [style, setStyle] = useState(initial)
-  const [format, setFormat] = useState<Format>(() =>
-    initial === 'evolution' ? 'gif' : preferred(),
-  )
+export function Export({ scene, owner, source, close }: Props) {
+  const [style, setStyle] = useState<Style>('evolution')
+  const [format, setFormat] = useState<Format>('gif')
+  const honors = useMemo(() => titles(scene.world), [scene.world])
+  const [selected, setSelected] = useState(honors[0]?.name ?? '')
+  const chosen = style === 'world' ? undefined : honors.find((h) => h.name === selected)
+  const title = chosen?.name ?? ''
   const [movie, setMovie] = useState<Film | 'failed' | null>(null)
   const [attempt, retry] = useState(0)
   const cutout = style === 'world' && format !== 'gif'
-  const [pair, setPair] = useState(false)
+  const [pair, setPair] = useState(() => preferred() === 'png')
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const active = useRef<AbortController | null>(null)
   const snippet = useRef<HTMLDetailsElement>(null)
   const [captioned, setCaptioned] = useState(true)
-  const story = captioned ? profile(scene.world, source, __VALLEY_ORIGIN__) : undefined
+  const story = captioned ? profile(scene.world, source, __VALLEY_ORIGIN__, title) : undefined
   const { filename, markdown, still } = embed(format, style, pair, scene.world.theme, story)
   const { label, info, size } = details(style, format)
   const working = progress !== null
   const options = choices[style]
   useEffect(() => {
     let mounted = true
-    film(scene, style, owner, cutout).then(
+    film(scene, style, owner, cutout, title).then(
       (prepared) => {
         if (mounted) setMovie(prepared)
       },
@@ -54,7 +58,7 @@ export function Export({ scene, owner, source, initial, close }: Props) {
       mounted = false
       active.current?.abort()
     }
-  }, [scene, style, owner, cutout, attempt])
+  }, [scene, style, owner, cutout, attempt, title])
 
   function choose(option: Format) {
     if (style === 'world' && cutout !== (option !== 'gif')) setMovie(null)
@@ -174,6 +178,32 @@ export function Export({ scene, owner, source, initial, close }: Props) {
         )}
         {info}
       </p>
+      {style !== 'world' && honors.length > 0 && (
+        <div className="title-choice">
+          <label htmlFor="profile-title">Earned title</label>
+          <select
+            id="profile-title"
+            disabled={working}
+            value={title}
+            onChange={(event) => {
+              setMovie(null)
+              setSelected(event.target.value)
+              setCopied(false)
+              setError('')
+            }}
+          >
+            {honors.map((h) => (
+              <option key={h.name}>{h.name}</option>
+            ))}
+            <option value="">No title</option>
+          </select>
+          {chosen && (
+            <small aria-live="polite">
+              {titleReason(chosen)} · {fullDate(chosen.date)}
+            </small>
+          )}
+        </div>
+      )}
       {format !== 'png' && (
         <label className="include-still">
           <input

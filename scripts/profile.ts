@@ -91,7 +91,7 @@ async function main() {
     allowPositionals: true,
     options: {
       theme: { type: 'string', default: 'meadow' },
-      style: { type: 'string', default: 'world' },
+      style: { type: 'string', default: 'evolution' },
       readme: { type: 'string' },
     },
   })

@@ -28,6 +28,10 @@ const important: Reward[] = [
   'cottage',
 ]
 
+// Keep the most legible cause-and-effect moments on their actual days.
+// At most five extra stops alongside six stages, construction and the end.
+const featured: Reward[] = ['cottage', 'bridge', 'stone', 'castle', 'dragon']
+
 /** Keep actual dates. Never spread a productive day across invented weeks.
  * Preserve every expansion, even when several happen in the first month.
  * Fill the remaining space with unlocks and well-spaced active dates. */
@@ -59,7 +63,13 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
       rewards: byDate.get(date) ?? [],
     }
     if (construction && !works) moment.highlight = 'scaffold'
-    if (stage.level !== level || index === last || (construction && !works)) picked.push(moment)
+    if (
+      stage.level !== level ||
+      index === last ||
+      (construction && !works) ||
+      moment.rewards.some((id) => featured.includes(id))
+    )
+      picked.push(moment)
     else if (growth !== progress.scores.growth || moment.rewards.length) options.push(moment)
     works = construction
     level = stage.level
@@ -71,7 +81,7 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
   const position = (m: Moment) =>
     0.55 * Math.sqrt(m.growth / (progress.scores.growth || 1)) +
     (0.45 * (m.index - start)) / Math.max(1, last - start)
-  while (picked.length < 13 && options.length) {
+  while (picked.length < 10 && options.length) {
     let best = 0
     let choice = -1
     const positions = picked.map(position)

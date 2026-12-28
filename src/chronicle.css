@@ -683,3 +683,24 @@
   font-weight: 700;
   text-wrap: pretty;
 }
+.honors ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.honors li {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1fr auto;
+  gap: 1px 8px;
+  padding-block: 7px;
+  border-top: 1px solid var(--hairline, #d1c9ab);
+}
+.honors time,
+.honors span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.honors span {
+  grid-column: 1 / -1;
+}

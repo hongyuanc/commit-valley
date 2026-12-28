@@ -22,7 +22,8 @@ import {
 import { district, expansion, rewardName } from './naming'
 import { useTheme } from './Theme'
 import { themeName } from '../world/themes'
-import { homeStory } from './settlement'
+import { homeStory, titleReason } from './settlement'
+import { titles } from '../world/titles'
 import { Crest } from './Crest'
 import { RewardIcon } from './RewardIcon'
 import { Modal } from './Modal'
@@ -96,6 +97,7 @@ function Entry({
 
 function Territory({ world, source, name }: { world: World; source: string; name: string }) {
   const { identity, land, progress } = world
+  const honors = titles(world)
   const {
     stage,
     scores: { growth, daily, active, weeks, months },
@@ -134,6 +136,21 @@ function Territory({ world, source, name }: { world: World; source: string; name
         </div>
       </div>
       <p className="home-story">{homeStory(world)}</p>
+      {honors.length > 0 && (
+        <details className="growth-guide honors">
+          <summary>Earned titles · {honors.length}</summary>
+          <p>Choose one for your card or replay in Export.</p>
+          <ul>
+            {honors.map((honor) => (
+              <li key={honor.name}>
+                <strong>{honor.name}</strong>
+                <time dateTime={honor.date}>{fullDate(honor.date)}</time>
+                <span>{titleReason(honor)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <details className="growth-guide">
         <summary>How your valley grew</summary>
         <dl>

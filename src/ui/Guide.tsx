@@ -23,6 +23,17 @@ export function Guide({ close }: { close: () => void }) {
         </div>
       </div>
       <div className="guide-row">
+        <Mini kind="treehouse" />
+        <div>
+          <strong>Find your landscape</strong>
+          <p>
+            When the first market opens, the timing of your contributions shapes the map. Weekends
+            grow woodland, sprints with long breaks raise mountains and near-daily work builds a
+            trading town. Open the Chronicle to see your pattern and earned titles.
+          </p>
+        </div>
+      </div>
+      <div className="guide-row">
         <Mini kind="keep" />
         <div>
           <strong>Open the Valley Chronicle</strong>

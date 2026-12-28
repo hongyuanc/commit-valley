@@ -9,9 +9,9 @@ import { cardArt, evolutionArt } from './frameArt'
 import { timeline } from './timeline'
 
 export const styles = {
-  world: 'Pure World',
-  card: 'Adventurer Card',
   evolution: 'Evolution',
+  card: 'Adventurer Card',
+  world: 'Pure World',
 } as const
 export type Style = keyof typeof styles
 export const heights = { world: 360, card: 480, evolution: 384 }
@@ -48,7 +48,13 @@ function discovery(p: Pen, world: World, moment: Moment, age: number, t: number)
 
 /** One native canvas composition for playback, PNG and GIF. A journey
  * composes each intermediate world on demand, once per open preview. */
-export async function film(scene: Scene, style: Style, owner: string, transparent = false) {
+export async function film(
+  scene: Scene,
+  style: Style,
+  owner: string,
+  transparent = false,
+  title = '',
+) {
   // Cutouts are independent of both the sky and the fonts. Keep them
   // available even if a decorated presentation fails to load.
   if (transparent && style === 'world') {
@@ -96,8 +102,8 @@ export async function film(scene: Scene, style: Style, owner: string, transparen
     if (style === 'world') return
     if (painted !== step) {
       layer.clearRect(0, 0, width, height)
-      if (style === 'card') cardArt(layer, current.world, owner)
-      else evolutionArt(layer, current.world, owner, step, moments.length, moment)
+      if (style === 'card') cardArt(layer, current.world, owner, title)
+      else evolutionArt(layer, current.world, owner, step, moments.length, moment, title)
       painted = step
     }
     if (moment && step > 0 && step < moments.length - 1)

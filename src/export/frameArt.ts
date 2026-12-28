@@ -3,11 +3,12 @@ import { crest } from '../art/crest'
 import { art, inks } from '../art/symbols'
 import { box, type Pen } from '../render/pixels'
 import type { World } from '../world/model'
-import { catalog, fraction, nextStage, upcoming } from '../world/progression'
+import { catalog, fraction, nextStage, upcoming, findReward } from '../world/progression'
 import { district, rewardName } from '../ui/naming'
 import type { Theme } from '../world/themes'
 import { mounts, jewel, binding, rule } from './mount'
-import { fullDate, countLabel, spotlight } from '../ui/landmarks'
+import { fullDate, countLabel, spotlight, requirement } from '../ui/landmarks'
+import { pattern } from '../ui/settlement'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
@@ -49,7 +50,7 @@ function symbol(p: Pen, theme: Theme, name: 'sprout' | 'sun' | 'flame', x: numbe
   )
 }
 
-export function cardArt(p: Pen, world: World, owner: string) {
+export function cardArt(p: Pen, world: World, owner: string, title: string) {
   const { progress, identity, land, theme } = world
   const {
     ink,
@@ -74,11 +75,18 @@ export function cardArt(p: Pen, world: World, owner: string) {
   text(p, identity.name, 66, 28, 36, deep, 'left', 310, true)
   text(p, identity.name, 66, 26, 36, light, 'left', 310, true)
   text(p, owner, 67, 47, 14, caption, 'left', 344)
-  text(p, stage.name, 617, 27, 31, accent, 'right', 175, true)
-  text(p, district(land.kind, theme), 617, 47, 13, light, 'right', 200)
-  p.font = '31px "Jersey 10", monospace'
-  const end = 617 - Math.min(175, p.measureText(stage.name).width)
-  for (let i = 0; i < 6; i++) jewel(p, theme, Math.round(end) - 78 + i * 13, 25, i < stage.level)
+  text(p, title || stage.name, 617, 27, 30, accent, 'right', 237, true)
+  const founded = progress.earned.camp
+  text(
+    p,
+    founded ? 'Founded ' + fullDate(founded) : 'First season',
+    617,
+    47,
+    13,
+    light,
+    'right',
+    196,
+  )
   rule(p, theme, 59)
 
   box(p, 0, 368, 640, 112, paper)
@@ -86,9 +94,9 @@ export function cardArt(p: Pen, world: World, owner: string) {
   const score = (x: number, name: 'sprout' | 'sun' | 'flame', n: number, label: string) => {
     symbol(p, theme, name, x, 382)
     text(p, num(n), x + 43, 390, 33, ink, 'left', 132, true)
-    text(p, label, x + 43, 411, 14, subtle)
+    text(p, label, x + 43, 411, 14, subtle, 'left', 140)
   }
-  score(39, 'sprout', scores.total, 'Contributions')
+  score(23, 'sprout', scores.total, 'GitHub contributions')
   score(247, 'sun', scores.active, 'Active days')
   score(449, 'flame', scores.weeks, 'Active weeks')
   for (const x of [214, 424]) {
@@ -113,8 +121,44 @@ export function cardArt(p: Pen, world: World, owner: string) {
   }
   for (let i = 1; i < 10; i++) box(p, 35 + 57 * i, 432, 1, 7, ink + '80')
   text(p, target, 33, 456, 14, ink, 'left', 380)
-  text(p, discovered + ' / ' + catalog.length + ' discovered', 607, 456, 14, counter, 'right', 180)
+  text(
+    p,
+    world.settlement
+      ? district(land.kind, theme)
+      : discovered + ' / ' + catalog.length + ' discovered',
+    607,
+    456,
+    14,
+    counter,
+    'right',
+    180,
+  )
   binding(p, theme)
+}
+
+/** Completed frames explain the settlement. In between, keep a milestone
+ * next to the activity that earned it, even if playback is paused. */
+export function connection(world: World, moment: Moment, complete: boolean) {
+  const {
+    theme,
+    progress: { scores },
+    land,
+  } = world
+  if (world.settlement && (complete || moment.highlight === 'market')) {
+    return [pattern(world), district(land.kind, theme)]
+  }
+  const id = moment.highlight
+  if (!complete && id && id !== 'scaffold') {
+    const needs = findReward(id).needs
+    const why = needs
+      .map((goal) => (goal[0] === 'annual' ? '40 active weeks in 52' : requirement(goal)))
+      .join(' + ')
+    return [why, spotlight(moment, theme)]
+  }
+  return [
+    countLabel(scores.active, 'active day'),
+    id === 'scaffold' ? spotlight(moment, theme) : world.progress.stage.name,
+  ]
 }
 
 export function evolutionArt(
@@ -124,51 +168,47 @@ export function evolutionArt(
   step: number,
   length: number,
   moment: Moment,
+  title: string,
 ) {
   const {
     identity,
-    progress: { stage, scores },
-    history,
+    progress: { scores, earned },
+    theme,
   } = world
-  const { theme } = world
-  const { light, deep, accent, panel, caption: subtle, off } = mounts[theme]
+  const { light, deep, accent, panel, caption, off } = mounts[theme]
+  const complete = step === length - 1
   box(p, 0, 0, 640, 49, panel)
   box(p, 0, 47, 640, 2, deep)
   box(p, 0, 46, 640, 1, accent)
-  badge(p, world, 19, 3)
-  text(p, identity.name, 62, 18, 34, deep, 'left', 340, true)
-  text(p, identity.name, 62, 16, 34, light, 'left', 340, true)
-  text(p, owner, 63, 36, 14, subtle, 'left', 350)
-  const date = fullDate(history.at(-1)!.date)
-  text(p, date, 619, 18, 30, deep, 'right', 205, true)
-  text(p, date, 619, 16, 30, light, 'right', 205, true)
-  const feature = spotlight(moment, theme)
-  const caption =
-    feature ||
-    (step === length - 1
-      ? Object.keys(world.progress.earned).length + ' / ' + catalog.length + ' discovered'
-      : countLabel(scores.active, 'active day'))
-  text(p, caption, 619, 36, 14, subtle, 'right', 178)
-  if (feature) jewel(p, theme, Math.round(606 - Math.min(178, p.measureText(caption).width)), 36)
-  // The same stops as the scrubber. The full island fits between the rails.
+  badge(p, world, 17, 3)
+  text(p, identity.name, 60, 18, 34, deep, 'left', 290, true)
+  text(p, identity.name, 60, 16, 34, light, 'left', 290, true)
+  text(p, owner, 61, 36, 14, caption, 'left', 291)
+  const count = countLabel(scores.total, 'GitHub contribution')
+  text(p, count, 622, 18, 28, deep, 'right', 260, true)
+  text(p, count, 622, 16, 28, light, 'right', 260, true)
+  const n = Object.keys(earned).length
+  const summary =
+    countLabel(scores.active, 'active day') +
+    '  ·  ' +
+    (complete
+      ? n + (n === 1 ? ' discovery' : ' discoveries')
+      : countLabel(scores.weeks, 'active week'))
+  text(p, summary, 622, 36, 14, caption, 'right', 260)
   box(p, 0, 351, 640, 33, panel)
   box(p, 0, 351, 640, 2, deep)
-  box(p, 0, 353, 640, 1, accent)
-  const x = 175,
-    w = 290,
-    done = length === 1 ? w : Math.round((w * step) / (length - 1))
-  box(p, x, 368, w, 5, deep)
-  box(p, x + 1, 369, w - 2, 3, off)
-  box(p, x, 369, done, 3, accent)
-  for (let i = 0; i < length; i++) {
-    const u = length === 1 ? x + w : Math.round(x + (i * w) / (length - 1))
-    jewel(p, theme, u, 370, i <= step)
-    if (i === step) {
-      box(p, u - 1, 360, 3, 3, light)
-      box(p, u - 3, 358, 7, 3, light)
-      box(p, u - 2, 358, 5, 2, accent)
-    }
-  }
-  text(p, stage.name, 19, 369, 29, light, 'left', 144, true)
-  text(p, countLabel(scores.growth, 'growth point'), 621, 369, 14, light, 'right', 144)
+  box(p, 0, 353, 640, 1, off)
+  box(p, 0, 353, complete ? 640 : Math.round((640 * step) / (length - 1)), 1, accent)
+  const date = fullDate(moment.date)
+  const label = complete
+    ? title || (earned.camp ? 'Founded ' + fullDate(earned.camp) : identity.name)
+    : date
+  jewel(p, theme, 22, 369)
+  text(p, label, 35, 369, 26, accent, 'left', 195, true)
+  const [cause, result] = connection(world, moment, complete)
+  text(p, result, 622, 369, 26, light, 'right', 170, true)
+  const arrow = 622 - Math.round(Math.min(170, p.measureText(result).width)) - 26
+  box(p, arrow, 369, 13, 2, accent)
+  for (let i = -5; i <= 5; i++) box(p, arrow + 12 - Math.abs(i), 369 + i, 3, 1, accent)
+  text(p, cause, arrow - 9, 370, 16, caption, 'right', arrow - 250)
 }

@@ -86,3 +86,12 @@ it('keeps gaps out of the achievement history even when a seasonal frame crosses
   expect(at.periods.flatMap((p) => p.days).find((d) => d.date === '2024-12-31')!.count).toBe(0)
   expect(at.progress.scores.best).toBe(6)
 })
+
+it('shows the actual dates that link active days and weeks to milestones', () => {
+  const world = generate(fixture('steady'))
+  const moments = evolution(world)
+  for (const reward of ['bridge', 'cottage', 'dragon', 'castle', 'stone'] as const) {
+    const date = world.progress.earned[reward]
+    expect(moments.find((m) => m.date === date)?.highlight).toBe(reward)
+  }
+})

@@ -41,11 +41,12 @@ import { WorldView, type MapControl } from './ui/WorldView'
 import { Examples } from './ui/Examples'
 import { Guide } from './ui/Guide'
 import { Export } from './ui/Export'
+import { repository } from './export/profile'
 
 const params = new URLSearchParams(location.search)
 const initial = examples.find((e) => e.id === params.get('example'))?.id ?? 'steady'
 const initialUser = params.get('user') ?? ''
-const source = 'https://github.com/hongyuanc/commit-valley'
+const visitor = params.get('grow') === '1'
 type Dialog = 'examples' | 'guide' | 'export' | 'chronicle' | 'growth' | null
 
 function Stat({
@@ -162,6 +163,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
 
   useEffect(() => {
     if (initialUser) void lookup(initialUser)
+    else if (visitor) input.current?.focus({ preventScroll: true })
     return () => request.current?.abort()
   }, [])
   const submit = (e: FormEvent) => {
@@ -180,7 +182,11 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
                 <Pixel name="leaf" size={38} />
               </span>
             </h1>
-            <p>Grow a little world, one commit at a time.</p>
+            <p>
+              {visitor && example
+                ? 'Grow your own village from GitHub activity.'
+                : 'Grow a little world, one commit at a time.'}
+            </p>
           </div>
           <div className="top-links">
             <button
@@ -193,7 +199,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
               <span>How it works</span>
             </button>
             <a
-              href={source}
+              href={repository}
               className="top-link"
               aria-label="GitHub repository"
               title="GitHub repository"
@@ -364,6 +370,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
           <Export
             scene={scene}
             close={close}
+            source={selection.source}
             initial={modal === 'export' ? 'world' : 'evolution'}
             owner={
               name + (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')

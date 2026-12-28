@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, CopyIcon, DownloadIcon } from '@primer/octicons-react'
+import { invitation, profile } from '../export/profile'
+import type { WorldSelection } from '../data/books'
+import { Crest } from './Crest'
 import { Modal } from './Modal'
 import { Playback } from './Playback'
 import type { Scene } from '../render/scene'
@@ -10,13 +13,14 @@ import { choices, details, embed, render, type Format } from '../export/format'
 interface Props {
   scene: Scene
   owner: string
+  source: WorldSelection['source']
   initial: Style
   close: () => void
 }
 
 const preferred = (): Format =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif'
-export function Export({ scene, owner, initial, close }: Props) {
+export function Export({ scene, owner, source, initial, close }: Props) {
   const [style, setStyle] = useState(initial)
   const [format, setFormat] = useState<Format>(() =>
     initial === 'evolution' ? 'gif' : preferred(),
@@ -29,7 +33,10 @@ export function Export({ scene, owner, initial, close }: Props) {
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const active = useRef<AbortController | null>(null)
-  const { filename, markdown, still } = embed(format, style, pair, scene.world.theme)
+  const snippet = useRef<HTMLDetailsElement>(null)
+  const [captioned, setCaptioned] = useState(true)
+  const story = captioned ? profile(scene.world, source, __VALLEY_ORIGIN__) : undefined
+  const { filename, markdown, still } = embed(format, style, pair, scene.world.theme, story)
   const { label, info, size } = details(style, format)
   const working = progress !== null
   const options = choices[style]
@@ -75,7 +82,14 @@ export function Export({ scene, owner, initial, close }: Props) {
     setProgress(0)
     setError('')
     try {
-      const blob = await render(scene, format, { signal, progress: setProgress }, movie, pair)
+      const blob = await render(
+        scene,
+        format,
+        { signal, progress: setProgress },
+        movie,
+        pair,
+        story,
+      )
       if (!signal.aborted) save(blob, filename)
     } catch {
       if (!signal.aborted) setError('Could not prepare this image. Try another format.')
@@ -89,6 +103,7 @@ export function Export({ scene, owner, initial, close }: Props) {
       await navigator.clipboard.writeText(markdown)
       setCopied(true)
     } catch {
+      if (snippet.current) snippet.current.open = true
       setError('Select the Markdown to copy it manually.')
     }
   }
@@ -174,31 +189,60 @@ export function Export({ scene, owner, initial, close }: Props) {
           Include a still for reduced motion (ZIP)
         </label>
       )}
-      <button
-        className="action green"
-        onClick={download}
-        disabled={working || !movie || movie === 'failed'}
-        aria-live="polite"
-      >
-        <DownloadIcon size={19} />
-        {working ? 'Rendering ' + progress + '%' : 'Download ' + (still ? 'ZIP' : label)}
-      </button>
       <div className="embed">
-        <h3>Embed in a README</h3>
+        <label className="story-toggle">
+          <input
+            type="checkbox"
+            disabled={working}
+            checked={captioned}
+            onChange={(e) => {
+              setCaptioned(e.target.checked)
+              setCopied(false)
+              setError('')
+            }}
+          />
+          Include a personal caption and link
+        </label>
+        {story && (
+          <div className="story-preview">
+            <Crest value={scene.world.identity} />
+            <div>
+              <p>{story.caption}</p>
+              <a href={story.href} target="_blank" rel="noreferrer">
+                {invitation}
+              </a>
+              {!__VALLEY_ORIGIN__ && <small>Local setup · Requires repository access</small>}
+            </div>
+          </div>
+        )}
+        <div className="export-actions">
+          <button
+            className="action green"
+            onClick={download}
+            disabled={working || !movie || movie === 'failed'}
+            aria-live="polite"
+          >
+            <DownloadIcon size={18} />
+            {working ? 'Rendering ' + progress + '%' : 'Download ' + (still ? 'ZIP' : label)}
+          </button>
+          <button className="action" onClick={copy} aria-live="polite">
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? 'Copied' : 'Copy Markdown'}
+          </button>
+        </div>
         <p>
           {still ? (
-            'Unzip both images beside your README and paste this snippet.'
+            'Unzip both images beside your README and paste the Markdown.'
           ) : (
             <>
-              Save <code>{filename}</code> beside your README and add this Markdown.
+              Save <code>{filename}</code> beside your README and paste the Markdown.
             </>
           )}
         </p>
-        <code className="snippet">{markdown}</code>
-        <button className="action" onClick={copy} aria-live="polite">
-          {copied ? <CheckIcon /> : <CopyIcon />}
-          {copied ? 'Copied' : 'Copy Markdown'}
-        </button>
+        <details ref={snippet}>
+          <summary>View Markdown</summary>
+          <code className="snippet">{markdown}</code>
+        </details>
       </div>
       {error && <p role="alert">{error}</p>}
     </Modal>

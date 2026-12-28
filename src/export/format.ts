@@ -2,6 +2,7 @@ import { themeName, type Theme } from '../world/themes'
 import type { Scene } from '../render/scene'
 import type { Job } from './frames'
 import type { Film, Style } from './film'
+import { invitation, type Profile } from './profile'
 import { png } from './image'
 
 // Keep every encoder available after the app has loaded, including when
@@ -36,7 +37,11 @@ export function details(style: Style, format: Format) {
         (format === 'gif' ? 'A 12-second loop' : 'A still portrait') +
         ' with your crest, statistics and next goal.',
     }
-  return { label, size: '1280 × 768', info: 'See the finished valley first, then replay its growth.' }
+  return {
+    label,
+    size: '1280 × 768',
+    info: 'See the finished valley first, then replay its growth.',
+  }
 }
 
 async function encode(scene: Scene, format: Format, job: Job, movie: Film) {
@@ -57,27 +62,38 @@ export function embed(
   style: Style = 'world',
   includeStill = false,
   theme: Theme = 'meadow',
+  story?: Profile,
 ) {
   const suffix = style === 'world' ? '' : '-' + style
   const stem = 'commit-valley' + (theme === 'meadow' ? '' : '-' + theme) + suffix
   const image = stem + '.' + format
-  const title =
-    {
-      world: 'My Commit Valley',
-      evolution: 'How my Commit Valley grew',
-      card: 'My Commit Valley adventurer card',
-    }[style] + (theme === 'meadow' ? '' : ' · ' + themeName[theme])
+  const caption = story
+    ? '\n\n' + story.caption + '\n\n[' + invitation + '](' + story.href + ')'
+    : ''
+  const title = story
+    ? story.alt
+    : {
+        world: 'My Commit Valley',
+        evolution: 'How my Commit Valley grew',
+        card: 'My Commit Valley adventurer card',
+      }[style] + (theme === 'meadow' ? '' : ' · ' + themeName[theme])
   if (!includeStill || format === 'png') {
-    return { filename: image, image, still: null, markdown: '![' + title + '](./' + image + ')' }
+    return {
+      filename: image,
+      image,
+      still: null,
+      markdown: '![' + title + '](./' + image + ')' + caption,
+    }
   }
   const base = stem + (format === 'svg' ? '-svg' : '')
   const still = base + '-still.png'
-  const markdown = [
-    '<picture>',
-    '  <source media="(prefers-reduced-motion: reduce)" srcset="./' + still + '">',
-    '  <img src="./' + image + '" alt="' + title + '">',
-    '</picture>',
-  ].join('\n')
+  const markdown =
+    [
+      '<picture>',
+      '  <source media="(prefers-reduced-motion: reduce)" srcset="./' + still + '">',
+      '  <img src="./' + image + '" alt="' + title + '">',
+      '</picture>',
+    ].join('\n') + caption
   return { filename: base + '-readme.zip', image, still, markdown }
 }
 
@@ -89,9 +105,10 @@ export async function render(
   job: Job,
   movie: Film,
   includeStill = false,
+  story?: Profile,
 ) {
   const file = await encode(scene, format, job, movie)
-  const names = embed(format, movie.style, includeStill, scene.world.theme)
+  const names = embed(format, movie.style, includeStill, scene.world.theme, story)
   if (!names.still) return file
   job.signal.throwIfAborted()
   const still = png(movie, 2)

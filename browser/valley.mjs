@@ -212,6 +212,7 @@ async function embed(page, theme = 'meadow') {
   ])
   const file = download.suggestedFilename()
   assert.equal(file, theme === 'meadow' ? 'commit-valley.png' : 'commit-valley-' + theme + '.png')
+  await page.getByText('View Markdown', { exact: true }).click()
   assert.ok((await page.locator('code.snippet').innerText()).includes('(./' + file + ')'))
   const png = await readFile(await download.path())
   const dimensions = await page.evaluate(
@@ -304,6 +305,39 @@ async function reducedEmbed(page) {
     })
     assert.deepEqual(result, [base + 'reader/' + expected, 1120, 604])
   }
+}
+
+async function invitation(page) {
+  const params = '?grow=1&theme=sakura'
+  await page.goto(base + params)
+  const input = page.getByRole('textbox', { name: 'GitHub username' })
+  await page.waitForFunction(() => document.activeElement?.id === 'username')
+  assert.equal(await input.inputValue(), '')
+  assert.equal(await button(page, 'Sakura').getAttribute('aria-pressed'), 'true')
+  await page.goto(base + '?example=weekly&theme=neon')
+  await button(page, 'Export').click()
+  const snippet = page.locator('code.snippet')
+  const story = await snippet.textContent()
+  assert.match(story, /Fictional example · .*Friday.*mecha dragon/)
+  const href = await page
+    .getByRole('link', { name: 'Grow yours with Commit Valley' })
+    .getAttribute('href')
+  assert.ok(story.includes('](' + href + ')'))
+  assert.doesNotMatch(href, /localhost|127.0.0.1|example-friday/)
+  const toggle = page.getByRole('checkbox', { name: /personal caption/ })
+  await toggle.uncheck()
+  assert.equal(await snippet.textContent(), '![My Commit Valley · Neon](./commit-valley-neon.png)')
+  await toggle.check()
+  assert.equal(await snippet.textContent(), story)
+  await button(page, 'Evolution').click()
+  const track = page.getByRole('slider', { name: 'Preview position' })
+  await track.waitFor()
+  assert.match(await track.getAttribute('aria-valuetext'), /52 contributions/)
+  await track.press('Home')
+  for (let i = 0; i < 18; i++) await track.press('ArrowRight')
+  assert.match(await track.getAttribute('aria-valuetext'), /1 contribution ·/)
+  await track.press('End')
+  assert.match(await track.getAttribute('aria-valuetext'), /52 contributions/)
 }
 
 async function shortWindow(page) {
@@ -511,6 +545,7 @@ for (const engine of [chromium, webkit]) {
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
+    await check('invite visitors and open Evolution on the completed valley', invitation, true)
     await check('keep landmark notes clear of small islands in short windows', shortWindow)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check(

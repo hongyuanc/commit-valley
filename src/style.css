@@ -730,15 +730,15 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
-.examples button {
+:is(.examples, .landscapes) button {
   border: 2px solid transparent;
   border-radius: 12px;
   text-align: left;
 }
-.examples button:hover {
+:is(.examples, .landscapes) button:hover {
   background: var(--hover, #f2ead0);
 }
-.examples button[aria-pressed='true'] {
+:is(.examples, .landscapes) button[aria-pressed='true'] {
   border-color: var(--active-edge, #9fc48a);
   background: var(--tint, #ebf3cf);
 }

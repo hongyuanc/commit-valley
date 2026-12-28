@@ -2,6 +2,7 @@ import { liveEmbed } from '../src/export/live'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { PNG } from 'pngjs'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { afterEach, expect, it, vi } from 'vitest'
 import endpoint from '../api/valley'
 import { middleware } from '../server/api'
@@ -44,6 +45,39 @@ function graph(count: number) {
 
 const url = '/api/valley?username=Alice'
 
+// Inspect the actual encoded cover. Meadow has clear sky here, so dark
+// lettering must survive palette reduction across the width of the credit.
+async function creditColumns(bytes: Buffer, y: number) {
+  const image = await loadImage(bytes)
+  const p = createCanvas(176, 16).getContext('2d')
+  p.imageSmoothingEnabled = false
+  p.drawImage(image, 884, 2 * (y - 8), 352, 32, 0, 0, 176, 16)
+  const { data } = p.getImageData(0, 0, 176, 16)
+  const ink = new Set<number>()
+  for (let i = 0; i < data.length; i += 4) if (data[i + 1] < 130) ink.add((i / 4) % 176)
+  return ink.size
+}
+
+// Read the encoded centisecond delays, skipping color tables and compressed
+// image data so a matching byte sequence inside a frame can't count as a tick.
+function gifDelays(bytes: Buffer) {
+  const paletteBytes = (flags: number) => (flags & 0x80 ? 3 * (2 << (flags & 7)) : 0)
+  const delays: number[] = []
+  let pos = 13 + paletteBytes(bytes[10])
+  while (bytes[pos] !== 0x3b) {
+    const block = bytes[pos++]
+    if (block === 0x21) {
+      const label = bytes[pos++]
+      if (label === 0xf9) delays.push(bytes.readUInt16LE(pos + 2))
+    } else if (block === 0x2c) {
+      pos += 9 + paletteBytes(bytes[pos + 8]) + 1
+    } else throw new Error('Unexpected GIF block')
+    while (bytes[pos]) pos += bytes[pos] + 1
+    pos++
+  }
+  return delays
+}
+
 it('rejects invalid parameters and methods without fetching or rendering', async () => {
   const fetcher = vi.fn()
   vi.stubGlobal('fetch', fetcher)
@@ -53,8 +87,14 @@ it('rejects invalid parameters and methods without fetching or rendering', async
     url + '&username=alice',
     url + '&year=2024',
     url + '&theme=unknown',
+    url + '&biome=constructor',
+    url + '&biome=dunes&biome=frost',
     url + '&style=constructor',
     url + '&format=svg',
+    url + '&fps=0',
+    url + '&fps=24',
+    url + '&fps=6&fps=12',
+    url + '&format=png&fps=6',
     url + '&theme=neon&theme=neon',
     url + '&name=Home',
   ]) {
@@ -84,7 +124,12 @@ it('coalesces public lookups and updates the same image after an hour, even on a
   expect(first.res.getHeader('Cache-Control')).toBe('no-cache')
   expect(first.res.getHeader('Vercel-CDN-Cache-Control')).toContain('s-maxage=3600')
   const png = PNG.sync.read(first.bytes!)
-  expect([png.width, png.height]).toEqual([1280, 960])
+  expect([png.width, png.height]).toEqual([1280, 832])
+  // The skyline continues behind the stats. A flat footer would leave
+  // this strip between the two figures a single color.
+  const sky = new Set<number>()
+  for (let y = 740; y < 830; y += 2) sky.add(png.data.readUInt32BE((y * png.width + 940) * 4))
+  expect(sky.size).toBeGreaterThan(10)
   clock.mockReturnValue(4599000)
   const head = await get('HEAD')
   expect(head.res.getHeader('Vercel-CDN-Cache-Control')).toContain('s-maxage=1,')
@@ -114,7 +159,7 @@ it('serves a real looping GIF by default, isolating variants and retrying failed
   expect(failed.bytes).toBeUndefined()
   const { res, bytes, streamed } = await request(url, 'GET', handler)
   expect(streamed).toBe(true)
-  const cached = await request(url, 'GET', handler)
+  const cached = await request(url + '&fps=12', 'GET', handler)
   expect(cached.streamed).toBe(false)
   expect(cached.bytes?.equals(bytes!)).toBe(true)
   expect(bytes?.at(-1)).toBe(0x3b)
@@ -123,11 +168,49 @@ it('serves a real looping GIF by default, isolating variants and retrying failed
   expect(bytes?.includes('NETSCAPE2.0')).toBe(true)
   expect([bytes?.readUInt16LE(6), bytes?.readUInt16LE(8)]).toEqual([1280, 768])
   expect(bytes?.length).toBeLessThan(4500000)
+  expect(await creditColumns(bytes!, 364)).toBeGreaterThan(100)
   const variant = await request(url + '&theme=sakura&style=world&format=png', 'GET', handler)
   expect(variant.res.getHeader('Content-Type')).toBe('image/png')
   expect(PNG.sync.read(variant.bytes!).height).toBe(720)
   expect(fetcher).toHaveBeenCalledTimes(3)
 }, 15000)
+
+it('serves 12 FPS on existing links and caches a smaller 6 FPS loop separately', async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(graph(0)).mockResolvedValueOnce(graph(0))
+  vi.stubGlobal('fetch', fetcher)
+  const handler = liveHandler()
+  const card = url + '&style=card&format=gif'
+  const full = await request(card, 'GET', handler)
+  const compact = await request(card + '&fps=6', 'GET', handler)
+  for (const [bytes, rate] of [
+    [full.bytes!, 12],
+    [compact.bytes!, 6],
+  ] as const) {
+    expect([bytes.readUInt16LE(6), bytes.readUInt16LE(8)]).toEqual([1280, 832])
+    expect(await creditColumns(bytes, 27)).toBeGreaterThan(100)
+    const delays = gifDelays(bytes)
+    expect(delays).toHaveLength(12 * rate)
+    expect(delays.reduce((sum, delay) => sum + delay, 0)).toBe(1200)
+    expect(Math.min(...delays)).toBe(Math.floor(100 / rate))
+    expect(Math.max(...delays)).toBe(Math.ceil(100 / rate))
+  }
+  expect(compact.bytes!.length).toBeLessThan(full.bytes!.length)
+  expect((await request(card, 'GET', handler)).bytes?.equals(full.bytes!)).toBe(true)
+  expect(fetcher).toHaveBeenCalledTimes(2)
+}, 15000)
+
+it('credits live Pure World GIFs and leaves the reduced-motion still unmarked', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(() => graph(0)),
+  )
+  const handler = liveHandler()
+  const world = url + '&style=world'
+  const gif = await request(world + '&format=gif&fps=6', 'GET', handler)
+  const png = await request(world + '&format=png', 'GET', handler)
+  expect(await creditColumns(gif.bytes!, 16)).toBeGreaterThan(100)
+  expect(await creditColumns(png.bytes!, 16)).toBe(0)
+})
 
 it('keeps README Markdown stable across growth, with matching public links for reduced motion', () => {
   const origin = 'https://valley.example.org'
@@ -143,4 +226,33 @@ it('keeps README Markdown stable across growth, with matching public links for r
   expect(pair.markdown).toContain(`srcset="${origin}${png.path.replaceAll('&', '&amp;')}"`)
   expect(pair.markdown).toContain(`src="${origin}${gif.path.replaceAll('&', '&amp;')}"`)
   expect(pair.markdown).toContain('prefers-reduced-motion: reduce')
+  const compact = liveEmbed(origin, 'user-1', 'sakura', 'world', 'gif', true, 6)
+  expect(compact.path).toBe(gif.path + '&fps=6')
+  expect(compact.markdown).toBe(pair.markdown.replace('format=gif', 'format=gif&amp;fps=6'))
+})
+
+it('uses the chosen landscape in the image, still fallback, visit link and render cache', async () => {
+  const link = liveEmbed(
+    'https://valley.example.org',
+    'alice',
+    'sakura',
+    'world',
+    'gif',
+    true,
+    6,
+    'frost',
+  )
+  expect(link.markdown.match(/biome=frost/g)).toHaveLength(3)
+  expect(link.path).toContain('biome=frost')
+  const fetcher = vi.fn().mockImplementation(() => graph(4))
+  vi.stubGlobal('fetch', fetcher)
+  const handler = liveHandler()
+  const image = (id: string) => request(url + '&style=world&format=png&biome=' + id, 'GET', handler)
+  const first = await image('frost')
+  const second = await image('dunes')
+  expect(first.res.statusCode).toBe(200)
+  expect(second.res.statusCode).toBe(200)
+  expect(first.bytes!.equals(second.bytes!)).toBe(false)
+  expect((await image('frost')).bytes).toBe(first.bytes)
+  expect(fetcher).toHaveBeenCalledTimes(2)
 })

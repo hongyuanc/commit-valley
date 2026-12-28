@@ -1,7 +1,10 @@
+import type { Biome } from '../world/biomes'
 import { themeName, type Theme } from '../world/themes'
 import type { Style } from './film'
 
+export const publicHost = 'commit-valley.vercel.app'
 export type LiveFormat = 'gif' | 'png'
+export type LiveFPS = 12 | 6
 
 // A README can outlive the current counts, buildings, name and achievements.
 // Only put permanent public choices in the snippet.
@@ -12,10 +15,19 @@ export function liveEmbed(
   style: Style,
   format: LiveFormat,
   still: boolean,
+  fps: LiveFPS = 12,
+  biome?: Biome,
 ) {
-  const path = (format: LiveFormat) =>
-    '/api/valley?' + new URLSearchParams({ username: login, theme, style, format })
-  const visit = origin + '/?' + new URLSearchParams({ user: login, theme })
+  const path = (format: LiveFormat) => {
+    const params = new URLSearchParams({ username: login, theme, style, format })
+    if (biome) params.set('biome', biome)
+    // Existing links use the full frame rate. Only the smaller GIF needs a parameter.
+    if (format === 'gif' && fps === 6) params.set('fps', '6')
+    return '/api/valley?' + params
+  }
+  const target = new URLSearchParams({ user: login, theme })
+  if (biome) target.set('biome', biome)
+  const visit = origin + '/?' + target
   const image = origin + path(format)
   const alt = `@${login}’s GitHub contributions in Commit Valley · ${themeName[theme]}`
   const html = (url: string) => url.replaceAll('&', '&amp;')

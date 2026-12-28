@@ -1,5 +1,6 @@
 import { skyFor } from './render/skies'
-import { personalize } from './world/personal'
+import { isBiome, type Biome } from './world/biomes'
+import { personalize, type Personal } from './world/personal'
 import { Appearance } from './ui/Theme'
 import { ThemeSwitch } from './ui/ThemeSwitch'
 import { rememberTheme } from './data/appearance'
@@ -48,6 +49,8 @@ import { repository } from './export/profile'
 const params = new URLSearchParams(location.search)
 const initial = examples.find((e) => e.id === params.get('example'))?.id ?? 'steady'
 const initialUser = params.get('user') ?? ''
+const requested = params.get('biome')
+const initialBiome = isBiome(requested) ? requested : undefined
 const visitor = params.get('grow') === '1'
 type Dialog = 'examples' | 'guide' | 'export' | 'chronicle' | 'growth' | null
 
@@ -73,7 +76,11 @@ function Stat({
 
 export default function App({ initialTheme }: { initialTheme: Theme }) {
   const [theme, setTheme] = useState(initialTheme)
-  const [selection, setSelection] = useState<WorldSelection>(() => sample(initial))
+  const [selection, setSelection] = useState<WorldSelection>(() => {
+    const value = sample(initial)
+    if (initialBiome) value.data.personal = { biome: initialBiome }
+    return value
+  })
   const [username, setUsername] = useState(initialUser)
   const [modal, setModal] = useState<Dialog>(null)
   const [busy, setBusy] = useState(false)
@@ -93,7 +100,15 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   )
   useLayoutEffect(() => {
     const query = new URLSearchParams(location.search)
-    if (theme !== 'meadow' || query.has('theme') || query.has('example') || query.has('user')) {
+    if (personal?.biome) query.set('biome', personal.biome)
+    else query.delete('biome')
+    if (
+      query.has('biome') ||
+      theme !== 'meadow' ||
+      query.has('theme') ||
+      query.has('example') ||
+      query.has('user')
+    ) {
       query.set('theme', theme)
       history.replaceState(null, '', '?' + query)
     }
@@ -140,7 +155,16 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
     close()
   }
 
-  async function lookup(raw: string) {
+  function customize(value: Personal) {
+    const data = { ...selection.data, personal: value }
+    if (selection.source === 'github' || selection.source === 'saved') {
+      const latest = stored(login)
+      if (latest) keep({ ...latest, personal: value })
+    }
+    setSelection({ ...selection, data })
+  }
+
+  async function lookup(raw: string, biome?: Biome) {
     const login = raw.trim().replace(/^@/, '')
     if (!validLogin(login)) {
       setError('Enter a GitHub username using 1–39 letters, numbers or single hyphens.')
@@ -163,6 +187,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
         celebrate(catalog.filter((g) => now.earned[g.id] && !before.earned[g.id]))
       } else celebrate([])
       keep(data)
+      if (biome) data.personal = { ...data.personal, biome }
       setSelection({ source: 'github', example: null, data })
       setUsername(data.login)
       history.replaceState(null, '', '?user=' + data.login)
@@ -178,7 +203,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   }
 
   useEffect(() => {
-    if (initialUser) void lookup(initialUser)
+    if (initialUser) void lookup(initialUser, initialBiome)
     else if (visitor) input.current?.focus({ preventScroll: true })
     return () => request.current?.abort()
   }, [])
@@ -212,7 +237,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
             </h1>
             <p>
               {visitor && example
-                ? 'Grow your own village from GitHub activity.'
+                ? 'Grow a live village in your README.'
                 : 'Grow a little world, one commit at a time.'}
             </p>
           </div>
@@ -374,7 +399,18 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
               themeName[theme]}
         </p>
         {modal === 'guide' && <Guide close={close} />}
-        {modal === 'examples' && <Examples current={selection} pick={choose} close={close} />}
+        {modal === 'examples' && (
+          <Examples
+            world={world}
+            setBiome={(biome) => {
+              customize({ ...personal, biome })
+              close()
+            }}
+            current={selection}
+            pick={choose}
+            close={close}
+          />
+        )}
         {modal === 'chronicle' && (
           <Chronicle
             world={world}
@@ -398,15 +434,9 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
         {(modal === 'export' || modal === 'growth') && (
           <Export
             scene={scene}
+            replay={modal === 'growth'}
             personal={personal}
-            customize={(value) => {
-              const data = { ...selection.data, personal: value }
-              if (selection.source === 'github' || selection.source === 'saved') {
-                const latest = stored(login)
-                if (latest) keep({ ...latest, personal: value })
-              }
-              setSelection({ ...selection, data })
-            }}
+            customize={customize}
             close={close}
             source={selection.source}
             owner={

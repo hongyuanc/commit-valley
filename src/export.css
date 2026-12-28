@@ -196,6 +196,12 @@
   }
 }
 @media (max-width: 390px) {
+  .export-dialog .live-formats {
+    gap: 5px;
+  }
+  .export-dialog .live-formats button {
+    font-size: clamp(12px, 3.7vw, 14px);
+  }
   .chronicle-actions {
     flex-direction: column;
     gap: 15px;
@@ -405,11 +411,8 @@
 .live-embed {
   overflow-wrap: anywhere;
 }
-.live-embed strong {
-  font-size: 17px;
-}
 .live-embed .action {
-  margin-top: 6px;
+  margin-bottom: 6px;
 }
 .live-embed small {
   margin-top: 6px;

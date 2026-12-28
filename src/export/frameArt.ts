@@ -3,7 +3,9 @@ import { crest } from '../art/crest'
 import { box, type Pen } from '../render/pixels'
 import type { World } from '../world/model'
 import { findReward } from '../world/progression'
-import { github, lettering } from './mount'
+import type { Style } from './film'
+import { publicHost } from './live'
+import { github, haze, lettering } from './mount'
 import { fullDate, spotlight, requirement } from '../ui/landmarks'
 
 function metric(n: number, label: string) {
@@ -31,12 +33,21 @@ function text(
   p.fillText(msg, x, y, width)
 }
 
+// The replay uses its upper right corner for activity counts throughout
+// the loop. Keep the address fixed beside the caption instead.
+const markWidth = 176
+export function watermark(p: Pen, world: World, style: Style) {
+  const { ink } = lettering(world)
+  const y = style === 'evolution' ? 364 : style === 'world' ? 16 : 27
+  text(p, publicHost, 618, y, display(20), ink + 'ca', 'right', markWidth)
+}
+
 /** Never truncate a GitHub handle or lose the source of an imported calendar. */
-function signature(p: Pen, owner: string, ink: string, reserved: number) {
+function signature(p: Pen, owner: string, ink: string, reserved: number, singleLine = false) {
   p.font = sans(20)
   const space = 548 - reserved
   const width = p.measureText(owner).width
-  const stacked = reserved > 0 && width > space * 1.4
+  const stacked = !singleLine && reserved > 0 && width > space * 1.4
   const size = stacked ? 18 : 24
   const y = stacked ? 16 : 27
   github(p, 22, y - size / 2, size, ink)
@@ -61,21 +72,41 @@ function badge(p: Pen, world: World, x: number, y: number, scale: number) {
   )
 }
 
-export function cardArt(p: Pen, world: World, owner: string, title: string) {
-  const { ink, muted, paper } = lettering(p, world, 'card')
+export function cardArt(p: Pen, world: World, owner: string, title: string, live: boolean) {
+  const { ink, muted, paper } = lettering(world)
   p.font = sans(17, 720)
-  const stacked = signature(p, owner, ink, Math.min(370, p.measureText(title).width))
+  const stacked = signature(
+    p,
+    owner,
+    ink,
+    live ? markWidth : Math.min(370, p.measureText(title).width),
+    live,
+  )
   if (stacked) text(p, title, 48, 38, sans(16, 720), ink)
   else if (title) text(p, title, 618, 28, sans(17, 720), ink, 'right', 370)
   const { earned, scores } = world.progress
-  box(p, 0, 368, 640, 112, paper)
-  badge(p, world, 25, 404, 2)
-  text(p, world.identity.name, 74, earned.camp ? 411 : 424, display(41), ink, 'left', 240)
-  if (earned.camp) text(p, 'Founded ' + fullDate(earned.camp), 75, 440, sans(16, 680), muted)
+  if (live) haze(p, world, 74)
+  else box(p, 0, 368, 640, 112, paper)
+  const center = live ? p.canvas.height - 34 : 424
+  const heading = center - (live ? 11 : 13)
+  const detail = center + (live ? 14 : 16)
+  const labelFont = sans(live ? 15 : 16, live ? 740 : 680)
+  badge(p, world, 25, center - 20, 2)
+  text(
+    p,
+    world.identity.name,
+    74,
+    earned.camp ? heading : center,
+    display(live ? 36 : 41),
+    ink,
+    'left',
+    240,
+  )
+  if (earned.camp) text(p, 'Founded ' + fullDate(earned.camp), 75, detail, labelFont, muted)
   const stat = (x: number, n: number, label: string) => {
     const { value, unit } = metric(n, label)
-    text(p, value, x, 411, sans(29, 850), ink, 'center', 138)
-    text(p, unit, x, 440, sans(16, 680), muted, 'center')
+    text(p, value, x, heading, sans(live ? 26 : 29, 850), ink, 'center', 138)
+    text(p, unit, x, detail, labelFont, muted, 'center')
   }
   stat(394, scores.total, 'contribution')
   stat(552, scores.active, 'active day')
@@ -126,8 +157,10 @@ export function evolutionArt(
   length: number,
   moment: Moment,
   title: string,
+  marked: boolean,
 ) {
-  const { ink } = lettering(p, world, 'evolution')
+  const { ink } = lettering(world)
+  haze(p, world, 44)
   replayHeader(p, world, owner, ink)
   const complete = step === length - 1
   const [label, story] = connection(world, moment, complete)
@@ -139,6 +172,10 @@ export function evolutionArt(
     if (title) text(p, title, 618, 364, sans(17, 720), ink, 'right', 360)
   } else {
     text(p, label, 22, 364, sans(17), ink)
-    text(p, story, 618, 364, sans(17, 720), ink, 'right', 448)
+    if (marked) {
+      const x = 22 + Math.ceil(p.measureText(label).width) + 20
+      if (story) text(p, '·', x - 10, 364, sans(18), ink, 'center')
+      text(p, story, x, 364, sans(17, 720), ink, 'left', 600 - markWidth - x)
+    } else text(p, story, 618, 364, sans(17, 720), ink, 'right', 448)
   }
 }

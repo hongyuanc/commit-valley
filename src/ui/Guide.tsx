@@ -8,9 +8,13 @@ export function Guide({ close }: { close: () => void }) {
   return (
     <Modal title="How it works" close={close}>
       <p>
-        Generate a valley with a GitHub username, or choose an offline example. Your first visit
-        brings in the last 365 days. Switch between Meadow, Sakura and Neon to see the same valley
-        with different buildings and trophies.
+        Enter your GitHub username and choose Generate. Open <strong>Export</strong> and choose{' '}
+        <strong>Copy live Markdown</strong>. Paste it into your README once. Your valley updates
+        with the last 365 days of public GitHub activity.
+      </p>
+      <p>
+        Open the world menu at the bottom left to try four landscapes on your calendar or explore an
+        offline example. Each landscape works with Meadow, Sakura and Neon.
       </p>
       <div className="guide-row">
         <Mini kind="camp" />
@@ -62,16 +66,11 @@ export function Guide({ close }: { close: () => void }) {
           <strong>Come back in any season</strong>
           <p>
             Generate again to refresh the valley. This browser remembers each handle’s best daily
-            counts. Under Export, personalize your crest, companion and skyline. Save a copy or
-            forget a world in History.
+            counts. Choose Download files in Export to personalize your crest, companion and
+            skyline. Save a copy or forget a world in History.
           </p>
         </div>
       </div>
-      <p>
-        To keep your README up to date, generate a GitHub world and choose{' '}
-        <strong>Export → Live README</strong>. Paste the Markdown once. The image follows your last
-        365 days of public activity.
-      </p>
       <p className="soft">
         Pick a landmark to explore the latest 365 days. Drag to pan, scroll or pinch to zoom. With
         the map focused, use the arrow keys to pan, + and − to zoom, 1 for native pixels and 0 to

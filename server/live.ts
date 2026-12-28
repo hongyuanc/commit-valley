@@ -1,10 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { validLogin } from '../src/data/calendar.ts'
+import { isBiome } from '../src/world/biomes.ts'
 import { isTheme } from '../src/world/themes.ts'
 import { fetchCalendar, LookupError } from './github.ts'
 
 const lifetime = 3600
-const allowed = ['username', 'theme', 'style', 'format']
+const allowed = ['username', 'theme', 'style', 'format', 'fps', 'biome']
 
 function options(url: string) {
   const params = new URL(url, 'http://localhost').searchParams
@@ -14,25 +15,40 @@ function options(url: string) {
   const theme = params.get('theme') ?? 'meadow'
   const style = params.get('style') ?? 'evolution'
   const format = params.get('format') ?? 'gif'
+  const biome = params.get('biome') ?? undefined
+  const fps = params.get('fps') ?? '12'
   if (
+    (biome !== undefined && !isBiome(biome)) ||
     !validLogin(username) ||
     !isTheme(theme) ||
     (style !== 'evolution' && style !== 'card' && style !== 'world') ||
-    (format !== 'gif' && format !== 'png')
+    (format !== 'gif' && format !== 'png') ||
+    (fps !== '12' && fps !== '6') ||
+    (format === 'png' && params.has('fps'))
   )
     throw new LookupError(400)
-  return { login: username.toLowerCase(), theme, style, format } as const
+  return {
+    login: username.toLowerCase(),
+    biome,
+    theme,
+    style,
+    format,
+    fps: fps === '6' ? 6 : 12,
+  } as const
 }
 
 type Frame = (bytes: Uint8Array) => void
 
-async function draw({ login, theme, style, format }: ReturnType<typeof options>, onFrame: Frame) {
+async function draw(
+  { login, biome, theme, style, format, fps }: ReturnType<typeof options>,
+  onFrame: Frame,
+) {
   // Always fetch anonymously, even on a local server with a GraphQL credential.
   const [calendar, { render }] = await Promise.all([
     fetchCalendar(login),
     import('../output/renderer/valley.mjs'),
   ])
-  const image = await render(calendar, theme, style, format, onFrame)
+  const image = await render(calendar, theme, style, format, onFrame, fps, biome)
   const bytes = Buffer.from(await image.arrayBuffer())
   return { bytes, until: Date.now() + lifetime * 1000 }
 }

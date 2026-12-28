@@ -399,6 +399,37 @@
 .picker {
   width: min(calc(100vw - 30px), 610px);
 }
+.landscapes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 5px 0 7px;
+}
+.landscapes button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 6px 2px;
+  background: var(--inset, #f5eed9);
+  font-size: 14px;
+}
+.landscapes canvas {
+  width: 100%;
+  height: auto;
+}
+.landscapes svg {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+}
+@media (max-width: 550px) {
+  .landscapes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .landscapes canvas {
+    max-width: 142px;
+  }
+}
 .examples {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

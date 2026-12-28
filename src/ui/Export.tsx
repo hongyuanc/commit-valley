@@ -17,6 +17,7 @@ interface Props {
   scene: Scene
   owner: string
   source: WorldSelection['source']
+  replay: boolean
   personal?: Personal
   customize: (value: Personal) => void
   close: () => void
@@ -24,8 +25,10 @@ interface Props {
 
 const preferred = (): Format =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif'
-export function Export({ scene, owner, source, close, personal, customize }: Props) {
-  const [live, setLive] = useState(false)
+export function Export({ scene, owner, source, replay, close, personal, customize }: Props) {
+  const canShareLive = source === 'github' || source === 'saved'
+  // The Chronicle's "Watch it grow" opens the local, seekable replay.
+  const [live, setLive] = useState(canShareLive && !replay)
   const [style, setStyle] = useState<Style>('evolution')
   const [format, setFormat] = useState<Format>('gif')
   const { motto, title: honor } = scene.world.personal ?? {}
@@ -49,7 +52,7 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
   useEffect(() => {
     if (live) return
     let mounted = true
-    film(scene, style, owner, cutout, title).then(
+    film(scene, style, owner, { transparent: cutout, title }).then(
       (prepared) => {
         if (mounted) setMovie(prepared)
       },
@@ -256,8 +259,19 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
   )
   return (
     <Modal title="Export your valley" variant="export-dialog" close={close}>
-      {(source === 'github' || source === 'saved') && (
+      {canShareLive && (
         <div className="export-target" role="group" aria-label="Export destination">
+          <button
+            className="bare"
+            aria-pressed={live}
+            disabled={working}
+            onClick={() => {
+              setEditing(false)
+              setLive(true)
+            }}
+          >
+            <SyncIcon /> Live README
+          </button>
           <button
             className="bare"
             aria-pressed={!live}
@@ -265,14 +279,6 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
             onClick={() => setLive(false)}
           >
             <DownloadIcon /> Download files
-          </button>
-          <button
-            className="bare"
-            aria-pressed={live}
-            disabled={working}
-            onClick={() => setLive(true)}
-          >
-            <SyncIcon /> Live README
           </button>
         </div>
       )}
@@ -290,7 +296,12 @@ export function Export({ scene, owner, source, close, personal, customize }: Pro
         ))}
       </div>
       {live ? (
-        <LiveReadme login={scene.world.login} theme={scene.world.theme} style={style} />
+        <LiveReadme
+          biome={scene.world.personal?.biome}
+          login={scene.world.login}
+          theme={scene.world.theme}
+          style={style}
+        />
       ) : (
         downloadOptions
       )}

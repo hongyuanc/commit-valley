@@ -1,3 +1,5 @@
+import { biomes, landscape, type Biome } from '../world/biomes'
+import type { World } from '../world/model'
 import type { Theme } from '../world/themes'
 import { progression } from '../world/progression'
 import { useTheme } from './Theme'
@@ -70,11 +72,47 @@ function usePreviews() {
   return slots
 }
 
+function Landscapes({ world, choose }: { world: World; choose: (biome: Biome) => void }) {
+  const grid = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const tiles = grid.current!.querySelectorAll('canvas')
+    let i = 0
+    function paint() {
+      const tile = surface()
+      makeScene({ ...world, biome: biomes[i] }).draw(tile, 1.5)
+      const p = tiles[i].getContext('2d')!
+      p.drawImage(tile.canvas, 0, 0)
+      if (++i < biomes.length) frame = requestAnimationFrame(paint)
+    }
+    let frame = requestAnimationFrame(paint)
+    return () => cancelAnimationFrame(frame)
+  }, [world])
+  return (
+    <section>
+      <h3>Landscape</h3>
+      <p>Keep your calendar, streets and rewards. Choose a new home for your villagers.</p>
+      <div className="landscapes" ref={grid}>
+        {biomes.map((id) => (
+          <button key={id} aria-pressed={id === world.biome} onClick={() => choose(id)}>
+            <canvas width={560} height={302} aria-hidden="true" />
+            <strong>{landscape[id]}</strong>
+            {id === world.biome && <CheckIcon size={16} />}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function Examples({
+  world,
+  setBiome,
   current,
   pick,
   close,
 }: {
+  world: World
+  setBiome: (biome: Biome) => void
   current: WorldSelection
   pick: (value: WorldSelection, theme?: Theme) => void
   close: () => void
@@ -115,6 +153,7 @@ export function Examples({
   }
   return (
     <Modal title="Choose a world" close={close} variant="picker">
+      <Landscapes world={world} choose={setBiome} />
       {profiles.length > 0 && (
         <section>
           <h3>Saved in this browser</h3>

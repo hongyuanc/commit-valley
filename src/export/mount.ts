@@ -8,20 +8,22 @@ const mounts = {
   neon: { ink: '#fcfaff', muted: '#dad1ff', paper: '#1a123e' },
 }
 
-/** Keep the sky intact. A little haze lifts the replay captions off the skyline. */
-export function lettering(p: Pen, world: World, style: 'evolution' | 'card') {
+export function lettering(world: World) {
   const light = world.personal?.light
-  const colors = mounts[light === 'night' ? 'neon' : light === 'sunset' ? 'sakura' : world.theme]
-  if (style === 'evolution') {
-    const haze = p.createLinearGradient(0, 384, 0, 340)
-    haze.addColorStop(0, colors.paper + 'dc')
-    // Clouds cross the captions during the landing, even after dark.
-    if (light === 'night' || light === 'sunset') haze.addColorStop(0.65, colors.paper + 'a0')
-    haze.addColorStop(1, colors.paper + '00')
-    p.fillStyle = haze
-    p.fillRect(0, 340, 640, 44)
-  }
-  return colors
+  return mounts[light === 'night' ? 'neon' : light === 'sunset' ? 'sakura' : world.theme]
+}
+
+/** Keep the clouds visible through the card stats and replay captions. */
+export function haze(p: Pen, world: World, depth: number) {
+  const { paper } = lettering(world)
+  const bottom = p.canvas.height
+  const wash = p.createLinearGradient(0, bottom, 0, bottom - depth)
+  wash.addColorStop(0, paper + 'dc')
+  if (world.personal?.light === 'night' || world.personal?.light === 'sunset')
+    wash.addColorStop(0.65, paper + 'a0')
+  wash.addColorStop(1, paper + '00')
+  p.fillStyle = wash
+  p.fillRect(0, bottom - depth, p.canvas.width, depth)
 }
 
 /*! @license MarkGithubIcon, 24px, @primer/octicons-react

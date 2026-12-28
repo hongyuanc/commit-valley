@@ -6,7 +6,8 @@ import { box, surface, type Pen } from '../render/pixels'
 import { makeScene, type Scene } from '../render/scene'
 import { atMoment, evolution, type Moment } from '../world/evolution'
 import { HEIGHT, WIDTH, type World } from '../world/model'
-import { cardArt, evolutionArt } from './frameArt'
+import type { LiveFormat } from './live'
+import { cardArt, evolutionArt, watermark } from './frameArt'
 import { timeline } from './timeline'
 import { finale, lift } from './finale'
 
@@ -16,7 +17,8 @@ export const styles = {
   world: 'Pure World',
 } as const
 export type Style = keyof typeof styles
-export const heights = { world: 360, card: 480, evolution: 384 }
+const heights = { world: 360, card: 480, evolution: 384 }
+export const liveHeights = { ...heights, card: 416 }
 const journeyTop = 49
 export type Film = Awaited<ReturnType<typeof film>>
 
@@ -48,14 +50,28 @@ function discovery(p: Pen, world: World, moment: Moment, age: number, t: number)
   }
 }
 
+// Extend the open sky between the moon and the low clouds. Both edges
+// keep their original pixels, including the skyline behind the stats.
+function cardSky(image: CanvasImageSource) {
+  const sky = surface(640, liveHeights.card)
+  const extra = liveHeights.card - 360
+  sky.drawImage(image, 0, 0, 640, 126, 0, 0, 640, 126)
+  sky.drawImage(image, 0, 126, 640, 96, 0, 126, 640, 96 + extra)
+  sky.drawImage(image, 0, 222, 640, 138, 0, 222 + extra, 640, 138)
+  return sky.canvas
+}
+
 /** One native canvas composition for playback, PNG and GIF. A journey
  * composes each intermediate world on demand, once per open preview. */
 export async function film(
   scene: Scene,
   style: Style,
   owner: string,
-  transparent = false,
-  title = '',
+  {
+    transparent = false,
+    title = '',
+    live,
+  }: { transparent?: boolean; title?: string; live?: LiveFormat } = {},
 ) {
   // Cutouts are independent of both the sky and the fonts. Keep them
   // available even if a decorated presentation fails to load.
@@ -69,20 +85,21 @@ export async function film(
       draw: (p: Pen, frame: number) => scene.draw(p, frame / FPS),
     }
   }
-  const [sky] = await Promise.all([
+  const marked = live === 'gif'
+  const [image] = await Promise.all([
     skyFor(scene.world.theme, 'sky', scene.world.personal?.light, scene.rightSun),
-    style === 'world' ? undefined : loadFonts(),
+    style === 'world' && !marked ? undefined : loadFonts(),
   ])
   const width = 640,
-    height = heights[style]
+    height = live ? liveHeights[style] : heights[style]
   const tile = surface()
   const layer = surface(width, height)
-  // Slide the native 640 × 360 sky under the frame without stretching its pixels.
-  const skyY = style === 'card' ? 8 : style === 'evolution' ? 12 : 0
+  const sky = live && style === 'card' ? cardSky(image) : image
+  const skyY = style === 'card' && !live ? 8 : style === 'evolution' ? 12 : 0
   const moments = style === 'evolution' ? evolution(scene.world) : []
   const track = timeline(moments.length || 1)
   const scenes = new Map<number, Scene>()
-  const origin = style === 'card' ? 64 : style === 'evolution' ? journeyTop : 29
+  const origin = style === 'world' ? 29 : style === 'card' && !live ? 64 : journeyTop
   let painted = -1
 
   function draw(p: Pen, frame: number) {
@@ -99,11 +116,13 @@ export async function film(
     p.drawImage(sky, 0, skyY)
     if (style === 'evolution') p.drawImage(sky, 0, 359, width, 1, 0, height - skyY, width, skyY)
     p.drawImage(tile.canvas, (width - WIDTH) / 2, origin + lift(age))
-    if (style === 'world') return
+    if (style === 'world' && !marked) return
     if (painted !== step) {
       layer.clearRect(0, 0, width, height)
-      if (style === 'card') cardArt(layer, current.world, owner, title)
-      else evolutionArt(layer, current.world, owner, step, moments.length, moment, title)
+      if (style === 'card') cardArt(layer, current.world, owner, title, !!live)
+      if (style === 'evolution')
+        evolutionArt(layer, current.world, owner, step, moments.length, moment, title, marked)
+      if (marked) watermark(layer, current.world, style)
       painted = step
     }
     if (moment && step > 0 && step < moments.length - 1 && age <= -5)

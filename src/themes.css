@@ -367,7 +367,8 @@ header form {
 [data-theme='sakura'] .touch-help {
   color: #6e3251;
 }
-[data-theme='neon'] :is(.examples button, .formats button)[aria-pressed='true'] {
+[data-theme='neon']
+  :is(.examples button, .landscapes button, .formats button)[aria-pressed='true'] {
   border-color: var(--active-edge);
 }
 

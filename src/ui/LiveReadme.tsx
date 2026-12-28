@@ -1,10 +1,15 @@
 import { useRef, useState } from 'react'
 import { CheckIcon, CopyIcon } from '@primer/octicons-react'
+import type { Biome } from '../world/biomes'
 import type { Theme } from '../world/themes'
-import { heights, type Style } from '../export/film'
-import { liveEmbed, type LiveFormat } from '../export/live'
+import { liveHeights, type Style } from '../export/film'
+import { liveEmbed, publicHost } from '../export/live'
 
-const origin = __VALLEY_ORIGIN__ || 'https://commit-valley.vercel.app'
+const origin = __VALLEY_ORIGIN__ || 'https://' + publicHost
+const smooth = { format: 'gif', fps: 12 } as const
+const compact = { format: 'gif', fps: 6 } as const
+const png = { format: 'png', fps: undefined } as const
+const formats = [smooth, compact, png]
 
 function LiveImage({ path, alt, style }: { path: string; alt: string; style: Style }) {
   const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading')
@@ -12,8 +17,8 @@ function LiveImage({ path, alt, style }: { path: string; alt: string; style: Sty
     <div
       className="live-preview"
       style={{
-        aspectRatio: '640 / ' + heights[style],
-        maxWidth: (32 * 640) / heights[style] + 'dvh',
+        aspectRatio: '640 / ' + liveHeights[style],
+        maxWidth: (32 * 640) / liveHeights[style] + 'dvh',
       }}
     >
       {state === 'failed' ? (
@@ -39,15 +44,34 @@ function LiveImage({ path, alt, style }: { path: string; alt: string; style: Sty
   )
 }
 
-export function LiveReadme({ login, theme, style }: { login: string; theme: Theme; style: Style }) {
-  const [format, setFormat] = useState<LiveFormat>(() =>
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif',
+export function LiveReadme({
+  biome,
+  login,
+  theme,
+  style,
+}: {
+  biome?: Biome
+  login: string
+  theme: Theme
+  style: Style
+}) {
+  const [choice, setChoice] = useState<(typeof formats)[number]>(() =>
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? png : smooth,
   )
   const [still, setStill] = useState(false)
   const [copied, setCopied] = useState('')
   const [failed, setFailed] = useState('')
   const snippet = useRef<HTMLDetailsElement>(null)
-  const { path, alt, markdown } = liveEmbed(origin, login, theme, style, format, still)
+  const { path, alt, markdown } = liveEmbed(
+    origin,
+    login,
+    theme,
+    style,
+    choice.format,
+    still,
+    choice.fps,
+    biome,
+  )
   async function copy() {
     setFailed('')
     try {
@@ -61,37 +85,40 @@ export function LiveReadme({ login, theme, style }: { login: string; theme: Them
   return (
     <>
       <LiveImage key={path} path={path} alt={alt} style={style} />
-      <div className="formats" role="group" aria-label="Live image format">
-        {(['gif', 'png'] as const).map((choice) => (
-          <button key={choice} aria-pressed={choice === format} onClick={() => setFormat(choice)}>
-            {choice === 'gif' ? 'Animated GIF' : 'Still PNG'}
+      <div className="formats live-formats" role="group" aria-label="Live image format">
+        {formats.map((option) => (
+          <button
+            key={option.fps ?? option.format}
+            aria-pressed={choice === option}
+            onClick={() => setChoice(option)}
+          >
+            {option.format === 'gif' ? `GIF · ${option.fps} FPS` : 'Still PNG'}
           </button>
         ))}
       </div>
-      {format === 'gif' && (
+      {choice.format === 'gif' && (
         <label className="include-still">
           <input type="checkbox" checked={still} onChange={(e) => setStill(e.target.checked)} />
           Include a still for reduced motion
         </label>
       )}
       <div className="embed live-embed">
-        <strong>Paste once into your README</strong>
-        <p>
-          This image uses @{login}’s last 365 days of public GitHub activity. It refreshes on the
-          next view after an hour. GitHub may cache it longer.
-        </p>
         <button className="action green" onClick={copy} aria-live="polite">
           {copied === markdown ? <CheckIcon /> : <CopyIcon />}
           {copied === markdown ? 'Copied' : 'Copy live Markdown'}
         </button>
+        <p>
+          Paste once into your README. Your valley follows @{login}’s last 365 days of public GitHub
+          activity.
+        </p>
         <details ref={snippet}>
           <summary>View Markdown</summary>
           <code className="snippet">{markdown}</code>
         </details>
         {failed === markdown && <p role="alert">Select the Markdown to copy it manually.</p>}
         <small>
-          Hosted by {new URL(origin).host}. Choose Download files to include saved history and
-          customizations.
+          {new URL(origin).host} refreshes the image on the first view after an hour. GitHub may
+          cache it longer. Choose Download files for saved history and customizations.
         </small>
       </div>
     </>

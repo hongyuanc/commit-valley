@@ -156,6 +156,7 @@ async function chronicle(page) {
   assert.match(await page.locator('dialog').innerText(), /0 contributions · 0 active days/)
   await button(page, 'Overview').click()
   await button(page, 'Watch it grow').click()
+  assert.equal(await button(page, 'Download files').getAttribute('aria-pressed'), 'true')
   await button(page, 'Play preview').waitFor()
   const track = page.getByRole('slider', { name: 'Preview position' })
   assert.equal(await track.inputValue(), '0')
@@ -422,6 +423,37 @@ async function picker(page) {
   await page.keyboard.press('Escape')
   const picker = page.locator('.selection')
   await picker.click()
+  const cards = page.locator('.landscapes canvas')
+  await page.waitForFunction(() => {
+    const previews = Array.from(document.querySelectorAll('.landscapes canvas'))
+    return (
+      previews.length === 4 &&
+      previews.every((c) =>
+        c
+          .getContext('2d')
+          .getImageData(0, 0, c.width, c.height)
+          .data.some((v) => v),
+      )
+    )
+  })
+  assert.equal(new Set(await cards.evaluateAll((list) => list.map((c) => c.toDataURL()))).size, 4)
+  const addresses = () =>
+    page
+      .locator('.site')
+      .evaluateAll((list) =>
+        list.map((b) => [
+          b.style.left,
+          b.style.top,
+          b.getAttribute('aria-label').split(', ').slice(1),
+        ]),
+      )
+  const before = await addresses()
+  await button(page, 'Amber Dunes').press('Enter')
+  await page.locator('dialog').waitFor({ state: 'hidden' })
+  assert.equal(new URL(page.url()).searchParams.get('biome'), 'dunes')
+  assert.deepEqual(await addresses(), before)
+  await picker.click()
+  assert.equal(await button(page, 'Amber Dunes').getAttribute('aria-pressed'), 'true')
   const option = (name) => page.locator('.examples button').filter({ hasText: name })
   assert.equal(await page.locator('.examples button').count(), 12)
   assert.match(await option('Release day').innerText(), /10 pts/)
@@ -531,6 +563,7 @@ async function themeRecord(page) {
   const pixels = () => page.locator('.map canvas').evaluate((c) => c.toDataURL())
   const initial = await pixels()
   await button(page, 'Export').click()
+  await button(page, 'Download files').click()
   const customize = page.getByText('Personalize your valley', { exact: true })
   await customize.focus()
   await page.keyboard.press('Enter')
@@ -577,6 +610,7 @@ async function themeRecord(page) {
   assert.equal(await pixels(), expected)
   assert.equal(requests, 1)
   await button(page, 'Export').click()
+  assert.equal(await button(page, 'Live README').count(), 0)
   await customize.click()
   await button(page, 'Reset style').click()
   await page.keyboard.press('Escape')
@@ -597,6 +631,31 @@ async function liveReadme(page) {
   await page.goto(base + '?user=valley-test&theme=neon')
   await page.getByText('GitHub world', { exact: true }).waitFor()
   await button(page, 'Export').click()
+  const destinations = page.getByRole('group', { name: 'Export destination' })
+  const labels = await destinations.getByRole('button').allTextContents()
+  assert.deepEqual(
+    labels.map((label) => label.trim()),
+    ['Live README', 'Download files'],
+  )
+  assert.equal(await button(page, 'Live README').getAttribute('aria-pressed'), 'true')
+  assert.equal(await button(page, 'Download files').getAttribute('aria-pressed'), 'false')
+  assert.equal(await page.locator('.playback').count(), 0)
+  const copy = button(page, 'Copy live Markdown')
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.copiedMarkdown = text
+        },
+      },
+    })
+  })
+  await copy.click()
+  await button(page, 'Copied').waitFor()
+  const copied = await page.evaluate(() => window.copiedMarkdown)
+  assert.match(copied, /^\[!\[.*\]\(https:\/\/.+\)\]\(https:\/\/.+\)$/)
+  await button(page, 'Download files').click()
   await page.getByText('Personalize your valley', { exact: true }).click()
   await page.getByRole('textbox', { name: 'Motto' }).fill('Local only')
   await button(page, 'Live README').press('Enter')
@@ -604,6 +663,7 @@ async function liveReadme(page) {
   await page.locator('.live-preview img').waitFor()
   const snippet = page.locator('code.snippet')
   const markdown = await snippet.textContent()
+  assert.equal(markdown, copied)
   assert.match(
     markdown,
     /https:\/\/[^/]+\/api\/valley\?username=valley-test&theme=neon&style=evolution&format=png/,
@@ -614,11 +674,19 @@ async function liveReadme(page) {
     '/api/valley?username=valley-test&theme=neon&style=evolution&format=png',
   )
   await button(page, 'Adventurer Card').click()
-  await button(page, 'Animated GIF').click()
+  await button(page, 'GIF · 12 FPS').click()
+  const full = await snippet.textContent()
+  assert.match(full, /style=card&format=gif\)/)
+  await button(page, 'GIF · 6 FPS').click()
+  assert.equal(await snippet.textContent(), full.replace('format=gif', 'format=gif&fps=6'))
+  assert.equal(
+    await page.locator('.live-preview img').getAttribute('src'),
+    '/api/valley?username=valley-test&theme=neon&style=card&format=gif&fps=6',
+  )
   await page.getByRole('checkbox', { name: 'Include a still for reduced motion' }).check()
   const pair = await snippet.textContent()
-  assert.match(pair, /style=card&amp;format=gif/)
-  assert.match(pair, /style=card&amp;format=png/)
+  assert.match(pair, /style=card&amp;format=gif&amp;fps=6"/)
+  assert.match(pair, /style=card&amp;format=png"/)
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: {
@@ -640,6 +708,20 @@ async function liveReadme(page) {
   await page.goto(base)
   await button(page, 'Export').click()
   assert.equal(await button(page, 'Live README').count(), 0)
+  await page.keyboard.press('Escape')
+  await page.locator('.selection').click()
+  await page.locator('.saved button').filter({ hasText: '@valley-test' }).click()
+  await page.getByText('Saved world', { exact: true }).waitFor()
+  await page.locator('.selection').click()
+  await button(page, 'Glowcap Grove').click()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await button(page, 'Export').click()
+  assert.equal(await button(page, 'Live README').getAttribute('aria-pressed'), 'true')
+  assert.equal(await button(page, 'GIF · 12 FPS').getAttribute('aria-pressed'), 'true')
+  assert.match(
+    await snippet.textContent(),
+    /username=valley-test&theme=.+&style=evolution&format=gif&biome=glow/,
+  )
 }
 
 for (const engine of [chromium, webkit]) {
@@ -669,7 +751,7 @@ for (const engine of [chromium, webkit]) {
       })
     }
     await check(
-      'offer auto-updating embeds only for public handles and keep local choices private',
+      'open public handles on Live README, copy in one click and keep local choices private',
       liveReadme,
       true,
     )

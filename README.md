@@ -40,7 +40,9 @@ The replay and both cards use [**Steady builder**](https://commit-valley.vercel.
   <img src="./docs/images/dragons.gif" alt="Three elder dragons in flight. A red and gold sky dragon flaps its wings over Meadow, a jade dragon weaves above Sakura and a mechanical dragon glides over Neon.">
 </picture>
 
-Contribute in 40 weeks out of any 52 to earn a dragon. At 5,000 total contributions it grows into an elder. Watch the same busy calendar in [Meadow](https://commit-valley.vercel.app/?example=busy&theme=meadow), [Sakura](https://commit-valley.vercel.app/?example=busy&theme=sakura) or [Neon](https://commit-valley.vercel.app/?example=busy&theme=neon). Each dragon has eight hand-drawn poses at each of three sizes, including the close flyby at the end of an Evolution replay.
+Contribute in 40 weeks out of any 52 to earn a dragon. At 5,000 total contributions it grows into an elder. Watch the same busy calendar in [Meadow](https://commit-valley.vercel.app/?example=busy&theme=meadow), [Sakura](https://commit-valley.vercel.app/?example=busy&theme=sakura) or [Neon](https://commit-valley.vercel.app/?example=busy&theme=neon).
+
+Watch the bend travel from the jade dragon’s shoulders to its tail. Sakura uses 16 hand-drawn poses per cycle. The sky and mecha dragons each use eight for a wingbeat. Each dragon has separate pixel art for its small form, its elder form and the close flyby at the end of Evolution.
 
 ## Grow your first valley
 

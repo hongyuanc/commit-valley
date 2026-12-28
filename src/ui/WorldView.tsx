@@ -16,7 +16,7 @@ import {
   ScreenFullIcon,
   ScreenNormalIcon,
 } from '@primer/octicons-react'
-import { frames } from '../art/atlas'
+import { siteHeight } from '../world/skyline'
 import { HEIGHT, WIDTH } from '../world/model'
 import { type Scene } from '../render/scene'
 import { FPS } from '../render/ambient'
@@ -339,7 +339,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   function notePosition(site: Visit) {
     const center = left + (w * screenX(world, site.at[0])) / WIDTH
     const foot = top + (h * site.at[1]) / HEIGHT
-    const crown = foot - (h * (site.kind ? frames[site.kind][3] : site.height)) / HEIGHT
+    const crown = foot - (h * (site.kind ? siteHeight(world, site) : site.height)) / HEIGHT
     const room = (size.width < 600 ? 157 : 174) + (site.reward || site.kind === 'scaffold' ? 30 : 0)
     // Leave the entire pin visible above the roof. When neither side fits,
     // dock the chapter at the opposite edge instead of clamping it over the site.

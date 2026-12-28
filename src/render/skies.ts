@@ -1,3 +1,4 @@
+import { dusk, type Light } from './light'
 import meadow from '../art/morning.png'
 import meadowPhone from '../art/phone.png'
 import sakura from '../art/sakura/sky.png'
@@ -13,11 +14,24 @@ const skies = {
   neon: { sky: picture(neon), phone: picture(neonPhone) },
 }
 
-export async function skyFor(theme: Theme, shape: 'sky' | 'phone' = 'sky') {
+const painted = new Map<string, HTMLCanvasElement>()
+export async function skyFor(
+  theme: Theme,
+  shape: 'sky' | 'phone' = 'sky',
+  light: Light = 'morning',
+  right = false,
+) {
   const source = await skies[theme][shape].load()
   const style = document.documentElement.style
   style.setProperty('--' + theme + '-' + shape, 'url("' + source.src + '")')
-  return source
+  if (light === 'morning') return source
+  const key = theme + '-' + shape + '-' + light + (right ? '-right' : '')
+  const cached = painted.get(key)
+  if (cached) return cached
+  const sky = dusk(source, theme, light, right)
+  painted.set(key, sky)
+  style.setProperty('--' + key, 'url("' + sky.toDataURL() + '")')
+  return sky
 }
 
 // A missing backdrop must never block a village or its transparent cutout.

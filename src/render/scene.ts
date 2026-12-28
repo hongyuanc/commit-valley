@@ -1,3 +1,9 @@
+import { errands } from './errands'
+import { caves, observatory } from './wonders'
+import { shade, lamplight } from './light'
+import { palm, islandFalls, cascade } from './regions'
+import { flyby } from './flyby'
+import { hilltop } from './skyline'
 import { turbine } from './industry'
 import { season } from '../world/season'
 import { lantern } from './lanterns'
@@ -31,6 +37,7 @@ function sprite(
   t: number | null,
   mask: boolean,
   lot?: Plot,
+  fronds?: HTMLCanvasElement,
 ) {
   const { identity, theme } = world
   const {
@@ -51,17 +58,27 @@ function sprite(
   }
   if (mask) p.globalCompositeOperation = 'destination-out'
   const image = sheetFor(kind, theme)
-  p.drawImage(
-    image === sheets[theme].village ? sheet : image,
-    sx,
-    sy,
-    w,
-    h,
-    (flip ? 0 : x) - Math.floor(w / 2),
-    (flip ? 0 : y) - h,
-    w,
-    h,
-  )
+  if (
+    fronds &&
+    !prop.chapter &&
+    !prop.reward &&
+    ['fir', 'spruce', 'oak', 'poplar'].includes(kind)
+  ) {
+    p.drawImage(fronds, (flip ? 0 : x) - 18, (flip ? 0 : y) - 38)
+  } else if (world.land.kind === 'mountain' && !world.land.fire && kind === 'peak') {
+    p.drawImage(image, sx, sy, w, h, (flip ? 0 : x) - 43, (flip ? 0 : y) - 74, 86, 74)
+  } else
+    p.drawImage(
+      image === sheets[theme].village ? sheet : image,
+      sx,
+      sy,
+      w,
+      h,
+      (flip ? 0 : x) - Math.floor(w / 2),
+      (flip ? 0 : y) - h,
+      w,
+      h,
+    )
   if (lot) trim(p, world, lot)
   if (mask) p.globalCompositeOperation = 'source-over'
   if (theme === 'meadow' && flags[kind] && t !== null)
@@ -95,13 +112,23 @@ export type Scene = ReturnType<typeof makeScene>
 
 export function makeScene(world: World) {
   const { identity, theme } = world
-  const sheet = localAtlas(sheets[theme].village, world.region, theme)
+  const sheet = localAtlas(
+    sheets[theme].village,
+    world.region,
+    theme,
+    world.land.kind === 'town' && !world.land.fire && theme === 'meadow',
+  )
+  const falls = islandFalls(world)
+  const fronds = falls.length ? palm(theme) : undefined
   const { lanterns } = season(world.stats)
   const plots = plotsFor(world)
   const bySite = new Map<Prop, Plot>(plots.map((lot) => [lot.prop, lot]))
-  const base = ground(world, plots)
+  const skyline = hilltop(world)
+  const base = ground(world, plots, sheet, falls)
   const front = foreground(world)
   const dock = world.progress.earned.airship ? mooring(world) : null
+  const hollow = caves(world)
+  const shrine = observatory(world, dock)
   const pen = base.getContext('2d')!
   for (const prop of world.props) shadow(pen, prop, world.mirrored, theme, bySite.get(prop))
   for (const lot of plots) footing(pen, world, lot)
@@ -113,6 +140,7 @@ export function makeScene(world: World) {
   const items = [
     ...world.props.map((prop) => ({ depth: prop.at[1], prop, lot: bySite.get(prop) })),
     ...rails,
+    ...errands(world, plots).map(({ y, paint }) => ({ depth: y, paint })),
   ].sort((a, b) => a.depth - b.depth)
 
   // Splitting the scene for SVG preserves the same draw order. In the motion
@@ -133,7 +161,13 @@ export function makeScene(world: World) {
       p.scale(-1, 1)
     }
     if (t !== null) {
-      birds(p, t, theme)
+      shrine?.(p, t)
+      birds(
+        p,
+        t,
+        theme,
+        world.progress.earned.dragon ? flyby(world.land.seat, t, flight, dock) : undefined,
+      )
       if (dock) airship(p, dock, t, theme)
       if (world.progress.earned.dragon) dragon(p, world.land.seat, t, true, theme, flight, dock)
     }
@@ -142,6 +176,7 @@ export function makeScene(world: World) {
     if (mask) p.globalCompositeOperation = 'source-over'
     if (t !== null) {
       water(p, world, t)
+      for (const at of falls) cascade(p, world, at, t)
       grazing(p, world.flock, t, theme)
       if (world.land.fire) campfire(p, world.land.fire, t, theme)
     }
@@ -149,6 +184,10 @@ export function makeScene(world: World) {
     let next = 0
     for (const item of items) {
       while (next < people.length && people[next].y < item.depth) villager(p, people[next++], theme)
+      if ('paint' in item) {
+        if (t !== null) item.paint(p, t)
+        continue
+      }
       if ('crossing' in item) {
         if (mask) p.globalCompositeOperation = 'destination-out'
         frontRail(p, item.crossing, theme)
@@ -156,7 +195,8 @@ export function makeScene(world: World) {
         continue
       }
       const { prop } = item
-      sprite(p, sheet, world, prop, t, mask, item.lot)
+      if (prop === world.sites[0]) skyline?.(p, t, mask)
+      sprite(p, sheet, world, prop, t, mask, item.lot, fronds)
       if (t !== null && prop === world.sites[0] && (theme !== 'meadow' || !flags[prop.kind])) {
         const [x, y] = prop.at
         standard(
@@ -169,12 +209,13 @@ export function makeScene(world: World) {
         )
       }
       if (t !== null) {
-        if (lanterns) lantern(p, prop, t, theme)
+        if (lanterns || world.personal?.light === 'night') lantern(p, prop, t, theme)
         smoke(p, prop, t, theme)
       }
     }
     while (next < people.length) villager(p, people[next++], theme)
     if (world.land.square && t !== null) bunting(p, world.land.square, t, identity.dyes, theme)
+    hollow?.(p, t, mask)
     if (front) {
       if (mask) p.globalCompositeOperation = 'destination-out'
       p.drawImage(front, 0, 0)
@@ -189,7 +230,12 @@ export function makeScene(world: World) {
       p.globalCompositeOperation = 'source-over'
       dragon(p, world.land.seat, t, false, theme, flight, dock)
     }
+    shade(p, world.personal?.light)
+    if (t !== null) lamplight(p, world, plots, t)
     p.restore()
   }
-  return { world, draw }
+  // The sky stays fixed throughout Evolution. Leave the airship its own
+  // side of the image even when the valley is reflected.
+  const rightSun = !!dock && dock.at[0] < WIDTH / 2 !== world.mirrored
+  return { world, draw, rightSun }
 }

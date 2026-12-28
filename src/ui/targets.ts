@@ -1,3 +1,4 @@
+import { siteHeight } from '../world/skyline'
 import { frames } from '../art/atlas'
 import { HEIGHT, WIDTH, type World } from '../world/model'
 import { clamp } from './Camera'
@@ -67,6 +68,10 @@ export function targets(world: World, w: number, h: number) {
     }
     const [x, width] = horizontal.fit()
     const [y, height] = vertical.fit()
-    return { site: a.site, x, y, width, height }
+    // Keep the original landing and all neighboring button centers. Only
+    // extend the hit area into empty sky above the main roof.
+    const roof = ((a.site.at[1] - siteHeight(world, a.site)) * h) / HEIGHT
+    const extra = a.site === world.sites[0] ? Math.max(0, y - height / 2 - roof) : 0
+    return { site: a.site, x, y: y - extra / 2, width, height: height + extra }
   })
 }

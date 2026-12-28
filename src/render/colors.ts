@@ -102,13 +102,14 @@ const variants: Record<Theme, Colors[]> = {
 const basis = { meadow, sakura, neon }
 export const colorsFor = (region: number, theme: Theme = 'meadow') =>
   variants[theme][region % variants[theme].length]
-const sheets = new Map<Colors, HTMLCanvasElement>()
+const sheets = new Map<string, HTMLCanvasElement>()
 
 /** Swap only a few named ramps, leaving skin, timber, stone and outlines intact. */
-export function localAtlas(source: HTMLImageElement, region: number, theme: Theme) {
+export function localAtlas(source: HTMLImageElement, region: number, theme: Theme, gilded = false) {
   const primary = basis[theme]
   const variant = colorsFor(region, theme)
-  const ready = sheets.get(variant)
+  const key = theme + ':' + (region % 4) + ':' + gilded
+  const ready = sheets.get(key)
   if (ready) return ready
   const p = surface(source.naturalWidth, source.naturalHeight, true)
   p.drawImage(source, 0, 0)
@@ -118,8 +119,8 @@ export function localAtlas(source: HTMLImageElement, region: number, theme: Them
       const [x, y] = frames[kind]
       for (const [u, v, w, , mask] of flags[kind]!) p.clearRect(x + u, y + v, w, mask)
     }
-  if (variant === primary) {
-    sheets.set(variant, p.canvas)
+  if (variant === primary && !gilded) {
+    sheets.set(key, p.canvas)
     return p.canvas
   }
   const image = p.getImageData(0, 0, source.naturalWidth, source.naturalHeight)
@@ -143,7 +144,26 @@ export function localAtlas(source: HTMLImageElement, region: number, theme: Them
   swap('oak', 'leaves')
   if (theme === 'meadow') swap('poplar', 'leaves')
   for (const kind of ['observatory', 'hall', 'smithy', 'cabin'] as const) swap(kind, 'slate')
+  if (gilded) {
+    // Replace only the clay shingle ramps on the market roofs.
+    const terracotta = [
+      0xba2933, 0xc0452c, 0xde5325, 0xf57026, 0xff9533, 0xffbb43, 0xa53427, 0xcf4322, 0xf06326,
+      0xff9134, 0xffbb4d,
+    ]
+    const honey = [
+      0x993127, 0xd45716, 0xf38810, 0xffb41a, 0xffdf5d, 0xfff59b, 0xad3d22, 0xe36317, 0xffa117,
+      0xffd540, 0xfff397,
+    ]
+    for (let i = 0; i < pixels.length; i += 4) {
+      const rgb = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]
+      const next = honey[terracotta.indexOf(rgb)]
+      if (!next) continue
+      pixels[i] = next >> 16
+      pixels[i + 1] = (next >> 8) & 255
+      pixels[i + 2] = next & 255
+    }
+  }
   p.putImageData(image, 0, 0)
-  sheets.set(variant, p.canvas)
+  sheets.set(key, p.canvas)
   return p.canvas
 }

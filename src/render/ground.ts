@@ -1,3 +1,4 @@
+import { regionalGrass, snow, highGrove, spring } from './regions'
 import { bulkhead, cables, conduit, deckPlate } from './industry'
 import { season } from '../world/season'
 import { abutment } from './bridges'
@@ -133,7 +134,8 @@ function waterfalls(p: Pen, { region: seed, land }: World) {
 function meadow(p: Pen, world: World, paths: Float32Array) {
   const { land, region: seed } = world
   const { theme } = world
-  const { grass } = colorsFor(seed, theme)
+  const grass = regionalGrass(world, colorsFor(seed, theme).grass)
+  const alpine = land.kind === 'mountain' && !land.fire
   const neon = theme === 'neon'
   for (let x = 1; x < WIDTH - 1; x++) {
     if (!land.depth[x]) continue
@@ -145,6 +147,7 @@ function meadow(p: Pen, world: World, paths: Float32Array) {
       const shore = bank(land, x, y)
       const path = paths[y * WIDTH + x] + fine * 1.15 + noise(x / 5, y / 3, seed) * 2 - 1.25
       let color = grass[Math.min(5, Math.floor(shade * 6))]
+      if (alpine) color = snow(x, y, seed, shade) ?? color
       if (y === land.north[x]) color = '#4c9140'
       if (y >= land.south[x] - 1) color = '#c2e554'
       if (path < 0.8)
@@ -185,6 +188,7 @@ function scatter(p: Pen, world: World, paths: Float32Array) {
         box(p, x, y, 2, 1, rng.pick(['#e4a65f', '#ffe699']))
       continue
     }
+    if (land.kind === 'mountain' && !land.fire && y < 131) continue
     if (j < 1600)
       box(p, x, y, rng.int(1, 4), 1, rng.pick(['#c7e860', '#b3da45', '#84c043', '#72b543']))
     else {
@@ -193,7 +197,7 @@ function scatter(p: Pen, world: World, paths: Float32Array) {
       box(p, x + 2, y - 1, 1, 2, '#5ba34a')
     }
   }
-  for (let j = 0; j < 100; j++) {
+  for (let j = 0; j < (land.kind === 'river' && !land.fire ? 255 : 100); j++) {
     const x = rng.int(25, 535),
       y = rng.int(65, 233)
     const petals =
@@ -289,7 +293,7 @@ function lilies(p: Pen, land: Land) {
   }
 }
 
-export function ground(world: World, plots: Plot[]) {
+export function ground(world: World, plots: Plot[], sheet: HTMLCanvasElement, falls: Point[]) {
   const p = surface()
   const { grid, clear } = streets(world, plots)
   meadow(p, world, grid)
@@ -301,6 +305,8 @@ export function ground(world: World, plots: Plot[]) {
   if (world.theme === 'neon') cables(p, world.land, world.region)
   else ivy(p, world.land, world.region)
   waterfalls(p, world)
+  for (const at of falls) spring(p, world, at)
+  highGrove(p, world, sheet)
   if (world.land.pool) {
     const {
       at: [x, y],

@@ -158,7 +158,7 @@ export function water(p: Pen, { land, identity, theme }: World, t: number) {
   if (pool)
     school(
       p,
-      pool.at[0] - (pool.rx > 70 ? 42 : 0),
+      pool.at[0] + (land.fire ? 10 : pool.rx > 70 ? -42 : 0),
       pool.at[1] + (pool.rx > 70 ? 13 : 0),
       phase,
       theme,

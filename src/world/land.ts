@@ -24,6 +24,8 @@ export function reserved(land: Terrain, x: number, y: number, pad = 0) {
     return true
   if (land.fire && Math.abs(x - land.fire[0]) + 2 * Math.abs(y - land.fire[1]) < 18 + pad)
     return true
+  if (land.fire && Math.abs(x - land.fire[0] - 15) + 2 * Math.abs(y - land.fire[1] - 9) < 13 + pad)
+    return true
   if (!land.young && land.kind === 'mountain') {
     const [a, b] = land.seat
     const offset = Math.abs(x - a)

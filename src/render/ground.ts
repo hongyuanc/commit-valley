@@ -311,8 +311,8 @@ export function ground(world: World, plots: Plot[]) {
       reeds(p, [x + rx - 3, y - 4])
       lilies(p, world.land)
     }
-    pier(p, [x, y], rx, world.theme)
-    if (world.land.kind === 'lake') {
+    if (!world.land.fire) pier(p, [x, y], rx, world.theme)
+    if (world.land.fire || world.land.kind === 'lake') {
       p.save()
       p.translate(x, y)
       p.scale(-1, 1)

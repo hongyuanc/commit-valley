@@ -154,7 +154,14 @@ export function makeScene(world: World) {
       sprite(p, sheet, world, prop, t, mask, item.lot)
       if (t !== null && prop === world.sites[0] && (theme !== 'meadow' || !flags[prop.kind])) {
         const [x, y] = prop.at
-        standard(p, x - Math.floor(frames[prop.kind][2] / 2) + 2, y, identity, t, theme)
+        standard(
+          p,
+          x - Math.floor(frames[prop.kind][2] / 2) + (prop.kind === 'tent' ? -6 : 2),
+          y,
+          identity,
+          t,
+          theme,
+        )
       }
       if (t !== null) {
         if (lanterns) lantern(p, prop, t, theme)

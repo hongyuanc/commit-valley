@@ -8,6 +8,8 @@ import { regionFor } from './regions'
 import { outline, type Terrain, type River } from './terrain'
 import { HEIGHT } from './model'
 
+const shelfOffset = 211
+
 /** The original homestead expands around its hearth. A second patch of
  * ground rises to the west, then a river valley opens around both parcels.
  * The six regional landforms take over once the settlement becomes a town. */
@@ -20,7 +22,7 @@ export function frontier(seed: number, progress: Progress): Terrain {
   const kind = regionFor(seed)
   const { ridge, ...soil } = outline(seed, kind)
   const rng = random(seed + 1107)
-  const x = 285 + rng.int(-6, 6),
+  const x = (level === 2 || earned.bridge ? 293 : 259) + rng.int(-6, 6),
     y = 140 + rng.int(-4, 4)
   const land: Terrain = {
     kind,
@@ -32,31 +34,34 @@ export function frontier(seed: number, progress: Progress): Terrain {
   }
   if (level === 1 || level === 2) {
     const wide = level === 2
-    const reach = x + (wide ? 152 : 88)
-    const west = x - (wide ? 81 : 94)
+    // A sheltered pond and a wooded ridge frame the clearing, even when
+    // the record is empty. Keep the landing free for the first bridge.
+    const reach = x + (wide ? 211 : 181)
+    const west = x - 142
     ridge(
       [
         [west, y + 11],
-        [x - 63, y - 16],
-        [x - 8, y - 42],
-        [x + 52, y - 21],
-        ...(wide ? [[x + 118, y - 17] as Point] : []),
-        [reach, y + 15],
+        [x - 85, y - 36],
+        [x - 36, y - 58],
+        [x + 23, y - (wide ? 72 : 55)],
+        [x + 107, y - 43],
+        [reach, y + 9],
       ],
       [
         [west, y + 11],
-        [x - 63, y + 42],
-        [x - 18, y + 65],
-        [x + 45, y + 56],
-        ...(wide ? [[x + 118, y + 44] as Point] : []),
-        [reach, y + 15],
+        [x - 64, y + 55],
+        [x - 8, y + (wide ? 84 : 74)],
+        [x + 57, y + 65],
+        [x + 115, y + 49],
+        [reach, y + 9],
       ],
-      wide ? 32 : 28,
+      wide ? 34 : 31,
     )
+    land.pool = { at: [x + (wide ? 128 : 103), y + 16], rx: 37, ry: 18 }
     land.fire = [x + 19, y + 21]
     if (wide || earned.bridge) {
-      const center = x - (wide ? 136 : 148)
-      const radius = wide ? 43 : 26
+      const center = x - shelfOffset
+      const radius = wide ? 47 : 32
       const edge = center + radius
       ridge(
         [
@@ -162,11 +167,20 @@ export function homestead(land: Terrain, progress: Progress, chapters: Chapter[]
     sites.push(prop)
     props.push(prop)
   }
+  const cart: Point = [x - 72, y + 32]
+  // The cart and grove are part of the landscape, never earned sites.
+  props.push(
+    { kind: land.kind === 'forest' ? 'spruce' : 'peak', at: [x - 68, y - 11] },
+    { kind: 'fir', at: [x - 95, y - 1] },
+    { kind: 'blossom', at: [x - 48, y + 1] },
+    { kind: 'wagon', at: cart },
+    { kind: 'spruce', at: [x + 99, y - 13] },
+  )
   if (earned.cottage) site('cottage', [x, y], 'cottage')
   else if (earned.camp) site('camp', [x, y], 'camp')
   else site('tent', [x, y])
   if (wide || earned.bridge) {
-    const cx = x - (wide ? 136 : 148)
+    const cx = x - shelfOffset
     if (earned.tower) site('tower', [cx, y + 15], 'tower')
     else if (wide) site('apple', [cx, y + 11])
     else props.push({ kind: 'fir', at: [cx - 5, y + 15] })
@@ -174,20 +188,30 @@ export function homestead(land: Terrain, progress: Progress, chapters: Chapter[]
     paths.push({ width: 3, points: [crossing.from, crossing.to], crossing })
     paths.push({ width: 3, points: [crossing.to, [x - 29, y + 14], [x - 12, y + 5], [x, y + 2]] })
   }
+  paths.push({
+    width: 2,
+    points: [
+      [cart[0] + 5, cart[1] + 1],
+      [x - 49, y + 24],
+      [x - 25, y + 14],
+      [x - 10, y + 3],
+    ],
+  })
   if (wide) {
     const right: Point = [x + 73, y + 6]
     if (earned.mill) site('mill', right, 'mill')
     else site('cabin', right)
-    fields.push({ at: [x - 136, y + 31], size: 7, crop: 'greens' })
+    fields.push({ at: [x - shelfOffset, y + 31], size: 7, crop: 'greens' })
   } else if (earned.tower && !earned.bridge) site('tower', [x + 46, y + 6], 'tower')
   if (earned.wheat) fields.push({ at: [x - 24, y + 36], size: 10, crop: 'wheat' })
   paths.push({
-    width: level === 1 ? 1 : 3,
+    width: level === 1 ? 2 : 3,
     points: [
       [x - 10, y + 3],
       [x + 2, y + 13],
       [x + 27, y + 12],
-      [x + (wide ? 68 : 39), y + 6],
+      [x + (wide ? 68 : 45), y + 10],
+      [land.pool!.at[0] - land.pool!.rx - 6, y + 16],
     ],
   })
   return { sites, props, fields, paths }

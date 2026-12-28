@@ -182,9 +182,9 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
       : 0
   const available = size.width - reserve
   const stage = world.progress.stage.level
-  const closeUp = stage === 1 ? (world.land.crossings.length ? 1.48 : 1.84) : stage === 2 ? 1.33 : 1
+  const closeUp = stage === 1 ? (world.land.crossings.length ? 1.06 : 1.53) : stage === 2 ? 1.04 : 1
   const framing = size.width <= 660 && size.height > size.width * 0.55 ? closeUp : 1
-  const limit = Math.min((available * framing) / WIDTH, size.height / (framing > 1 ? 217 : HEIGHT))
+  const limit = Math.min((available * framing) / WIDTH, size.height / (framing > 1 ? 261 : HEIGHT))
   const image = pixelView(limit || 1, size.density)
   const { x, y, zoom } = camera
   const w = Math.round(image.width * zoom * size.density) / size.density

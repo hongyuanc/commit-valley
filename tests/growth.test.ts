@@ -191,3 +191,24 @@ it('gives two 1,500-contribution records different buildings even on the exact s
   expect(green.outposts[0].bridge.surface).toBe('stone')
   expect(stars.outposts[0].bridge.surface).toBe('timber')
 })
+
+it('frames a quiet clearing with a dry trail to the pond without awarding progress', () => {
+  for (let seed = 0; seed < 12; seed++) {
+    for (const active of [0, 1, 5, 14]) {
+      const w = generate(profile(active, active, 'pond-' + seed))
+      const { north, pool, fire } = w.land
+      expect(north.filter((y) => y !== HEIGHT).length).toBeGreaterThan(310)
+      expect(pool).toBeDefined()
+      expect(fire && dry(w.land, fire[0] + 15, fire[1] + 9, 6)).toBe(true)
+      expect(w.props.some((prop) => prop.kind === 'wagon' && !prop.reward)).toBe(true)
+      if (!active) expect(w.progress.earned).toEqual({})
+      if (active < 5) expect(w.sites).toHaveLength(1)
+      const trail = w.paths.at(-1)!
+      let clear = true
+      sampleRoute(trail, (x, y) => {
+        clear &&= dry(w.land, x, y, 0)
+      })
+      expect(clear).toBe(true)
+    }
+  }
+})

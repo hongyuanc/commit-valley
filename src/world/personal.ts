@@ -6,7 +6,7 @@ import { titles } from './titles'
 
 export const companions = { cat: 'Tabby cat', fox: 'Red fox', rabbit: 'Snow rabbit' }
 export const light = { morning: 'Morning', sunset: 'Sunset', night: 'Night' }
-const badges: Partial<Record<Identity['emblem'], Reward>> = {
+const badges: Record<Identity['emblem'], Reward> = {
   heart: 'camp',
   bloom: 'garden',
   sun: 'wheat',
@@ -44,7 +44,7 @@ export interface Personal {
 export function options({ region, progress: { earned } }: World) {
   const original = identity(region, regionFor(region))
   const crests = (Object.keys(emblems) as Identity['emblem'][]).filter(
-    (id) => id !== original.emblem && earned[badges[id]!],
+    (id) => id !== original.emblem && earned[badges[id]],
   )
   const focal = (Object.keys(landmarks) as (keyof typeof landmarks)[]).filter(
     (id) => earned[landmarks[id]],

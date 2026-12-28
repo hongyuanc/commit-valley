@@ -1,3 +1,5 @@
+import { skyFor } from './render/skies'
+import { personalize } from './world/personal'
 import { Appearance } from './ui/Theme'
 import { ThemeSwitch } from './ui/ThemeSwitch'
 import { rememberTheme } from './data/appearance'
@@ -83,8 +85,12 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   const input = useRef<HTMLInputElement>(null)
   // The calendar, milestones and hit targets stay identical during a
   // theme change. Only the artwork needs to be prepared again.
-  const layout = useMemo(() => generate(selection.data, selection.data.history), [selection])
-  const scene = useMemo(() => makeScene({ ...layout, theme }), [layout, theme])
+  const { login, days, history: record, personal } = selection.data
+  const layout = useMemo(() => generate({ login, days }, record), [login, days, record])
+  const scene = useMemo(
+    () => makeScene(personalize({ ...layout, theme }, personal)),
+    [layout, theme, personal],
+  )
   useLayoutEffect(() => {
     const query = new URLSearchParams(location.search)
     if (theme !== 'meadow' || query.has('theme') || query.has('example') || query.has('user')) {
@@ -97,6 +103,16 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
     setTheme(next)
   }
   const { world } = scene
+  const hour = world.personal?.light ?? 'morning'
+  const { rightSun } = scene
+  const skySuffix = hour + (rightSun ? '-right' : '')
+  useEffect(() => {
+    if (hour !== 'morning')
+      void Promise.allSettled([
+        skyFor(theme, 'sky', hour, rightSun),
+        skyFor(theme, 'phone', hour, rightSun),
+      ])
+  }, [theme, hour, rightSun])
   const { scores: stats, stage } = world.progress
   const next = nextStage(world.progress)
   const example = examples.find((e) => e.id === selection.example)
@@ -173,7 +189,19 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
 
   return (
     <Appearance value={theme}>
-      <div data-theme={theme} className={'app' + (focus ? ' focus' : '')}>
+      <div
+        data-theme={theme}
+        data-hour={hour}
+        style={
+          hour === 'morning'
+            ? undefined
+            : ({
+                '--hour-sky': 'var(--' + theme + '-sky-' + skySuffix + ')',
+                '--hour-phone': 'var(--' + theme + '-phone-' + skySuffix + ')',
+              } as React.CSSProperties)
+        }
+        className={'app' + (focus ? ' focus' : '')}
+      >
         <header hidden={focus}>
           <div className="brand">
             <h1>
@@ -370,6 +398,15 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
         {(modal === 'export' || modal === 'growth') && (
           <Export
             scene={scene}
+            personal={personal}
+            customize={(value) => {
+              const data = { ...selection.data, personal: value }
+              if (selection.source === 'github' || selection.source === 'saved') {
+                const latest = stored(login)
+                if (latest) keep({ ...latest, personal: value })
+              }
+              setSelection({ ...selection, data })
+            }}
             close={close}
             source={selection.source}
             owner={

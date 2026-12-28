@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, CopyIcon, DownloadIcon } from '@primer/octicons-react'
 import { invitation, profile } from '../export/profile'
 import type { WorldSelection } from '../data/books'
@@ -9,26 +9,26 @@ import type { Scene } from '../render/scene'
 import { save } from '../export/image'
 import { film, styles, type Film, type Style } from '../export/film'
 import { choices, details, embed, render, type Format } from '../export/format'
-import { titles } from '../world/titles'
-import { fullDate } from './landmarks'
-import { titleReason } from './settlement'
+import type { Personal } from '../world/personal'
+import { Personalize } from './Personalize'
 
 interface Props {
   scene: Scene
   owner: string
   source: WorldSelection['source']
+  personal?: Personal
+  customize: (value: Personal) => void
   close: () => void
 }
 
 const preferred = (): Format =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ? 'png' : 'gif'
-export function Export({ scene, owner, source, close }: Props) {
+export function Export({ scene, owner, source, close, personal, customize }: Props) {
   const [style, setStyle] = useState<Style>('evolution')
   const [format, setFormat] = useState<Format>('gif')
-  const honors = useMemo(() => titles(scene.world), [scene.world])
-  const [selected, setSelected] = useState(honors[0]?.name ?? '')
-  const chosen = style === 'world' ? undefined : honors.find((h) => h.name === selected)
-  const title = chosen?.name ?? ''
+  const { motto, title: honor } = scene.world.personal ?? {}
+  const title = style === 'world' ? '' : motto || honor || ''
+  const [editing, setEditing] = useState(false)
   const [movie, setMovie] = useState<Film | 'failed' | null>(null)
   const [attempt, retry] = useState(0)
   const cutout = style === 'world' && format !== 'gif'
@@ -143,7 +143,8 @@ export function Export({ scene, owner, source, close }: Props) {
         </div>
       ) : movie ? (
         <Playback
-          key={style + format}
+          key={style + format + (editing ? '-edit' : '')}
+          paused={editing}
           scene={scene}
           movie={movie}
           working={working}
@@ -178,32 +179,18 @@ export function Export({ scene, owner, source, close }: Props) {
         )}
         {info}
       </p>
-      {style !== 'world' && honors.length > 0 && (
-        <div className="title-choice">
-          <label htmlFor="profile-title">Earned title</label>
-          <select
-            id="profile-title"
-            disabled={working}
-            value={title}
-            onChange={(event) => {
-              setMovie(null)
-              setSelected(event.target.value)
-              setCopied(false)
-              setError('')
-            }}
-          >
-            {honors.map((h) => (
-              <option key={h.name}>{h.name}</option>
-            ))}
-            <option value="">No title</option>
-          </select>
-          {chosen && (
-            <small aria-live="polite">
-              {titleReason(chosen)} · {fullDate(chosen.date)}
-            </small>
-          )}
-        </div>
-      )}
+      <Personalize
+        world={scene.world}
+        value={personal ?? {}}
+        onOpen={setEditing}
+        change={(value) => {
+          setCopied(false)
+          setError('')
+          customize(value)
+        }}
+        working={working}
+        framed={style !== 'world'}
+      />
       {format !== 'png' && (
         <label className="include-still">
           <input

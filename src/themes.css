@@ -370,3 +370,23 @@ header form {
 [data-theme='neon'] :is(.examples button, .formats button)[aria-pressed='true'] {
   border-color: var(--active-edge);
 }
+
+.app[data-theme][data-hour]:not([data-hour='morning']) {
+  background-image: var(--hour-sky);
+}
+@media (max-aspect-ratio: 4/5) {
+  .app[data-theme][data-hour]:not([data-hour='morning']) {
+    background-image: var(--hour-phone);
+  }
+}
+.app[data-hour='night'] :is(.brand p, .hints, .touch-help, .top-link) {
+  color: #fff9e2;
+  text-shadow: 0 1px 2px #211e51;
+}
+.app[data-hour='night'] .top-link:hover {
+  background: #24214f;
+}
+.app[data-hour='sunset'] :is(.brand p, .hints, .touch-help, .top-link) {
+  color: #452334;
+  text-shadow: 0 1px 2px #fff1ba;
+}

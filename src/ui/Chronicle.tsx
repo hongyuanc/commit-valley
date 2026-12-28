@@ -136,6 +136,20 @@ function Territory({ world, source, name }: { world: World; source: string; name
         </div>
       </div>
       <p className="home-story">{homeStory(world)}</p>
+      {world.wonders.length > 0 && (
+        <details className="growth-guide honors">
+          <summary>Rare discoveries · {world.wonders.length}</summary>
+          <ul>
+            {world.wonders.map(({ id, name, date, reason }) => (
+              <li key={id}>
+                <strong>{name}</strong>
+                <time dateTime={date}>{fullDate(date)}</time>
+                <span>{reason}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {honors.length > 0 && (
         <details className="growth-guide honors">
           <summary>Earned titles · {honors.length}</summary>

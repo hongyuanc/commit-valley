@@ -132,7 +132,7 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
               active day.{' '}
             </>
           )}
-          {lanterns
+          {lanterns || world.personal?.light === 'night'
             ? light + ' light your doorways.'
             : 'An average of ' +
               lanternThreshold +
@@ -147,8 +147,8 @@ export function RecordHistory({ world, selection, name, update, onForget }: Prop
           Save a copy
         </button>
         <p>
-          Includes the username, theme, dates and counts. Open the JSON file in the world picker to
-          play it back offline.
+          Includes the username, dates, counts, theme and personal touches. Open the JSON file in
+          the world picker to play it back offline.
         </p>
       </div>
       {saved &&

@@ -293,31 +293,75 @@
   }
 }
 
-.title-choice {
+.personalize {
+  background: var(--inset, #efe7d1);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.personalize fieldset {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px 12px;
+  border: none;
+  padding: 10px 0 2px;
+  margin: 0;
+  min-width: 0;
+}
+.personalize label {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
   font-weight: 850;
 }
-.title-choice select {
+.personalize select,
+.personalize input {
+  width: 100%;
   min-width: 0;
+  height: 34px;
   color: var(--ink);
-  background: var(--inset, #efe7d1);
+  background: var(--paper, #fff9e9);
   border: 1px solid var(--hairline, #d1c9ab);
-  border-radius: 8px;
-  padding: 6px;
-  font: inherit;
+  font:
+    700 14px 'Nunito Variable',
+    sans-serif;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.personalize select {
   cursor: pointer;
 }
-.title-choice select:focus-visible {
-  outline: 3px solid var(--focus-ring, #2356aa);
-}
-.title-choice small {
-  grid-column: 1/-1;
-  font-size: 12px;
+.personalize input::placeholder {
   color: var(--muted);
-  text-align: center;
-  font-weight: 700;
+}
+.personalize .motto,
+.personalize small,
+.personalize fieldset div {
+  grid-column: 1/-1;
+}
+.personalize fieldset div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.personalize button {
+  color: var(--accent);
+  font-weight: 850;
+  white-space: nowrap;
+}
+.personalize .crest select {
+  text-transform: capitalize;
+}
+@media (max-width: 539px) {
+  .personalize :is(.focal, .title, .crest),
+  .personalize label:has(input) {
+    grid-column: 1/-1;
+  }
+  .personalize input,
+  .personalize select {
+    font-size: 16px;
+  }
 }

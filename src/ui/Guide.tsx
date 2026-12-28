@@ -51,7 +51,8 @@ export function Guide({ close }: { close: () => void }) {
           <strong>Come back in any season</strong>
           <p>
             Generate again to refresh the valley. This browser remembers each handle’s best daily
-            counts. Save a copy or forget a world in History.
+            counts. Under Export, personalize your crest, companion and skyline. Save a copy or
+            forget a world in History.
           </p>
         </div>
       </div>

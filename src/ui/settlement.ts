@@ -8,25 +8,16 @@ export function titleReason({ reward, reason }: Distinction) {
   return reward ? findReward(reward).needs.map(requirement).join(' and ') : reason
 }
 
-export function pattern(world: World) {
-  const plan = world.settlement
-  if (!plan) return ''
-  return {
-    forest: 'Weekends',
-    islands: weekdays[plan.weekday] + 's',
-    mountain: 'Sprints & breaks',
-    town: 'Near-daily activity',
-    lake: 'Scattered days',
-    river: 'Regular activity',
-  }[plan.kind]
-}
-
 /** Use the actual observations that selected the layout, even after the
  * player adds hundreds more active days. */
 export function homeStory(world: World) {
   const plan = world.settlement
   if (!plan)
-    return 'A pond and a fireside cat keep you company. Your first 300 growth points will decide where the village grows.'
+    return (
+      'A pond and a fireside ' +
+      (world.personal?.companion ?? 'cat') +
+      ' keep you company. Your first 300 growth points will decide where the village grows.'
+    )
   const { active, busiest, weekday, weekends, longest, run, span, founded, kind } = plan
   const reason = {
     forest: `${weekends} of your first ${active} active days fell on weekends`,

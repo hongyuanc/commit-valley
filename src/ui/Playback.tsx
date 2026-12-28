@@ -11,15 +11,16 @@ interface Props {
   movie: Film
   format: Format
   working: boolean
+  paused?: boolean
 }
 
 const lastFrame = FPS * LOOP - 1
-export function Playback({ scene, movie, format, working }: Props) {
+export function Playback({ scene, movie, format, working, paused }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const animated = format !== 'png'
   const cutout = movie.style === 'world' && format !== 'gif'
   const [playing, play] = useState(
-    () => animated && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => !paused && animated && !matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [frame, seek] = useState(0)
   useEffect(() => {

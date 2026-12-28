@@ -17,7 +17,7 @@ Commit Valley turns your GitHub calendar into an animated pixel-art world for yo
 
 ### Same handle, same total, six worlds
 
-All six examples use the same fictional handle, 1,500 contributions and 96 active days. Only the timing changes. Look for gold roofs around the market, towering trees by the forest pond, palms along the waterfalls and the snow line above the mountain village.
+All six examples use the same fictional handle, 1,500 contributions and 96 active days. Only the timing changes. Look for gold roofs around the market, tall trees by the forest pond and palms along the waterfalls. In the mountains, lanterns mark a crystal cave. When the castle rises, a gate frames the same opening. By the lake, a fountain spills from a cloud into the water.
 
 ![Six schedules build a trading town, a forest sanctuary, a riverside village, an island colony, a mountain village and a lakeside settlement](./docs/images/regions.png)
 
@@ -101,7 +101,7 @@ Watch a farmer carry a bundle across the field or a smith strike the anvil. On t
 
 **The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 11 keeps homes and fields on their original plots as new islands open above the village. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 12 adds regional backdrops while keeping homes and fields on their original plots as the village grows. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
 
 ## Put your valley in a README
 

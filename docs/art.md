@@ -20,7 +20,11 @@ The mill has turning sails, the forge a single warm opening and the inn a red ro
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | ![A path and market flank a small pond](./images/casual.png) | ![A broad stone staircase leads up to a mountain observatory](./images/bursts.png) |
 
-A mountain village has one summit. The wooded shoulders beside the citadel keep its silhouette clear. The [cable cars](../src/render/skyways.ts) connect distant islands to the ridge. The [elder dragon](../src/render/dragon.ts) uses the four original poses, with finer contours and new details for each skin.
+A mountain village has one summit. The wooded shoulders beside the citadel keep its silhouette clear. When the castle rises, a ceremonial gate frames the [crystal cave](../src/render/ridge.ts). Keep the pool and the opening in place as the gate goes up.
+
+The [cloud fountain](../src/render/spring.ts) pours into the lake. Trace the drop to the [north shore](../src/world/land.ts) and sort it at the splash so that passing sails appear in front of the water. The original ridge clearances still protect the surrounding plots.
+
+The [cable cars](../src/render/skyways.ts) connect distant islands to the ridge. The [elder dragon](../src/render/dragon.ts) uses the four original poses, with finer contours and new details for each skin.
 
 ![A golden cathedral between two cable car routes with a dragon above the town](./images/busy.png)
 

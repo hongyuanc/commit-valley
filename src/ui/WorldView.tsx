@@ -23,7 +23,7 @@ import { FPS } from '../render/ambient'
 import { Landmark } from './Landmark'
 import { targets, screenX } from './targets'
 import { align, clamp, home, move, pixelView, step, zoomAt, type Camera } from './Camera'
-import { countLabel, span, title } from './landmarks'
+import { countLabel, landmark, span } from './landmarks'
 import { place } from '../world/discovery'
 import type { Pin, Visit } from './visits'
 type Position = { x: number; y: number }
@@ -393,7 +393,7 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
           />
           {targets(world, w, h).map(({ site, x, y, width, height }) => {
             const label =
-              title(site.kind, world.theme) +
+              landmark(world, site).name +
               ', ' +
               span(site.chapter) +
               ', ' +

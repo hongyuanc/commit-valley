@@ -124,7 +124,7 @@ export function makeScene(world: World) {
   const { lanterns } = season(world.stats)
   const plots = plotsFor(world)
   const bySite = new Map<Prop, Plot>(plots.map((lot) => [lot.prop, lot]))
-  const skyline = hilltop(world)
+  const skyline = hilltop(world, bySite.get(world.sites[0]))
   const base = ground(world, plots, sheet, falls)
   const front = foreground(world)
   const dock = world.progress.earned.airship ? mooring(world) : null
@@ -210,9 +210,15 @@ export function makeScene(world: World) {
         continue
       }
       const { prop } = item
-      if (prop === world.sites[0]) skyline?.(p, t, mask)
-      sprite(p, sheet, world, prop, t, mask, item.lot, fronds)
-      if (t !== null && prop === world.sites[0] && (theme !== 'meadow' || !flags[prop.kind])) {
+      const landmark = prop === world.sites[0] ? skyline : undefined
+      if (landmark) landmark(p, t, mask)
+      else sprite(p, sheet, world, prop, t, mask, item.lot, fronds)
+      if (
+        t !== null &&
+        prop === world.sites[0] &&
+        !landmark &&
+        (theme !== 'meadow' || !flags[prop.kind])
+      ) {
         const [x, y] = prop.at
         standard(
           p,
@@ -223,7 +229,7 @@ export function makeScene(world: World) {
           theme,
         )
       }
-      if (t !== null) {
+      if (t !== null && !landmark) {
         if (lanterns || world.personal?.light === 'night') lantern(p, prop, t, theme)
         smoke(p, prop, t, theme)
       }

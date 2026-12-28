@@ -3,7 +3,7 @@ import { findReward } from '../world/progression'
 import { type CSSProperties, useState } from 'react'
 import { XIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react'
 import type { World } from '../world/model'
-import { countLabel, dayAt, fullDate, requirement, span, title } from './landmarks'
+import { countLabel, dayAt, fullDate, landmark, requirement, span } from './landmarks'
 import { Mini } from './icons'
 import type { Visit } from './visits'
 import { RewardIcon } from './RewardIcon'
@@ -22,7 +22,9 @@ export function Landmark({
   close: () => void
 }) {
   const { kind, reward } = site
-  const name = kind ? title(kind, world.theme) : rewardName(reward, world.theme)
+  const { name, icon } = kind
+    ? landmark(world, site)
+    : { name: rewardName(site.reward, world.theme), icon: null }
   const earned = reward && world.progress.earned[reward]
   const castleNeeds = findReward('castle').needs.flatMap(([key, target]) => {
     const left = target - world.progress.scores[key]
@@ -56,7 +58,7 @@ export function Landmark({
     >
       <div className="note-title">
         {kind ? (
-          <Mini kind={kind} size={32} />
+          <Mini kind={icon ?? kind} size={32} />
         ) : (
           <div className="pin-icon">
             <RewardIcon id={reward} />

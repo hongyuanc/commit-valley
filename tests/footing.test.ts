@@ -4,6 +4,7 @@ import { footprints } from '../src/art/foundations'
 import { type Example, examples, exampleHistory, fixture } from '../src/data/examples'
 import { footing, trim, yard } from '../src/render/footing'
 import { jetty, landing } from '../src/render/landings'
+import { hall, materials } from '../src/render/masonry'
 import type { Pen } from '../src/render/pixels'
 import { plot, plotsFor, type Support } from '../src/render/plots'
 import { retainingDepth } from '../src/render/retaining'
@@ -37,6 +38,26 @@ function trace(solid: Support) {
   } as Pen
   return { pen, painted: (x: number, y: number) => cells.has(y * WIDTH + x) }
 }
+
+it.each(themes)(
+  'joins the hilltop walls to the original entrance and foundation in %s',
+  (theme) => {
+    const world = { ...valley('steady'), theme }
+    for (const kind of ['chapel', 'clockHall', 'keep', 'inn', 'lighthouse', 'treehouse'] as const) {
+      const [x, y] = world.land.seat
+      const lot = plot({ kind, at: [x, y] }, theme, () => true)!
+      const { pen, painted } = trace(() => true)
+      hall(materials(pen, world, false), lot, kind === 'keep')
+      for (let u = lot.first; u <= lot.last; u++) {
+        expect(painted(u - x, lot.wall[u - lot.first] - y - 1), kind).toBe(true)
+      }
+      for (let i = -lot.half; i <= lot.half; i++) {
+        const step = lot.level(lot.door) + Math.floor((i * lot.tilt) / 2)
+        expect(painted(lot.door + i - x, step - y - 1), kind).toBe(true)
+      }
+    }
+  },
+)
 
 it.each(themes)('fits the sill and steps to every measured wall in %s', (theme) => {
   const world = { ...valley('busy'), theme }

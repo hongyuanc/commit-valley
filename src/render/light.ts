@@ -1,4 +1,5 @@
 import type { World } from '../world/model'
+import { skylinePlan, turretOffsets } from '../world/skyline'
 import type { Plot } from './plots'
 import type { Personal } from '../world/personal'
 import type { Theme } from '../world/themes'
@@ -98,12 +99,14 @@ export function lamplight(p: Pen, world: World, lots: Plot[], t: number) {
     late = night || personal?.light === 'sunset'
   const neon = theme === 'neon'
   const glow = neon ? '#46faff' : '#ffb236'
+  const landmark = skylinePlan(world)
   function pool(x: number, y: number, wide: number) {
     oval(p, x, y, wide, Math.max(3, wide >> 1), glow + '1a')
     oval(p, x, y, Math.round(wide * 0.56), Math.max(2, wide >> 2), glow + '35')
   }
   for (const { door, level, prop, half } of lots) {
     if (!half || prop.kind === 'scaffold' || prop.kind === 'market') continue
+    if (prop === world.sites[0] && landmark?.choice === 'canopy') continue
     const y = level(door) - 5
     const wave = Math.sin(door + Math.PI * t)
     if (!late && (wave < 0.6 || door % 3)) continue
@@ -113,12 +116,8 @@ export function lamplight(p: Pen, world: World, lots: Plot[], t: number) {
     }
     box(p, door - 1, y - 2, 3, 5, glow)
     box(p, door - 1, y - 2, 2, wave < 0 ? 2 : 4, neon ? '#fffafd' : '#fff7a6')
-    if (late && prop.kind === 'keep') {
-      const [x, v] = prop.at
-      for (const dx of [-21, 20]) {
-        pool(x + dx, v - 40, 7)
-        box(p, x + dx - 1, v - 42, 2, 4, glow)
-      }
+    if (late && prop === world.sites[0] && landmark?.turretTop !== undefined) {
+      for (const dx of turretOffsets) pool(prop.at[0] + dx, landmark.turretTop + 26, 7)
     }
   }
   if (land.fire && late) pool(land.fire[0], land.fire[1] - 4, 18)

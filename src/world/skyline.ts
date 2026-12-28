@@ -1,13 +1,20 @@
 import type { World, Prop } from './model'
 import { frames } from '../art/atlas'
 
-/** Only the silhouette changes. The original hillside parcel, approach
- * and chapter remain selectable across all decorations and skins. */
+/** Pick one complete landmark for the original plot and chapter. The
+ * regional treehouse, inn and lighthouse have their own finished roofs. */
 export function skylinePlan(world: World) {
   const { land, personal } = world
   const cathedral = world.wonders.some((w) => w.id === 'cathedral')
   if (!world.progress.earned.market && !cathedral) return
-  if (world.sites[0].kind === 'scaffold' && !cathedral && !personal?.focal) return
+  const { kind } = world.sites[0]
+  if (kind === 'scaffold') return
+  if (
+    !personal?.focal &&
+    !cathedral &&
+    (kind === 'treehouse' || kind === 'inn' || kind === 'lighthouse')
+  )
+    return
   const [, y] = land.seat
   const mature = !!world.progress.earned.castle
   const choice =
@@ -16,25 +23,22 @@ export function skylinePlan(world: World) {
       ? 'cathedral'
       : mature
         ? 'spires'
-        : land.kind === 'forest'
-          ? 'canopy'
-          : world.progress.earned.observatory
-            ? 'orrery'
-            : 'belfry')
-  const height = mature
-    ? world.progress.earned.airship
-      ? 88
-      : 80
-    : cathedral
-      ? 80
-      : land.young
-        ? 64
-        : 70
-  const top = Math.max(17, y - height)
+        : world.progress.earned.observatory
+          ? 'orrery'
+          : 'belfry')
+  const height = mature && world.progress.earned.airship ? 88 : mature || cathedral ? 80 : 78
+  const top = choice === 'canopy' ? y - frames.worldTree[3] : Math.max(17, y - height)
+  // Keep the night lights on the two windows even when the roof is personalized.
+  const turretTop = choice === 'spires' ? top + 15 : choice === 'cathedral' ? top : undefined
 
-  return { choice, top, height, cathedral, mature }
+  return { choice, top, turretTop } as const
 }
+
+export const turretOffsets = [-18, 18] as const
+
 export function siteHeight(world: World, site: Prop) {
   const plan = site === world.sites[0] ? skylinePlan(world) : undefined
-  return plan ? site.at[1] - plan.top + (plan.choice === 'spires' ? 13 : 5) : frames[site.kind][3]
+  if (!plan) return frames[site.kind][3]
+  const finial = plan.choice === 'spires' ? 13 : plan.choice === 'canopy' ? 0 : 7
+  return site.at[1] - plan.top + finial
 }

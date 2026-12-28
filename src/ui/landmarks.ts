@@ -1,9 +1,22 @@
 import { title, rewardName } from './naming'
+import { skylinePlan } from '../world/skyline'
+import type { World } from '../world/model'
+import { skylines } from '../world/personal'
 import type { Theme } from '../world/themes'
 export { title } from './naming'
 import type { Moment } from '../world/evolution'
 import { units, type Metric } from '../world/progression'
 import type { Chapter } from '../data/calendar'
+
+/** The chapter belongs to the plot. Its label describes what's on it today. */
+export function landmark(world: World, site: World['sites'][number]) {
+  const choice = site === world.sites[0] ? skylinePlan(world)?.choice : undefined
+  if (choice === 'belfry') return { name: skylines.belfry, icon: 'clockHall' } as const
+  if (choice === 'orrery') return { name: skylines.orrery, icon: 'observatory' } as const
+  if (choice === 'canopy') return { name: skylines.canopy, icon: 'worldTree' } as const
+  if (choice === 'cathedral') return { name: 'Sun cathedral', icon: 'keep' } as const
+  return { name: title(site.kind, world.theme), icon: site.kind }
+}
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short',

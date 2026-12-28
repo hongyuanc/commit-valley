@@ -38,6 +38,12 @@ it.each(examples)('shares the actual story from $name with every style and theme
   for (const theme of themes) {
     const variant = { ...world, theme }
     const story = profile(variant, 'example', origin)
+    expect(story.alt).toContain(
+      world.progress.scores.total.toLocaleString('en-US') + ' GitHub contribution',
+    )
+    expect(story.alt).toContain(
+      world.progress.scores.active.toLocaleString('en-US') + ' active day',
+    )
     expect(story.caption).toMatch(/^Fictional example · .*GitHub/)
     expect(story.caption).not.toMatch(/undefined|NaN/)
     expect(profile(variant, 'file', origin).caption).toMatch(/^Imported calendar/)

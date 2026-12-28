@@ -96,6 +96,11 @@
   .selection {
     gap: 5px;
   }
+  .selection[data-example] strong {
+    font-size: 15px;
+    line-height: 1.08;
+    white-space: normal;
+  }
   .selection small {
     font-size: 9px;
     letter-spacing: 0.045em;

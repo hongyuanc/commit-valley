@@ -351,6 +351,37 @@ async function invitation(page) {
   assert.match(await track.getAttribute('aria-valuetext'), /52 contributions/)
 }
 
+async function replays(page) {
+  for (const [id, theme] of [
+    ['busy', 'meadow'],
+    ['weekly', 'neon'],
+    ['bursts', 'sakura'],
+  ]) {
+    await page.goto(base + '?example=' + id + '&theme=' + theme)
+    await page.locator('.map canvas').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const name = page.locator('.selection strong')
+    assert.ok(
+      await name.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      id + ' fits in the dock',
+    )
+    await button(page, 'Export').click()
+    const track = page.getByRole('slider', { name: 'Preview position' })
+    await track.waitFor()
+    assert.equal(await track.inputValue(), '0')
+    const pixels = async (frame) => {
+      await track.fill(String(frame))
+      return page.locator('.playback canvas').evaluate((canvas) => canvas.toDataURL())
+    }
+    const cover = await pixels(0)
+    const pass = await pixels(121)
+    assert.ok(cover !== pass)
+    await pixels(46)
+    assert.ok(pass === (await pixels(121)), 'seeking back reproduces the same frame')
+    assert.ok(cover === (await pixels(0)), 'rewinding restores the original cover')
+  }
+}
+
 async function shortWindow(page) {
   await page.setViewportSize({ width: 960, height: 600 })
   await page.goto(base + '?example=legacy&theme=sakura')
@@ -560,6 +591,7 @@ for (const engine of [chromium, webkit]) {
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('invite visitors and open Evolution on the completed valley', invitation, true)
+    await check('seek the dragon and lantern finales out of order on phones', replays, true, 3)
     await check('keep landmark notes clear of small islands in short windows', shortWindow)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check(

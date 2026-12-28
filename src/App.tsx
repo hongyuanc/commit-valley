@@ -270,6 +270,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
           <div className="dock paper">
             <button
               className="selection bare"
+              data-example={example?.id}
               onClick={openDialog('examples')}
               aria-haspopup="dialog"
             >

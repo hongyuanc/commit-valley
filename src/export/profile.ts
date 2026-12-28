@@ -1,5 +1,5 @@
 import type { WorldSelection } from '../data/books'
-import { fullDate } from '../ui/landmarks'
+import { countLabel, fullDate } from '../ui/landmarks'
 import { rewardName, title } from '../ui/naming'
 import { place } from '../world/discovery'
 import type { World } from '../world/model'
@@ -127,13 +127,18 @@ export function profile(
 ): Profile {
   const prefix =
     source === 'example' ? 'Fictional example · ' : source === 'file' ? 'Imported calendar · ' : ''
+  const { total, active } = world.progress.scores
   return {
     caption: prefix + milestone(world),
     alt:
       prefix +
       world.identity.name +
-      ', a pixel valley grown from GitHub contributions in ' +
+      ', a pixel valley in ' +
       themeName[world.theme] +
+      ' · ' +
+      countLabel(total, 'GitHub contribution') +
+      ' across ' +
+      countLabel(active, 'active day') +
       (title ? ' · ' + title : ''),
     href: growLink(world.theme, origin),
     hosted: Boolean(origin),

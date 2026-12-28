@@ -1,7 +1,7 @@
 import type { Theme } from '../world/themes'
 import { frames, type Sprite } from '../art/atlas'
 import { bank, onLand } from '../world/land'
-import { boat, angler, marina } from './harbor'
+import { angler, marina } from './harbor'
 import type { World, Point, Prop } from '../world/model'
 import { grain } from '../world/random'
 import { box, oval, type Pen } from './pixels'
@@ -136,7 +136,7 @@ function school(p: Pen, px: number, py: number, phase: number, theme: Theme) {
   }
 }
 
-export function water(p: Pen, { land, identity, theme }: World, t: number) {
+export function water(p: Pen, { land, theme }: World, t: number) {
   const { south, river, pool, crossings } = land
   if (!pool && !river) return
   const phase = (t * tau) / LOOP
@@ -168,7 +168,6 @@ export function water(p: Pen, { land, identity, theme }: World, t: number) {
   if (pool && pool.rx > 70 && land.kind === 'lake') {
     angler(p, pool.at, pool.rx, phase, theme)
     marina(p, pool.at, pool.rx, theme, phase)
-    boat(p, pool.at, identity, phase, theme, pool.rx)
   }
   if (!river) return
   for (let i = 0; i < 26; i++) {

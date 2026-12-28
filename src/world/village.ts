@@ -10,6 +10,7 @@ import { millDoor, pavedWidthAt, routes } from './routes'
 import type { Terrain } from './terrain'
 import { foundingPlots } from './founding'
 import { farms } from './crops'
+import { dry } from './land'
 import { neighbors } from './neighbors'
 import { roads } from './roads'
 
@@ -79,6 +80,28 @@ function highlandGroves([x, y]: Point): Prop[] {
   ]
 }
 
+// Preserve the old survey clearances. Only the centre of each range
+// carries a tall silhouette. The flanks get individually rooted plants.
+function ridgeline(land: Terrain, reserved: Prop[]): Prop[] {
+  if (land.kind !== 'mountain' && land.kind !== 'lake') return reserved
+  const alpine = land.kind === 'mountain'
+  const crown = reserved[alpine ? 2 : 0]
+  const [x, y] = crown.at
+  const props = alpine ? highlandGroves(land.seat) : []
+  props.push(crown)
+  const plant = (kind: Prop['kind'], dx: number, dy: number) => {
+    const at = [x + dx, y + dy] as const
+    if (dry(land, ...at, 5)) props.push({ kind, at })
+  }
+  plant('spruce', -41, -2)
+  plant('pine', -32, 3)
+  plant('boulder', -39, 7)
+  plant('fir', 42, -6)
+  plant('blossom', 34, 3)
+  plant('shrub', 43, 6)
+  return props
+}
+
 export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: number) {
   const ridges: Prop[] = land.peaks.map((at, i) => ({
     kind: i === 0 || i === 2 || (land.kind === 'mountain' && i === 1) ? 'peak' : 'crag',
@@ -91,8 +114,7 @@ export function settle(land: Terrain, year: Progress, spans: Chapter[], seed: nu
   const choices = landmarks(land.kind, year, seed)
   const ranked = spans.toSorted((a, b) => b.active - a.active || b.total - a.total)
   const sites: World['sites'] = []
-  const props =
-    land.kind === 'mountain' ? [...highlandGroves(land.seat), ...ridges.slice(2)] : ridges
+  const props = ridgeline(land, ridges)
   for (const [rank, choice] of choices.entries()) {
     const { kind } = choice
     const at = rank === 0 ? land.seat : (addresses[kind] ?? plots.place(kind, hash(kind)))

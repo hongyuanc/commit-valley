@@ -43,6 +43,11 @@ export function populate(world: Omit<World, 'flock'>, routes: Float32Array): Wor
         at: [px, py],
         rx,
       } = land.pool
+      if (land.kind === 'lake' && !land.young && y < py) {
+        // A tall crown behind the cloud would leave only a stump below it.
+        const [u, v] = land.peaks[0]
+        if (Math.abs(x - u) < (y < v - 12 ? 37 : 9 + w / 2)) return
+      }
       if (Math.abs(x - px) < rx + w / 2 && y > py && y - h < py + 10) return
     }
     if (

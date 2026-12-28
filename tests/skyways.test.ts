@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { sample } from '../src/data/books'
 import { fixture } from '../src/data/examples'
 import { generate } from '../src/world/generate'
 import { mooring, shelf, skyIslands } from '../src/world/islets'
@@ -61,12 +62,15 @@ it('adds the second lift without moving the first, a house or a field', () => {
 it('keeps the whole patrol clear of the landmark, peak and airship on both banks', () => {
   const mountain = fixture('stargazer')
   const days = mountain.days.map((day, i) => (i < 75 ? day : { ...day, count: 32 }))
+  const { data } = sample('legacy')
   const worlds = [
     generate(fixture('busy')),
     generate(fixture('steady')),
     generate({ ...mountain, days }),
+    generate(data, data.history),
   ]
   expect(worlds[2].land.kind).toBe('mountain')
+  expect(worlds[3].land.kind).toBe('lake')
   for (const world of worlds) {
     const dock = world.progress.earned.airship ? mooring(world) : null
     const orbit = dragonOrbit(world, dock)
@@ -76,7 +80,8 @@ it('keeps the whole patrol clear of the landmark, peak and airship on both banks
       const { x, scale } = dragonPosition(orbit, t)
       const gap = (u: number) => Math.abs(u - x) - 17 * scale
       expect(gap(world.land.seat[0])).toBeGreaterThanOrEqual(39)
-      if (summit) expect(gap(summit.at[0])).toBeGreaterThanOrEqual(24)
+      if (summit)
+        expect(gap(summit.at[0])).toBeGreaterThanOrEqual(world.land.kind === 'lake' ? 43 : 24)
       if (dock) expect(gap(airshipPosition(dock, t)[0])).toBeGreaterThan(dock.width / 2)
     }
   }

@@ -29,7 +29,10 @@ export function dragonOrbit(world: World, dock: Mooring | null) {
   const barriers = [{ x: land.seat[0], half: 39 }]
   for (const prop of props) {
     if (prop.kind === 'peak')
-      barriers.push({ x: prop.at[0], half: land.kind === 'mountain' ? 30 : 24 })
+      barriers.push({
+        x: prop.at[0],
+        half: land.kind === 'lake' ? 43 : land.kind === 'mountain' ? 32 : 24,
+      })
   }
   if (dock) barriers.push({ x: dock.at[0], half: dock.width / 2 + dock.sway + 6 })
   let left = 88,

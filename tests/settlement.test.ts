@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { fixture } from '../src/data/examples'
+import { bank, springDrop } from '../src/world/land'
 import { generate } from '../src/world/generate'
 import { sample } from '../src/data/books'
 import { evolution, atMoment } from '../src/world/evolution'
@@ -72,5 +73,31 @@ it('grounds a single mountain and both wooded shoulders from the first market on
       }
     }
     expect(village.sites[0].at).toEqual(town.sites[0].at)
+  }
+})
+
+it('keeps one lakeside spring above open water as the village grows', () => {
+  const { data } = sample('legacy')
+  for (let i = 0; i < 12; i++) {
+    const mature = generate({ ...data, login: 'lakeshore-' + i }, data.history)
+    const village = atMoment(
+      mature,
+      evolution(mature).find((m) => m.level === 3)!,
+    )
+    expect(mature.land.kind).toBe('lake')
+    for (const { land, props } of [village, mature]) {
+      const ridge = props.filter((p) => p.kind === 'peak' || p.kind === 'crag')
+      expect(ridge.map((p) => p.at)).toEqual([mature.land.peaks[0]])
+      const [x, y] = ridge[0].at
+      const drop = springDrop(land)
+      expect(drop).toBeGreaterThan(0)
+      expect(bank(land, x, y + drop)).toBeLessThanOrEqual(-8)
+      expect(
+        props.filter(
+          (p) => p !== ridge[0] && Math.abs(p.at[0] - x) < 9 && p.at[1] >= y && p.at[1] < y + drop,
+        ),
+      ).toEqual([])
+    }
+    expect(springDrop(mature.land)).toEqual(springDrop(village.land))
   }
 })

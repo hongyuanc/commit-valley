@@ -5,6 +5,8 @@ import { shade, lamplight } from './light'
 import { palm, islandFalls, cascade } from './regions'
 import { flyby } from './flyby'
 import { skyways } from './skyways'
+import { boat } from './harbor'
+import { ridge } from './ridge'
 import { hilltop } from './skyline'
 import { turbine } from './industry'
 import { season } from '../world/season'
@@ -68,8 +70,6 @@ function sprite(
     ['fir', 'spruce', 'oak', 'poplar'].includes(kind)
   ) {
     p.drawImage(fronds, (flip ? 0 : x) - 18, (flip ? 0 : y) - 38)
-  } else if (world.land.kind === 'mountain' && !world.land.fire && kind === 'peak') {
-    p.drawImage(image, sx, sy, w, h, (flip ? 0 : x) - 43, (flip ? 0 : y) - 74, 86, 74)
   } else
     p.drawImage(
       image === sheets[theme].village ? sheet : image,
@@ -127,6 +127,7 @@ export function makeScene(world: World) {
   const plots = plotsFor(world)
   const bySite = new Map<Prop, Plot>(plots.map((lot) => [lot.prop, lot]))
   const skyline = hilltop(world, bySite.get(world.sites[0]))
+  const backdrop = ridge(world)
   const base = ground(world, plots, sheet, falls)
   const front = foreground(world)
   const lifts = skyways(world)
@@ -137,7 +138,11 @@ export function makeScene(world: World) {
   const shrine = observatory(world, dock)
   const pen = base.getContext('2d')!
   doorShadows(pen, world)
-  for (const prop of world.props) shadow(pen, prop, world.mirrored, theme, bySite.get(prop))
+  const { pool, kind } = world.land
+  for (const prop of world.props) {
+    if (kind === 'lake' && prop === backdrop?.prop) continue
+    shadow(pen, prop, world.mirrored, theme, bySite.get(prop))
+  }
   for (const lot of plots) footing(pen, world, lot)
   const rails = world.land.crossings.map((crossing) => {
     drawBridge(
@@ -151,11 +156,23 @@ export function makeScene(world: World) {
     return { depth, crossing }
   })
   const items = [
-    ...world.props.map((prop) => ({ depth: prop.at[1], prop, lot: bySite.get(prop) })),
+    ...world.props.map((prop) => ({
+      depth: prop === backdrop?.prop ? backdrop.depth : prop.at[1],
+      prop,
+      lot: bySite.get(prop),
+    })),
     ...rails,
     ...world.neighbors.map((building) => ({ depth: building.at[1], building })),
     ...errands(world, plots).map(({ y, paint }) => ({ depth: y, paint })),
-  ].sort((a, b) => a.depth - b.depth)
+  ]
+  // The mast can cross the northern shore. It passes in front of the falls.
+  if (kind === 'lake' && pool && pool.rx > 70) {
+    items.push({
+      depth: pool.at[1],
+      paint: (p, t) => boat(p, pool.at, identity, (t * 2 * Math.PI) / LOOP, theme, pool.rx),
+    })
+  }
+  items.sort((a, b) => a.depth - b.depth)
 
   // Splitting the scene for SVG preserves the same draw order. In the motion
   // pass the landscape and buildings only mask the moving pixels behind them.
@@ -218,7 +235,8 @@ export function makeScene(world: World) {
         const [x, y] = prop.at
         for (const side of [-1, 1]) standard(p, x + 41 * side, y - 11, identity, t, theme)
       }
-      if (landmark) landmark(p, t, mask)
+      if (prop === backdrop?.prop) backdrop.draw(p, t, mask)
+      else if (landmark) landmark(p, t, mask)
       else sprite(p, sheet, world, prop, t, mask, item.lot, fronds)
       if (
         t !== null &&

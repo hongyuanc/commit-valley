@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { townhouse } from '../render/townhouses'
 import type { Theme } from '../world/themes'
 import { useTheme } from './Theme'
 import { art, emblems, inks } from '../art/symbols'
@@ -9,6 +11,7 @@ export function Mini({ kind, size = 40, skin }: { kind: Sprite; size?: number; s
   const theme = useTheme()
   const image = sheetFor(kind, skin ?? theme)
   const side = Math.max(width, height)
+  const house = useMemo(() => townhouse(kind, skin ?? theme)?.toDataURL(), [kind, skin, theme])
   return (
     <svg
       className="mini"
@@ -22,10 +25,14 @@ export function Mini({ kind, size = 40, skin }: { kind: Sprite; size?: number; s
         y={(side - height) / 2}
         width={width}
         height={height}
-        viewBox={[x, y, width, height].join(' ')}
+        viewBox={[house ? 0 : x, house ? 0 : y, width, height].join(' ')}
         overflow="hidden"
       >
-        <image href={image.src} width={image.naturalWidth} height={image.naturalHeight} />
+        {house ? (
+          <image href={house} width={width} height={height} />
+        ) : (
+          <image href={image.src} width={image.naturalWidth} height={image.naturalHeight} />
+        )}
       </svg>
     </svg>
   )

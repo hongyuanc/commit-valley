@@ -6,6 +6,8 @@ import { footing, trim, yard } from '../src/render/footing'
 import { jetty, landing } from '../src/render/landings'
 import { hall, materials } from '../src/render/masonry'
 import type { Pen } from '../src/render/pixels'
+import { drawHouse } from '../src/render/townhouses'
+import { frames } from '../src/art/atlas'
 import { plot, plotsFor, type Support } from '../src/render/plots'
 import { retainingDepth } from '../src/render/retaining'
 import { approach, clearance, streets } from '../src/render/walks'
@@ -54,6 +56,30 @@ it.each(themes)(
       for (let i = -lot.half; i <= lot.half; i++) {
         const step = lot.level(lot.door) + Math.floor((i * lot.tilt) / 2)
         expect(painted(lot.door + i - x, step - y - 1), kind).toBe(true)
+      }
+    }
+  },
+)
+
+it.each(['hall', 'inn', 'gables', 'watermill'] as const)(
+  'projects both faces of the Meadow %s onto the sill',
+  (kind) => {
+    const lot = plot({ kind, at: [0, 0] }, 'meadow', () => true)!
+    const [, , w, h] = frames[kind]
+    const front = lot.wall.indexOf(0) + 1
+    expect(lot.wall[0]).toBeLessThan(-4)
+    expect(lot.wall.at(-1)).toBeLessThan(-4)
+    expect(lot.tilt).toBe(1)
+    for (const sun of [-1, 1]) {
+      const { pen, painted } = trace(
+        (x, y) => x >= -Math.floor(w / 2) && x < Math.ceil(w / 2) && y >= -h && y < 0,
+      )
+      drawHouse(pen, kind, 2, sun, false)
+      for (const [i, v] of lot.wall.entries()) {
+        const x = lot.first + i
+        expect(painted(x, v - 1)).toBe(true)
+        expect(painted(x, v)).toBe(false)
+        if (i >= 2 && i !== front + 1) expect(v - lot.wall[i - 2]).toBe(i <= front ? 1 : -1)
       }
     }
   },
@@ -139,12 +165,12 @@ it('takes the last few steps to a real road without rerouting walkers or crossin
 
 it('finds a side approach when a field and the cliff pinch the front of the hall', () => {
   const world = valley('steady', 'valley-test-48')
-  // Reproduce the narrow west bank from version 8 even when the new
-  // survey chooses another address for the guild hall.
+  // Keep this west bank narrow enough to pinch the path from the
+  // projected hall's landing, even when the survey picks another lot.
   const building = { ...world.sites.find((s) => s.kind === 'hall')!, at: [52, 161] as const }
   world.sites = [building]
   world.props = [building, { kind: 'apple', at: [25, 148] }, { kind: 'poplar', at: [32, 143] }]
-  world.fields = [{ at: [76, 176], size: 15, crop: 'wheat' }]
+  world.fields = [{ at: [71, 176], size: 15, crop: 'wheat' }]
   world.paths = [
     {
       width: 3,

@@ -26,6 +26,8 @@ A mountain village has one summit. The wooded shoulders beside the citadel keep 
 
 The market stalls and fountain share a [paved square](../src/render/courtyards.ts). Follow the smaller paths to find the [houses](../src/render/neighbors.ts) behind garden hedges, stacked timber at the forge and hay by the windmill. Leave openings in the hedges for doorways and paths. On a stone bridge, the same crest marks both ends of the crossing.
 
+The [timber houses](../src/render/townhouses.ts) and hilltop gate share a [gable](../src/render/roofs.ts) whose ridge recedes two pixels across for every pixel up. The cathedral has a rear tower, a central rose window and a nearer bell tower. Paint them in that order. Use the same offsets for the window lights at night.
+
 ## Native art
 
 The editable raster masters live in [meadow.png](../src/art/meadow.png), [landmarks.png](../src/art/landmarks.png), [rewards.png](../src/art/rewards.png) and [flight.png](../src/art/flight.png). Keep the sheets lossless. The first three pack [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Flight holds the four wing poses. Use the bottom center of each rectangle for its ground anchor.
@@ -40,6 +42,8 @@ The editable raster masters live in [meadow.png](../src/art/meadow.png), [landma
 The [renderer](../src/render/scene.ts) composites the world at **560 × 302**. Each cell holds one final RGBA value. The [local palettes](../src/render/colors.ts) shift related color ramps together. The shadows, smoke and light use deliberate opacity on this same grid. The scene is independent of screen size and browser zoom.
 
 [Placement](../src/world/foundations.ts) checks every column at the foot of the wall, including the far corners. Fixed plots get a bank shaped to support the full base before neighboring lots are placed.
+
+The [projected floor plans](../src/art/architecture.ts) replace the measured Meadow contours for the guild hall, inn, ivy cottage and watermill. Placement, masonry and shadows use the same corner and side slopes. Keep the front door along the left face, aligned to its stair.
 
 The [sill](../src/render/plots.ts) follows the shape of each wall and fills the gaps under steps and beams. The keep gets a paved courtyard, a cottage gets a low foundation and the tent stands on packed earth. Shorten the stair near water. Let the turf grow back over the ends of a terrace. [Shadows](../src/render/shadows.ts) start at the foot of the structure and fall down and right, even in a mirrored valley. The wall and its [plants or clamps](../src/render/footing.ts) hide a walker passing behind them.
 

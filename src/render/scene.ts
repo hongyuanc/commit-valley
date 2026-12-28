@@ -1,3 +1,4 @@
+import { townhouse } from './townhouses'
 import { doorShadows, neighbor } from './neighbors'
 import { errands } from './errands'
 import { caves, observatory } from './wonders'
@@ -63,6 +64,13 @@ function sprite(
   }
   if (mask) p.globalCompositeOperation = 'destination-out'
   const image = sheetFor(kind, theme)
+  const house = townhouse(
+    kind,
+    theme,
+    world.region,
+    world.mirrored,
+    world.land.kind === 'town' && !world.land.fire,
+  )
   if (
     fronds &&
     !prop.chapter &&
@@ -70,6 +78,8 @@ function sprite(
     ['fir', 'spruce', 'oak', 'poplar'].includes(kind)
   ) {
     p.drawImage(fronds, (flip ? 0 : x) - 18, (flip ? 0 : y) - 38)
+  } else if (house) {
+    p.drawImage(house, (flip ? 0 : x) - Math.floor(w / 2), (flip ? 0 : y) - h)
   } else
     p.drawImage(
       image === sheets[theme].village ? sheet : image,

@@ -1,3 +1,4 @@
+import { townhouse } from './townhouses'
 import { bulkhead, deckPlate } from './industry'
 import type { Theme } from '../world/themes'
 import { airshipPosition } from '../world/discovery'
@@ -61,7 +62,9 @@ export function prop(p: Pen, world: World, kind: Sprite, x: number, y: number, l
   const site = { kind, at: [x, y] as const }
   shadow(p, site, mirrored, theme, lot)
   if (lot) footing(p, world, lot)
-  p.drawImage(sheetFor(kind, theme), sx, sy, w, h, x - Math.floor(w / 2), y - h, w, h)
+  const house = townhouse(kind, theme, world.region, world.mirrored)
+  if (house) p.drawImage(house, x - Math.floor(w / 2), y - h)
+  else p.drawImage(sheetFor(kind, theme), sx, sy, w, h, x - Math.floor(w / 2), y - h, w, h)
   if (lot) trim(p, world, lot)
 }
 

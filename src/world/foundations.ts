@@ -1,5 +1,5 @@
 import type { Sprite } from '../art/atlas'
-import { footprints } from '../art/foundations'
+import { contactFor } from '../art/architecture'
 import { themes } from './themes'
 import { dry } from './land'
 import { HEIGHT, type Point } from './model'
@@ -12,7 +12,7 @@ export function supported(land: Terrain, kind: Sprite, x: number, y: number) {
   // Switching themes must not move a landmark. Survey all three bases
   // against the same ground, even when previewing just one of them.
   for (const theme of themes) {
-    const edge = footprints[theme][kind]
+    const edge = contactFor(kind, theme)
     if (edge && !fits(land, edge, x, y)) return false
   }
   return true
@@ -36,7 +36,7 @@ function fits(land: Terrain, edge: readonly number[], x: number, y: number) {
  * those plots a gently sloping back bank before surveying the other lots. */
 export function hillside(north: number[], kind: Sprite, [x, y]: Point) {
   for (const theme of themes) {
-    const [start, ...edge] = footprints[theme][kind]!
+    const [start, ...edge] = contactFor(kind, theme)!
     const back = y - Math.max(...edge) - 7
     const first = x + start - 2,
       last = first + edge.length + 3

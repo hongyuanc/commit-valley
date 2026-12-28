@@ -1,5 +1,5 @@
+import { contactFor } from '../art/architecture'
 import { entrance } from '../art/entrances'
-import { footprints } from '../art/foundations'
 import { dry } from '../world/land'
 import type { Point, Prop, World } from '../world/model'
 import type { Theme } from '../world/themes'
@@ -14,7 +14,7 @@ export function plot(prop: Prop, theme: Theme, solid: Support) {
     kind,
     at: [x, y],
   } = prop
-  const contact = footprints[theme][kind]
+  const contact = contactFor(kind, theme)
   const spec = entrance(kind, theme)
   if (!contact || !spec) return
   const { base, half, dx } = spec

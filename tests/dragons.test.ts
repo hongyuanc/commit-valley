@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { dragonColors, dragonPose, flightCycle } from '../src/art/dragons'
+import { readFileSync } from 'node:fs'
+import { PNG } from 'pngjs'
+import { dragonFrame, posesPerStrip } from '../src/art/dragons'
 import { FPS, LOOP } from '../src/render/ambient'
 import { themes } from '../src/world/themes'
 
@@ -22,25 +24,36 @@ function connected(pixels: Uint8Array, width: number) {
 }
 
 for (const theme of themes) {
+  const folder = theme === 'meadow' ? '' : theme + '/'
+  const sheet = PNG.sync.read(
+    readFileSync(new URL('../src/art/' + folder + 'dragons.png', import.meta.url)),
+  )
+
   it.each([1, 2, 3])(
-    `${theme} at size %i has a seamless cycle with crisp, connected poses`,
+    `${theme} at size %i has a seamless cycle of crisp, connected painted frames`,
     (size) => {
       const poses = new Set<string>()
-      for (let frame = 0; frame < flightCycle[theme]; frame++) {
-        const { width, height, pixels } = dragonPose(theme, size, frame)
+      for (let frame = 0; frame < 16; frame++) {
+        const rect = dragonFrame(theme, size, frame)
+        expect(dragonFrame(theme, size, frame + FPS * LOOP)).toEqual(rect)
+        const [x, y, width, height] = rect
         expect([width, height]).toEqual([34 * size, 37 * size])
-        expect(pixels.every((color) => color < dragonColors[theme].length)).toBe(true)
-        expect(connected(pixels, width)).toBe(true)
-        // A magnified thumbnail would have no single-pixel ink runs.
-        const fineInk = pixels.filter(
-          (color, i) => color === 1 && pixels[i - 1] !== 1 && pixels[i + 1] !== 1,
+        expect(x + width).toBeLessThanOrEqual(sheet.width)
+        expect(y + height).toBeLessThanOrEqual(sheet.height)
+        const cel = new PNG({ width, height })
+        PNG.bitblt(sheet, cel, x, y, width, height, 0, 0)
+        const alpha = cel.data.filter((_, i) => i % 4 === 3)
+        expect(alpha.every((value) => value === 0 || value === 255)).toBe(true)
+        expect(connected(alpha, width), 'frame ' + frame).toBe(true)
+        // Sharp, single-pixel details disappear in a blown-up thumbnail.
+        const colors = new Uint32Array(cel.data.buffer, cel.data.byteOffset, width * height)
+        const fine = colors.filter(
+          (color, i) => alpha[i] && colors[i - 1] !== color && colors[i + 1] !== color,
         )
-        expect(fineInk.length).toBeGreaterThan(2)
-        const nextLoop = dragonPose(theme, size, frame + FPS * LOOP)
-        expect(Buffer.from(pixels).equals(nextLoop.pixels)).toBe(true)
-        poses.add(Buffer.from(pixels).toString('base64'))
+        expect(fine.length).toBeGreaterThan(10)
+        poses.add(cel.data.toString('base64'))
       }
-      expect(poses.size).toBe(flightCycle[theme])
+      expect(poses.size).toBe(posesPerStrip)
     },
   )
 }

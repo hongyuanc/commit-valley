@@ -1,21 +1,26 @@
 import { useMemo } from 'react'
-import { dragonSprite } from '../render/dragon'
+import { dragonFrame } from '../art/dragons'
 import { townhouse } from '../render/townhouses'
 import type { Theme } from '../world/themes'
 import { useTheme } from './Theme'
 import { art, emblems, inks } from '../art/symbols'
 import { frames, type Sprite } from '../art/atlas'
-import { sheetFor } from '../render/artwork'
+import { sheetFor, sheets } from '../render/artwork'
 
 export function Mini({ kind, size = 40, skin }: { kind: Sprite; size?: number; skin?: Theme }) {
   const theme = useTheme()
   const appearance = skin ?? theme
-  const image = sheetFor(kind, appearance)
+  const image = kind === 'dragon' ? sheets[appearance].dragons : sheetFor(kind, appearance)
   const custom = useMemo(() => {
-    const sprite = kind === 'dragon' ? dragonSprite(appearance, 1, 0) : townhouse(kind, appearance)
+    const sprite = townhouse(kind, appearance)
     return sprite && { src: sprite.toDataURL(), width: sprite.width, height: sprite.height }
   }, [kind, appearance])
-  const [x, y, width, height] = custom ? [0, 0, custom.width, custom.height] : frames[kind]
+  const [x, y, width, height] =
+    kind === 'dragon'
+      ? dragonFrame(appearance, 1, 0)
+      : custom
+        ? [0, 0, custom.width, custom.height]
+        : frames[kind]
   const side = Math.max(width, height)
   return (
     <svg

@@ -3,32 +3,11 @@ import { FPS } from './ambient'
 import type { Orbit } from '../world/discovery'
 import type { Mooring } from '../world/islets'
 import type { Theme } from '../world/themes'
-import { dragonPose, dragonColors, flightCycle } from '../art/dragons'
-import { box, surface, type Pen } from './pixels'
+import { dragonFrame } from '../art/dragons'
+import { sheets } from './artwork'
+import { box, type Pen } from './pixels'
 
-const poses = new Map<string, HTMLCanvasElement>()
-// Keep the repeating size classes. Intermediate flyby sizes are drawn
-// only once or twice per replay and need no permanent canvas.
-export function dragonSprite(theme: Theme, scale: number, frame: number) {
-  const beat = frame % flightCycle[theme]
-  const key = theme + scale + ':' + beat
-  const cached = poses.get(key)
-  if (cached) return cached
-  const { width, height, pixels } = dragonPose(theme, scale, beat)
-  const p = surface(width, height)
-  for (let i = 0; i < pixels.length;) {
-    const color = pixels[i]
-    let next = i + 1
-    while (next % width && pixels[next] === color) next++
-    if (color) box(p, i % width, Math.floor(i / width), next - i, 1, dragonColors[theme][color])
-    i = next
-  }
-  if (Number.isInteger(scale)) poses.set(key, p.canvas)
-  return p.canvas
-}
-
-/** Two depth passes for one orbit. Keep the silhouette on its native
- * grid. Only the direction of travel is mirrored on the return pass. */
+/** Two depth passes for one orbit. Mirror the same cel on the return pass. */
 export function dragon(
   p: Pen,
   orbit: Orbit,
@@ -42,7 +21,7 @@ export function dragon(
   const { x, y, behind: far } = flight
   if (far !== behind) return
   const travel = far ? 1 : -1
-  const scale = 'halfWidth' in flight ? flight.halfWidth / 17 : flight.scale
+  const halfWidth = 'halfWidth' in flight ? flight.halfWidth : 17 * flight.scale
   if (age > 0 && age < flightFrames) {
     const [rim, core] =
       theme === 'neon'
@@ -85,11 +64,24 @@ export function dragon(
   p.save()
   p.translate(x, y)
   p.scale(-travel, 1)
-  const sprite = dragonSprite(theme, scale, Math.floor(t * FPS))
-  p.drawImage(sprite, -sprite.width / 2, -Math.round(19 * scale))
+  const [u, v, w, h] = dragonFrame(theme, flight.scale, Math.floor(t * FPS))
+  // During the dive, fit the next larger cel to the intermediate depth.
+  // Never magnify a smaller sprite. The normal orbit is always 1:1.
+  const scale = halfWidth / 17
+  p.drawImage(
+    sheets[theme].dragons,
+    u,
+    v,
+    w,
+    h,
+    -halfWidth,
+    -Math.round(19 * scale),
+    2 * halfWidth,
+    Math.round(37 * scale),
+  )
   for (let i = 0; i < 3; i++) {
     const f = (t * 2 + i / 3) % 1
-    const a = 17 * scale + 2 + 12 * f
+    const a = halfWidth + 2 + 12 * f
     const b = Math.sin(i + t * Math.PI) * 3 + f * 6
     if (f < 0.8)
       box(

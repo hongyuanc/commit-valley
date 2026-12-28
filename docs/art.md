@@ -16,6 +16,8 @@ The mill has turning sails, the forge a single warm opening and the inn a red ro
 
 ![A golden cathedral above a market square and fortified promenade](./images/busy.png)
 
+The market stalls and fountain share a [paved square](../src/render/courtyards.ts). Follow the smaller paths to find the [houses](../src/render/neighbors.ts) behind garden hedges, stacked timber at the forge and hay by the windmill. Leave openings in the hedges for doorways and paths. On a stone bridge, the same crest marks both ends of the crossing.
+
 ## Native art
 
 The editable raster masters live in [meadow.png](../src/art/meadow.png), [landmarks.png](../src/art/landmarks.png), [rewards.png](../src/art/rewards.png) and [flight.png](../src/art/flight.png). Keep the sheets lossless. The first three pack [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Flight holds the four wing poses. Use the bottom center of each rectangle for its ground anchor.

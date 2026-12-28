@@ -8,7 +8,7 @@ The app opens on a fictional world. `?example=market` opens the town with a cast
 
 ### Generator address
 
-Leave `COMMIT_VALLEY_PUBLIC_URL` unset for private use. Exported invitations lead to the setup instructions in the private repository. To test the hosted configuration, use a bare HTTPS origin with a domain name. Replace this example with the address you control before sharing any links.
+Leave `COMMIT_VALLEY_PUBLIC_URL` unset for local use. Exported invitations then lead to the setup instructions in this repository. To test the hosted configuration, use a bare HTTPS origin with a domain name. Replace this example with the address you control before sharing any links.
 
 ```sh
 COMMIT_VALLEY_PUBLIC_URL=https://valley.example.org npm run build

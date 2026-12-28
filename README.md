@@ -1,8 +1,8 @@
 # Commit Valley
 
-**What would your GitHub contributions look like as a village?**
+**Grow a pixel-art village from your GitHub contributions and watch it change in your README.**
 
-Five active days build your first cottage. Three active weeks earn a bridge. Keep coming back on Fridays and your village could spread across floating islands.
+[Enter your GitHub username](https://commit-valley.vercel.app/?grow=1), choose **Export → Live README**, then **Copy live Markdown**. Paste it into your README once. The image follows your last 365 days of public activity. The first request after an hour refreshes it. GitHub may take longer to display it. [How updates work](#keep-it-up-to-date)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/example/commit-valley-evolution-still.png">
@@ -11,9 +11,9 @@ Five active days build your first cottage. Three active weeks earn a bridge. Kee
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
 
-**[Grow yours with Commit Valley](https://commit-valley.vercel.app/?grow=1)** · [Run locally](#grow-your-first-valley) · [See all six downloads](./docs/example/README.md)
+**[Grow yours with Commit Valley](https://commit-valley.vercel.app/?grow=1)** · [Run locally](#run-locally) · [See all six downloads](./docs/example/README.md)
 
-Commit Valley turns your GitHub calendar into an animated pixel-art world for your README. Open a roof to revisit the dates behind it. Even an empty calendar gets a pond, a tent and a cat by the campfire.
+Five active days build your first cottage. Three active weeks earn a bridge. Select a roof to revisit the dates behind it. Even an empty calendar gets a pond, a tent and a cat by the campfire.
 
 ### Same handle, same total, six worlds
 
@@ -25,19 +25,30 @@ When your first market opens at 300 growth points, the game uses your activity u
 
 ### One world in three themes
 
-| [Sakura](http://127.0.0.1:5173/?example=steady&theme=sakura)                                                                                | [Neon](http://127.0.0.1:5173/?example=steady&theme=neon)                                                                                 |
+| [Sakura](https://commit-valley.vercel.app/?example=steady&theme=sakura)                                                                     | [Neon](https://commit-valley.vercel.app/?example=steady&theme=neon)                                                                      |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Larkbrook in Sakura with cherry trees, a mountain keep, rice paddies and vermilion bridges](./docs/example/commit-valley-sakura-card.png) | ![Larkbrook in Neon with a command station, solar arrays, a light bridge and a mecha dragon](./docs/example/commit-valley-neon-card.png) |
 
-All three pictures use **Steady builder**, a fictional calendar with 1,386 contributions across 251 days and 52 weeks. Switch between **Meadow**, **Sakura** and **Neon** in the header. Each theme has its own buildings, wildlife, bridges, sky and trophies. Your valley keeps its name, geography, camera position, growth and discovery dates.
+The replay and both cards use [**Steady builder**](https://commit-valley.vercel.app/?example=steady&theme=meadow), a fictional calendar with 1,386 contributions across 251 days and 52 weeks. Switch between **Meadow**, **Sakura** and **Neon** in the header. Each theme has its own buildings, wildlife, bridges, sky and trophies. Your valley keeps its name, geography, camera position, growth and discovery dates.
 
 [Desktop](./docs/images/viewer.png) · [Phone](./docs/images/mobile.png) · [Valley Chronicle](./docs/images/journal.png) · [Meadow art](./docs/art.md) · [Sakura and Neon art](./docs/theme-art.md)
+
+### Meet the dragons
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/images/dragons.png">
+  <img src="./docs/images/dragons.gif" alt="Three elder dragons in flight. A red and gold sky dragon flaps its wings over Meadow, a jade dragon weaves above Sakura and a mechanical dragon glides over Neon.">
+</picture>
+
+Contribute in 40 weeks out of any 52 to earn a dragon. At 5,000 total contributions it grows into an elder. Watch the same busy calendar in [Meadow](https://commit-valley.vercel.app/?example=busy&theme=meadow), [Sakura](https://commit-valley.vercel.app/?example=busy&theme=sakura) or [Neon](https://commit-valley.vercel.app/?example=busy&theme=neon). Each dragon has eight hand-drawn poses at each of three sizes, including the close flyby at the end of an Evolution replay.
 
 ## Grow your first valley
 
 [Open Commit Valley](https://commit-valley.vercel.app/) to try it in your browser. The hosted app reads public GitHub activity. A local installation keeps its own separate history.
 
-To run it locally, use Node.js 22.13 or newer and npm. From the project root, run
+### Run locally
+
+Use Node.js 22.13 or newer and npm. From the project root, run
 
 ```sh
 npm ci
@@ -45,6 +56,8 @@ npm run dev
 ```
 
 Open [Commit Valley on your computer](http://127.0.0.1:5173/?grow=1) and enter your GitHub username, or use the loopback address Vite prints. All twelve fictional examples work without a token or a network connection once dependencies are installed. After the page and its artwork load, you can switch themes, open a saved calendar and export all six files offline in that tab. Reloading the page still requires the local server.
+
+### Explore and export
 
 1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
 2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
@@ -57,7 +70,7 @@ Drag or use the arrow keys to pan. Pinch, scroll or use `+` and `−` to zoom. W
 
 ![Two examples. A single release earns 10 points. One contribution every Friday earns 990.](./docs/images/time.png)
 
-Try [Release day](http://127.0.0.1:5173/?example=single) and [Every Friday](http://127.0.0.1:5173/?example=weekly). Twenty thousand contributions on a single day earn a campsite. One contribution a week for a year grows a township with a fishing village and dragon. Breaks never subtract points.
+Try [Release day](https://commit-valley.vercel.app/?example=single) and [Every Friday](https://commit-valley.vercel.app/?example=weekly). Twenty thousand contributions on a single day earn a campsite. One contribution a week for a year grows a township with a fishing village and dragon. Breaks never subtract points.
 
 | Contributions in one UTC day | 0   | 1   | 2–3 | 4–7 | 8–15 | 16–30 | 31+ |
 | ---------------------------- | --- | --- | --- | --- | ---- | ----- | --- |
@@ -67,14 +80,14 @@ After your first active week, each additional active week adds **10 points**. Ea
 
 ![Six stages of Meadow, from a tent under the trees to a group of small communities with bridges](./docs/images/stages.png)
 
-| Growth points | Stage              | Local example                                                                                        |
-| ------------: | ------------------ | ---------------------------------------------------------------------------------------------------- |
-|             0 | Homestead          | [Newcomer](http://127.0.0.1:5173/?example=new) · a clearing and a campfire                           |
-|            75 | Hamlet             | [Hobbyist](http://127.0.0.1:5173/?example=hobby) · a wheat field across the gap                      |
-|           300 | Village            | [Casual coder](http://127.0.0.1:5173/?example=casual) · a market by the forest pond                  |
-|           700 | Township           | [Weekend maker](http://127.0.0.1:5173/?example=market) · a treehouse and a castle under construction |
-|         1,400 | Flourishing Valley | [Steady builder](http://127.0.0.1:5173/?example=steady) · a harbor below the falls                   |
-|         2,600 | Grand Valley       | [Power coder](http://127.0.0.1:5173/?example=busy) · an airship and a dragon above the city walls    |
+| Growth points | Stage              | Try an example                                                                                                  |
+| ------------: | ------------------ | --------------------------------------------------------------------------------------------------------------- |
+|             0 | Homestead          | [Newcomer](https://commit-valley.vercel.app/?example=new) · a clearing and a campfire                           |
+|            75 | Hamlet             | [Hobbyist](https://commit-valley.vercel.app/?example=hobby) · a wheat field across the gap                      |
+|           300 | Village            | [Casual coder](https://commit-valley.vercel.app/?example=casual) · a market by the forest pond                  |
+|           700 | Township           | [Weekend maker](https://commit-valley.vercel.app/?example=market) · a treehouse and a castle under construction |
+|         1,400 | Flourishing Valley | [Steady builder](https://commit-valley.vercel.app/?example=steady) · a harbor below the falls                   |
+|         2,600 | Grand Valley       | [Power coder](https://commit-valley.vercel.app/?example=busy) · an airship and a dragon above the city walls    |
 
 **22 achievements** add character to your world. Five active days build your first cottage. The bridge turns to stone at 26 active weeks. The hilltop castle takes 1,400 points and 80 active days. The sky dragon visits after 40 active weeks in any stretch of 52 weeks. Open the Collection to see your next goal or locate a reward on the map.
 
@@ -93,7 +106,7 @@ Watch a farmer carry a bundle across the field or a smith strike the anvil. On t
 
 ![A walled trading town with a stone bridge beside a mountain township with a timber crossing](./docs/images/pair.png)
 
-[Garden keeper](http://127.0.0.1:5173/?example=grove) spread 1,500 contributions over 250 days. [Stargazer](http://127.0.0.1:5173/?example=stargazer) fit the same total into 65 days. Both earned the observatory. Only the first grew a hilltop castle. Try [Sprint wizard](http://127.0.0.1:5173/?example=bursts) for five bursts of activity or [Old timer](http://127.0.0.1:5173/?example=legacy) to find the original cottage, academy and ancient tree in a ten-year valley.
+[Garden keeper](https://commit-valley.vercel.app/?example=grove) spread 1,500 contributions over 250 days. [Stargazer](https://commit-valley.vercel.app/?example=stargazer) fit the same total into 65 days. Both earned the observatory. Only the first grew a hilltop castle. Try [Sprint wizard](https://commit-valley.vercel.app/?example=bursts) for five bursts of activity or [Old timer](https://commit-valley.vercel.app/?example=legacy) to find the original cottage, academy and ancient tree in a ten-year valley.
 
 ### The record and the season
 
@@ -135,7 +148,7 @@ Fictional example · After 40 active weeks on GitHub, a sky dragon moved into La
 [Grow yours with Commit Valley](https://github.com/hongyuanc/commit-valley#grow-your-first-valley)
 ```
 
-The hosted app links back to [Commit Valley](https://commit-valley.vercel.app/). Local builds use the repository setup link above by default, which requires repository access while the project is private. Clear **Include a personal caption and link** for an image alone. A [configured generator address](./docs/development.md#generator-address) makes the picture and invitation open a blank username field with your theme selected.
+The hosted app links back to [Commit Valley](https://commit-valley.vercel.app/). Local builds use the repository setup link above by default. Clear **Include a personal caption and link** for an image alone. A [configured generator address](./docs/development.md#generator-address) makes the picture and invitation open a blank username field with your theme selected.
 
 | Style           | Downloads                                                                                                                   | Contents                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -184,7 +197,7 @@ Both Vite servers include the calendar API. Serving `dist/` alone supports examp
 - The default server reads the public GitHub contribution graph. Changes in GitHub's markup, rate limits or visibility settings can affect results. Counts follow the calendar and can include activity beyond commits. [GitHub's contribution guide](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/viewing-contributions-on-your-profile)
 - For the optional [GraphQL calendar](https://docs.github.com/en/graphql/reference/users), put `COMMIT_VALLEY_GITHUB_TOKEN` in an ignored `.env.local` and restart Vite. Keep the server on loopback. Keep credentials out of `VITE_` variables, files you share and browser code. Review which counts are visible before sharing a snapshot.
 - The first lookup covers 365 days. Earlier activity must be added from History. Counts in your saved record can exceed current public counts after corrections. The world picker identifies examples, live GitHub results, saved records and imports.
-- An address like [`?user=octocat&theme=neon`](http://127.0.0.1:5173/?user=octocat&theme=neon) starts a lookup on a running local server. A linked theme applies to that visit. Links do not transfer your saved history. Downloaded pictures are self-contained snapshots. Refresh them in the app or with the local command.
+- An address like [`?user=octocat&theme=neon`](https://commit-valley.vercel.app/?user=octocat&theme=neon) opens a public calendar in the selected theme. A linked theme applies to that visit. Links do not transfer your saved history. Downloaded pictures are self-contained snapshots. Refresh them in the app or with the local command.
 
 ## Next in the valley
 

@@ -9,11 +9,15 @@ The six Meadow examples below are unmodified downloads of **Steady builder**, a 
 
 Fictional example · After 40 active weeks on GitHub, a sky dragon moved into Larkbrook on Oct 6, 2025.
 
-[Grow yours with Commit Valley](../../README.md#grow-your-first-valley)
+[Grow yours with Commit Valley](https://commit-valley.vercel.app/?grow=1)
 
 ## Use this in a profile
 
-1. [Run Commit Valley locally](../../README.md), look up your username and add any earlier years you want to include.
+For automatic updates, [open Commit Valley](https://commit-valley.vercel.app/?grow=1), enter your GitHub username and choose **Export → Live README → Copy live Markdown**. Paste the snippet into your profile README. [See how the live image refreshes](../../README.md#keep-it-up-to-date).
+
+To keep a snapshot like the one above, follow these steps.
+
+1. [Open Commit Valley](https://commit-valley.vercel.app/?grow=1) or [run it locally](../../README.md#run-locally). Look up your username and add any earlier years you want to include.
 2. Choose **Export → Evolution**. The default image shows your handle, contributions, active days, crest and village name. Open **Personalize your valley** for optional changes. Enable **Include a still for reduced motion (ZIP)**, then download and open the archive.
 3. Put both images beside your `README.md`. Paste the contents of `embed.md` into the README. Commit your images and README together.
 

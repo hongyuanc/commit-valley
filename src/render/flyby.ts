@@ -30,10 +30,17 @@ export function flyby(orbit: Orbit, time: number, age: number, dock?: Mooring | 
   const arc = 90 + depth * (depth > 0 ? 151 : 64)
   const y = Math.round(mix(height, arc, lift) + bob)
   const near = Math.max(0, depth) * lift
+  // Draw the intermediate depths on their own pixel grids. The whole
+  // size classes still bound the sprite for collision and clearance.
+  const returning = (orbit.scale - 1) * Math.max(0, 1 - lift / 0.26)
+  const approaching = Math.max(0, Math.min(1, (near - 0.09) / 0.44))
+  const close = Math.max(0, Math.min(1, (near - 0.53) / 0.31))
+  const halfWidth = Math.round(17 * (1 + Math.max(returning, approaching + close)))
   return {
     x,
     y,
     behind: depth < 0,
-    scale: near > 0.53 ? 3 : near > 0.09 ? 2 : lift < 0.26 ? orbit.scale : 1,
+    halfWidth,
+    scale: Math.ceil(halfWidth / 17),
   }
 }

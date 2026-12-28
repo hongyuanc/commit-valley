@@ -1,8 +1,10 @@
 # Drawing Sakura and Neon
 
-Each theme has 48 native sprite slots and four dragon poses. Use the source rectangles in [atlas.ts](../src/art/atlas.ts) for both [Sakura](../src/art/sakura) and [Neon](../src/art/neon). Each folder contains `village.png`, `landmarks.png`, `rewards.png` and `flight.png`.
+Each theme has 48 native sprite slots. Use the source rectangles in [atlas.ts](../src/art/atlas.ts) for both [Sakura](../src/art/sakura) and [Neon](../src/art/neon). Each folder contains `village.png`, `landmarks.png`, `rewards.png` and the original `flight.png` for reference.
 
-The loose art began as original transparent sheets from the built-in image generation tool, using the prompts below. Packing involved isolating silhouettes, sampling onto the native grid, mapping to a limited palette for each theme, inking the edges and reducing alpha to off or on. Finishing touches included the gate threshold, airship rigging, persimmons and power lines. The dragon poses were drawn on a 34 × 37 grid, with a jointed tail for Sakura and hinged wings for Neon. One of those poses also appears on the matching trophy.
+The loose art began as original transparent sheets from the built-in image generation tool, using the prompts below. Packing involved isolating silhouettes, sampling onto the native grid, mapping to a limited palette for each theme, inking the edges and reducing alpha to off or on. Finishing touches included the gate threshold, airship rigging, persimmons and power lines.
+
+The [dragons](../src/art/dragons.ts) each have their own rhythm. Meadow folds its wings over eight frames. A wave travels along Sakura’s spine over sixteen frames. Neon pivots its wing panels over twelve frames. Each cycle fits evenly into the 144-frame village loop. The matching trophy uses the first pose.
 
 Run `npm run art:measure` after a sprite change. It checks hard edges and records column-by-column ground contact. The generator checks all three shapes when choosing a plot. The [doorway table](../src/art/entrances.ts) gives each skin its own opening on the same plot. When a doorway moves, check the landing at the new offset. Follow the front path to the road, then check both shores of the boathouse island.
 

@@ -24,7 +24,7 @@ A mountain village has one summit. The wooded shoulders beside the citadel keep 
 
 A [floating garden](../src/render/spring.ts) sits above the lake. Leave a strip of sky between its clouds and the trees. The waterfall follows the edge of the [island](../src/world/islets.ts) and fades into mist halfway to the northern shore.
 
-The [cable cars](../src/render/skyways.ts) connect distant islands to the ridge. The [elder dragon](../src/render/dragon.ts) uses the four original poses, with finer contours and new details for each skin.
+The [cable cars](../src/render/skyways.ts) connect distant islands to the ridge. The [elder dragon](../src/render/dragon.ts) has room for extra details such as wing ribs, scales and panel highlights. Its outlines stay one village pixel wide.
 
 ![A golden cathedral between two cable car routes with a dragon above the town](./images/busy.png)
 
@@ -34,7 +34,9 @@ The [timber houses](../src/render/townhouses.ts) and hilltop gate share a [gable
 
 ## Native art
 
-The editable raster masters live in [meadow.png](../src/art/meadow.png), [landmarks.png](../src/art/landmarks.png), [rewards.png](../src/art/rewards.png) and [flight.png](../src/art/flight.png). Keep the sheets lossless. The first three pack [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Flight holds the four wing poses. Use the bottom center of each rectangle for its ground anchor.
+The editable raster masters live in [meadow.png](../src/art/meadow.png), [landmarks.png](../src/art/landmarks.png) and [rewards.png](../src/art/rewards.png). Keep the sheets lossless. They pack [sprite rectangles](../src/art/atlas.ts) with a transparent gutter. Use the bottom center of each rectangle for its ground anchor.
+
+Edit the [dragon poses and palettes](../src/art/dragons.ts) in elder coordinates (68 × 74). The [drawing grid](../src/art/dragonGrid.ts) snaps the joints to the target resolution before filling the shapes. Inspect the face and wing tips at 34 × 37, 68 × 74 and 102 × 111. The original [four poses](../src/art/flight.png) remain as a reference.
 
 1. Draw on the native grid with fully opaque or transparent sprite pixels. Keep the highlight on the upper left, chromatic outlines and cooler shadows. Use 2:1 diagonals on the ground. Check the silhouette against both grass and sky.
 2. Update the atlas rectangle and any sockets for flags, turning wheels, lights or smoke. A new building also needs a wall height in [the measurement script](../scripts/footprints.ts). Exclude eaves and antennae from the wall base. Set the material, step width and the three doorway offsets in [entrances.ts](../src/art/entrances.ts). Measure the center of each opening from the unmirrored anchor.
@@ -61,7 +63,7 @@ The [camera](../src/ui/Camera.ts) chooses whole device-pixel scales for the artw
 
 ## Motion and export
 
-The [Evolution finale](../src/export/finale.ts) moves the village as one rigid layer. Two banks of foreground clouds separate at different speeds. The [dragon](../src/render/flyby.ts) flies one extra orbit if earned. Its nearer wing poses use whole-pixel magnification and the far leg passes behind the roofs. Every ember samples a previous point on the same curve. Without the dragon, paper lanterns drift up from the clearing. Keep single-checkpoint replays and the reduced-motion cover clear of this sequence.
+The [Evolution finale](../src/export/finale.ts) moves the village as one rigid layer. Two banks of foreground clouds separate at different speeds. The [dragon](../src/render/flyby.ts) flies one extra orbit if earned. Draw each intermediate size on the native grid as it approaches the camera. The far leg passes behind the roofs. Every ember samples a previous point on the same curve. Without the dragon, paper lanterns drift up from the clearing. Keep single-checkpoint replays and the reduced-motion cover clear of this sequence.
 
 The loop has 144 poses over 12 seconds. The windmill sails are drawn on the grid, the sheep graze and the dragon changes wing pose along its path. The [farmer, smith and visitor](../src/render/errands.ts) share the street walkers’ depth ordering. At sunset and night the [lighting](../src/render/light.ts) follows the painted cloud edges. Every pose depends on scene data and loop time. The PNG cutout repeats each native pixel in a 3 × 3 block. GIF uses a limited palette. [SVG](../src/export/svg.ts) splits scenery and movement, masks hidden details, traces runs of identical color and animates changing paths. It includes a complete first frame.
 

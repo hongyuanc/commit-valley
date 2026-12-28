@@ -21,10 +21,15 @@ it('joins the normal orbit at both ends and clears the airship on both sides', (
     sides.add(dock.at[0] > seat[0])
     const orbit = dragonOrbit(world, dock)
     const scales = new Set<number>()
+    const widths = new Set<number>()
     for (let age = 0; age <= flightFrames; age++) {
       const time = (start + age) / FPS
       const pose = flyby(orbit, time, age, dock)
       const { x, y, scale } = pose
+      const halfWidth = 'halfWidth' in pose ? pose.halfWidth : scale * 17
+      expect(Number.isInteger(halfWidth)).toBe(true)
+      expect(halfWidth).toBeLessThanOrEqual(17 * scale)
+      widths.add(2 * halfWidth)
       const [u, v] = airshipPosition(dock, time)
       if (age === 0 || age === flightFrames) expect(pose).toEqual(dragonPosition(orbit, time))
       expect(Math.min(WIDTH - x, x)).toBeGreaterThanOrEqual(17 * scale)
@@ -33,6 +38,7 @@ it('joins the normal orbit at both ends and clears the airship on both sides', (
       scales.add(scale)
     }
     expect(scales).toEqual(new Set([1, 2, 3]))
+    expect(widths.size).toBeGreaterThan(scales.size)
   }
   expect(sides.size).toBe(2)
 })

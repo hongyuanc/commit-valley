@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { dragonSprite } from '../render/dragon'
 import { townhouse } from '../render/townhouses'
 import type { Theme } from '../world/themes'
 import { useTheme } from './Theme'
@@ -7,11 +8,15 @@ import { frames, type Sprite } from '../art/atlas'
 import { sheetFor } from '../render/artwork'
 
 export function Mini({ kind, size = 40, skin }: { kind: Sprite; size?: number; skin?: Theme }) {
-  const [x, y, width, height] = frames[kind]
   const theme = useTheme()
-  const image = sheetFor(kind, skin ?? theme)
+  const appearance = skin ?? theme
+  const image = sheetFor(kind, appearance)
+  const custom = useMemo(() => {
+    const sprite = kind === 'dragon' ? dragonSprite(appearance, 1, 0) : townhouse(kind, appearance)
+    return sprite && { src: sprite.toDataURL(), width: sprite.width, height: sprite.height }
+  }, [kind, appearance])
+  const [x, y, width, height] = custom ? [0, 0, custom.width, custom.height] : frames[kind]
   const side = Math.max(width, height)
-  const house = useMemo(() => townhouse(kind, skin ?? theme)?.toDataURL(), [kind, skin, theme])
   return (
     <svg
       className="mini"
@@ -25,14 +30,14 @@ export function Mini({ kind, size = 40, skin }: { kind: Sprite; size?: number; s
         y={(side - height) / 2}
         width={width}
         height={height}
-        viewBox={[house ? 0 : x, house ? 0 : y, width, height].join(' ')}
+        viewBox={[x, y, width, height].join(' ')}
         overflow="hidden"
       >
-        {house ? (
-          <image href={house} width={width} height={height} />
-        ) : (
-          <image href={image.src} width={image.naturalWidth} height={image.naturalHeight} />
-        )}
+        <image
+          href={custom?.src ?? image.src}
+          width={custom?.width ?? image.naturalWidth}
+          height={custom?.height ?? image.naturalHeight}
+        />
       </svg>
     </svg>
   )

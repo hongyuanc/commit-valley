@@ -47,8 +47,11 @@ it.each(['cathedral', 'spires'] as const)(
   (focal) => {
     const { data } = sample('busy')
     for (const theme of themes) {
-      const world = generate({ ...data, personal: { focal } }, data.history, theme)
+      // The daily example earns the cathedral. Only spires are a selectable override.
+      const personal = focal === 'spires' ? { focal } : undefined
+      const world = generate({ ...data, personal }, data.history, theme)
       const plan = skylinePlan(world)!
+      expect(plan.choice).toBe(focal)
       const [back, front] = plan.turrets!
       expect(back.dx).toBeGreaterThan(0)
       expect(front.dx).toBeLessThan(0)

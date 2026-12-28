@@ -85,7 +85,7 @@ A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `r
 
 ### Generation and rewards
 
-All three skins use [generator version 12](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
+All three skins use [generator version 13](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme does not change the seed.
 
 The [settlement rules](../src/world/settlement.ts) use the recorded days from the first contribution through the first market, inclusive. A missing date resets runs and breaks. Check the rules in order. The first match wins.
 

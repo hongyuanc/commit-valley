@@ -4,7 +4,7 @@
 
 Use Node.js 22.13 or later. Keep both Vite servers bound to loopback. A fresh checkout needs `npm ci`. Start the development server with `npm run dev`. Its default address is [127.0.0.1:5173](http://127.0.0.1:5173/).
 
-The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle. `?grow=1` focuses a blank username field. Combine these with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. Add `&biome=vale`, `&biome=dunes`, `&biome=frost` or `&biome=glow` to choose the landscape. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
+The app opens on a fictional world. `?example=market` opens the town with a castle under construction. `?user=octocat` requests the public activity graph for that handle and opens the current calendar year. Add `&year=2024` for a specific island, `&year=rolling` for the latest 365 days or `&year=all` for the combined record. Open `?example=legacy&islands=1` to see ten offline islands. `?grow=1` focuses a blank username field. Combine these with `&theme=meadow`, `&theme=sakura` or `&theme=neon`. Add `&biome=vale`, `&biome=dunes`, `&biome=frost` or `&biome=glow` to choose the landscape. A saved history belongs to one browser origin, so the development and preview servers have separate stores.
 
 ### Generator address
 
@@ -29,7 +29,7 @@ The production project is `commit-valley` in Hong’s projects. For a direct dep
 
 ### Live README images
 
-Use `GET /api/valley?username=octocat` to render the latest 365 days of public activity. Optional single-value parameters are `theme=meadow|sakura|neon`, `style=evolution|card|world` and `format=gif|png`. The first value in each list is the default. A PNG shows the completed valley with its sky. The optional `biome` parameter accepts the same four landscapes as the app. Omitting it uses the landscape seeded by the handle.
+Use `GET /api/valley?username=octocat` to render the latest 365 days of public activity. Add `&year=2024` to pin one public island. A current-year request uses January 1 through the latest observed date. Other optional single-value parameters are `theme=meadow|sakura|neon`, `style=evolution|card|world` and `format=gif|png`. The first value in each list is the default. A PNG shows the completed valley with its sky. The optional `biome` parameter accepts the same four landscapes as the app. Omitting it uses the landscape seeded by the handle and optional year.
 
 The live Adventurer Card is 1280 × 832 for both GIF and PNG. The downloadable card keeps its 1280 × 960 layout. Live GIFs carry the project address in the sky. Static images and local downloads stay unbranded.
 
@@ -81,7 +81,7 @@ The local refresh command starts a temporary copy of the built server, loads the
 
 ### Local calendar endpoint
 
-`GET /api/calendar?username=octocat` returns a JSON object with `login` and `days`. Each day has a `date` in `YYYY-MM-DD` form and a nonnegative integer `count`. The rolling request returns 365 complete entries through the latest available day. Add `&year=2024` to get the complete year with leap day. A year must be a single four-digit value between 2008 and the last completed UTC year.
+`GET /api/calendar?username=octocat` returns a JSON object with `login` and `days`. Each day has a `date` in `YYYY-MM-DD` form and a nonnegative integer `count`. The rolling request returns 365 complete entries through the latest available day. Add `&year=2024` to get the complete year with leap day. A year must be a single four-digit value between 2008 and the latest year whose December 31 has arrived in UTC.
 
 The server merges concurrent requests for the same handle and window. It caches at most 128 successful responses for 15 minutes in memory, sets `Cache-Control: no-store` on the reply and times out upstream calls after ten seconds. A restart clears the server cache. Browser records persist separately.
 
@@ -93,21 +93,23 @@ With `COMMIT_VALLEY_GITHUB_TOKEN` set in an ignored `.env.local`, the Vite serve
 | ---------- | ------------------------------------------------------ |
 | 400 or 405 | Invalid handle or unsupported method                   |
 | 404        | No profile found                                       |
-| 422        | Malformed, duplicate, current or out-of-range year     |
+| 422        | Malformed, duplicate, incomplete or out-of-range year  |
 | 429        | GitHub limited or refused the request                  |
 | 502        | Network failure, upstream error or incomplete calendar |
 | 503        | GitHub rejected the server credential                  |
 | 504        | Calendar lookup timed out                              |
 
-### A record and a season
+### One record, multiple islands
+
+[Island selection](../src/data/islands.ts) projects the archive into one calendar year at a time. The current year comes from the last day of the snapshot. Older islands require a full year for a fresh GitHub visit. Saved records and imports can also show partial years offline. The rolling view uses the recent calendar alone. The combined view uses all archived dates for progression and the recent calendar for season and chapters.
 
 The record can span disjoint years. Merging by maximum makes refreshing idempotent and preserves rewards if a date leaves the rolling window. A missing date breaks a streak. The record can include work later removed from a public calendar. The History tab shows both totals and offers removal. When storage is blocked, the current tab keeps a temporary record and offers a file backup.
 
-A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `record` and optional `theme` and `personal` fields. Old files and unknown themes open in Meadow. Each sequence consists of runs of the form `[firstDate, counts]`. Keep runs chronological and start a new run after a gap. The loader checks the handle, bounds, year length and chronology, then merges the current calendar into the archive. The file preserves the inputs. The installed renderer interprets them, so keep an exported image to preserve a specific revision of the artwork. Importing a file cannot change a live GitHub record.
+A saved `commit-valley/1` JSON file carries `generator`, `login`, `calendar`, `record` and optional `theme`, `personal`, `view` and `islands` fields. The view is a recorded year, `rolling` or `all`. Missing views open the original combined valley. The islands object stores per-year personal choices. Old files and unknown themes open in Meadow. Each sequence consists of runs of the form `[firstDate, counts]`. Keep runs chronological and start a new run after a gap. The loader checks the handle, bounds, year length and chronology, then merges the current calendar into the archive. The file preserves the inputs. The installed renderer interprets them, so keep an exported image to preserve a specific revision of the artwork. Importing a file cannot change a live GitHub record.
 
 ### Generation and rewards
 
-All three skins use [generator version 14](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme or landscape does not change the seed. The [local trades](../src/world/biomes.ts) use the original plot and chapter for each new building.
+All three skins use [generator version 15](../src/world/version.ts). A hash of `meadow:2:` and the lowercase handle preserves the original name, crest, orientation and local variations. Yearly islands append `:island:YYYY` to the geography key, including throughout the replay. The complete seed includes the generator version, recorded dates, recent dates and counts. Changing the theme or landscape does not change the seed. The [local trades](../src/world/biomes.ts) use the original plot and chapter for each new building.
 
 The [settlement rules](../src/world/settlement.ts) use the recorded days from the first contribution through the first market, inclusive. A missing date resets runs and breaks. Check the rules in order. The first match wins.
 
@@ -165,7 +167,7 @@ The six stages are Homestead at 0, Hamlet at 75, Village at 300, Township at 700
 
 A construction site appears at 1,120 growth points and 64 active days, until the hilltop landmark is complete. The first home remains on the map. The archive occupies an island of its own. Upgrades retain the original achievement dates. Pins point to the currently visible form.
 
-Thirteen chapters of 28 days, with an extra day in the last chapter, supply the date strips. Trophies earned within the last 365 days can jump straight to their day. [Seasonal details](../src/world/season.ts) include a harvest after seven active days and lamps at an average of eight contributions per active day. Choosing night also lights the doorways.
+Full years have thirteen chapters of 28 days, with one or two extra days in the last chapter. Short calendars split observed days across up to thirteen nonempty chapters. Trophies earned within the displayed calendar can jump straight to their day. [Seasonal details](../src/world/season.ts) include a harvest after seven active days and lamps at an average of eight contributions per active day. Choosing night also lights the doorways.
 
 ### Changing themes
 

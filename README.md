@@ -1,6 +1,6 @@
 # Commit Valley
 
-**[Open the web app](https://commit-valley.vercel.app/?grow=1)** · [Live demo](https://commit-valley.vercel.app/?example=steady) · [Landscapes](#four-landscapes) · [Growth points](#how-growth-points-work) · [Run locally](#run-locally)
+**[Open the web app](https://commit-valley.vercel.app/?grow=1)** · [Live demo](https://commit-valley.vercel.app/?example=steady) · [Archipelago](#visit-a-year) · [Landscapes](#four-landscapes) · [Growth points](#how-growth-points-work) · [Run locally](#run-locally)
 
 Commit Valley turns your GitHub contribution calendar into a pixel-art village that updates automatically in your README. Five active days build your first cottage. Three active weeks earn you a wooden bridge.
 
@@ -25,9 +25,17 @@ _Larkbrook grew from 1,386 contributions across 251 active days in the fictional
 
 In the app, select a roof to see the dates behind it. Open **Chronicle** to replay your village’s growth or find out what you’ll unlock next.
 
+## Visit a year
+
+Generate opens this year’s island. Select **Archipelago** beside the themes to revisit a saved year or add an earlier one from GitHub. Each island has its own landscape, buildings, achievements and replay. Try the [ten-year example](https://commit-valley.vercel.app/?example=legacy&year=2024&islands=1).
+
+Choose **All years** for a village built from your entire saved record. **Chronicle → History → Save a copy** backs up the whole collection as a JSON file.
+
+**Live README** defaults to the last 365 days, even when you’re visiting an older island. Select the year in Export to pin that island instead.
+
 ## Four landscapes
 
-Your username determines where you start. Switching landscapes changes the terrain, buildings and local trades while keeping your streets and achievements.
+Your username and the island’s year determine where you start. Switching landscapes changes the terrain, buildings and local trades while keeping your streets and achievements.
 
 ![The same Steady builder village among Green Vale’s trees, Amber Dunes’ sandstone cliffs, Frostpine’s snowy peaks and Glowcap Grove’s giant mushrooms.](./docs/images/landscapes.png)
 
@@ -62,7 +70,7 @@ Some landmarks have [their own milestones](./docs/guide.md#growth-follows-your-c
 
 ## Keep it up to date
 
-The live image follows your last **365 days** of public GitHub activity. Totals can drop as older days leave that window. The first view after an hour refreshes the image. GitHub may cache it longer.
+By default the live image follows your last **365 days** of public GitHub activity. Totals can drop as older days leave that window. The first view after an hour refreshes the image. GitHub may cache it longer.
 
 Live GIFs play at **12 FPS**. Choose **6 FPS** for a smaller file or **Still PNG** for automatic updates without animation.
 

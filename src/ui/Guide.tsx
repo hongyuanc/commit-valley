@@ -10,12 +10,24 @@ export function Guide({ close }: { close: () => void }) {
       <p>
         Enter your GitHub username and choose Generate. Open <strong>Export</strong> and choose{' '}
         <strong>Copy live Markdown</strong>. Paste it into your README once. Your valley updates
-        with the last 365 days of public GitHub activity.
+        with the last 365 days of public GitHub activity by default. Choose a year in Live README to
+        keep one island on your profile.
       </p>
       <p>
         Open the world menu at the bottom left to try four landscapes on your calendar or explore an
         offline example. Each landscape works with Meadow, Sakura and Neon.
       </p>
+      <div className="guide-row">
+        <Mini kind="lighthouse" />
+        <div>
+          <strong>Sail between years</strong>
+          <p>
+            Generate opens this year’s island. Select Archipelago to add an earlier year from GitHub
+            or revisit a saved island. Each January starts a new one. Choose All years to see your
+            combined village and long-term rewards.
+          </p>
+        </div>
+      </div>
       <div className="guide-row">
         <Mini kind="camp" />
         <div>
@@ -45,7 +57,7 @@ export function Guide({ close }: { close: () => void }) {
             Five active days unlock the {rewardName('cottage', theme).toLowerCase()}. Three active
             weeks unlock the {rewardName('bridge', theme).toLowerCase()}. Earn the{' '}
             {rewardName('dragon', theme).toLowerCase()} with 40 active weeks in any 52. Check your
-            goals or add earlier years in History.
+            goals in Collection.
           </p>
         </div>
       </div>
@@ -72,9 +84,8 @@ export function Guide({ close }: { close: () => void }) {
         </div>
       </div>
       <p className="soft">
-        Pick a landmark to explore the latest 365 days. Drag to pan, scroll or pinch to zoom. With
-        the map focused, use the arrow keys to pan, + and − to zoom, 1 for native pixels and 0 to
-        reset.
+        Pick a landmark to explore its dates. Drag to pan, scroll or pinch to zoom. With the map
+        focused, use the arrow keys to pan, + and − to zoom, 1 for native pixels and 0 to reset.
       </p>
       <button className="action green" onClick={close}>
         Explore the valley

@@ -4,6 +4,7 @@
 
 - [x] Open on a living village with twelve offline examples and labeled calendar sources
 - [x] Look up GitHub calendars and add earlier years one at a time
+- [x] Sail between yearly islands, revisit the combined village and optionally pin a year in a live README
 - [x] Save each handle's record locally, reopen a JSON copy and forget saved history
 - [x] Grow through six stages and six regions with capped daily growth and weekly and monthly bonuses
 - [x] Switch between Meadow, Sakura and Neon with one calendar and 22 dated, themed achievements

@@ -6,8 +6,8 @@ Five active days build your first cottage. Three active weeks earn a bridge. Sel
 
 ## Explore and export
 
-1. **Explore** the first village. Pick a roof to see a chapter of the latest 365 days. Follow the earned date to the day that unlocked the building.
-2. **Generate** your own world with a GitHub username. Open **Chronicle → History** to add earlier calendar years, one at a time.
+1. **Explore** the first village. Pick a roof to see one chapter of the calendar. Follow the earned date to the day that unlocked the building.
+2. **Generate** your own world with a GitHub username. Open **Archipelago** beside the themes to add earlier calendar years and sail between them.
 3. **Watch it grow** in the Chronicle. Pause on a new island or scrub back to your first recorded workday.
 4. **Export** opens on **Live README** for GitHub and saved worlds. Choose a replay, framed card or plain landscape and copy the Markdown. Examples and imported files open directly on the download options.
 
@@ -15,7 +15,7 @@ Drag or use the arrow keys to pan. Pinch, scroll or use `+` and `−` to zoom. W
 
 ## Four landscapes
 
-Open the world menu at bottom left to preview your own calendar in **Green Vale**, **Amber Dunes**, **Frostpine** and **Glowcap Grove**. Your handle picks the starting landscape. Switching keeps every street, chapter and achievement. Your selection carries over to live Markdown, downloads and saved files.
+Open the world menu at bottom left to preview your own calendar in **Green Vale**, **Amber Dunes**, **Frostpine** and **Glowcap Grove**. Your handle and the selected year pick the starting landscape. Switching keeps every street, chapter and achievement. Your selection carries over to live Markdown, downloads and saved files.
 
 ![The same river settlement in Green Vale and Amber Dunes above Frostpine and Glowcap Grove](./images/landscapes.png)
 
@@ -89,17 +89,27 @@ Watch a farmer carry a bundle across the field or a smith strike the anvil. On t
 
 [Garden keeper](https://commit-valley.vercel.app/?example=grove) spread 1,500 contributions over 250 days. [Stargazer](https://commit-valley.vercel.app/?example=stargazer) fit the same total into 65 days. Both earned the observatory. Only the first grew a hilltop castle. Try [Sprint wizard](https://commit-valley.vercel.app/?example=bursts) for five bursts of activity or [Old timer](https://commit-valley.vercel.app/?example=legacy) to find the original cottage, academy and ancient tree in a ten-year valley.
 
-### The record and the season
+### Visit your archipelago
+
+**Generate** opens the latest year in your GitHub calendar. Each January starts a new island. Its growth, achievements, streaks, seasons and replay use only the dates recorded for that year, including February 29. Names, companions and landscapes can differ from island to island.
+
+Choose **Archipelago**, select a year and press **Add from GitHub**. You can skip directly to any earlier year from 2008 onward. A partial year shows how many days are on file. Select **Load full year** to fill in the rest. Once you’ve loaded a year you can visit it again without another request. Try [Old timer’s ten islands](https://commit-valley.vercel.app/?example=legacy&year=2024&islands=1) to compare a quiet December in 2023 with a full working year in 2024.
+
+**Last 365 days** shows the rolling calendar. **All years** brings the whole saved record together, including rewards such as the academy and ancient world tree that take more than one year to earn.
+
+### Saving the collection
 
 **The record** keeps the highest count seen for each date. Repeated lookups and overlapping years count a date once. Gaps break streaks. Territory and achievements stay with the record. Upgrades can replace earlier buildings on the map. The Chronicle keeps their dates.
 
-**The season** is the latest 365-day calendar. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
+In **All years**, the latest 365-day calendar sets the season. It changes the flowers, harvest, visitors and lanterns. A slow year can make the village quieter while the castle stays put.
 
-The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with the theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove a local record. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 13 leaves room above the treetops for a floating garden. Homes and fields keep their original plots as the village grows. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
+The browser saves a record for each GitHub handle on this device and origin. **History → Save a copy** downloads a JSON file with every recorded island, your selected view, theme, personal choices, handle, dates and counts. Choose **Open a saved file** in the world picker to revisit it offline. Imports stay separate from live records. Use **Forget saved history** to remove all islands for this handle from the browser. Back up anything you want to keep before clearing browser data. Older files without a theme open in Meadow. Version 13 leaves room above the treetops for a floating garden. Homes and fields keep their original plots as the village grows. Loading an older calendar can change the layout while keeping your village name, growth and discovery dates. Keep older image exports for an exact picture of an earlier version.
 
 ## Live README options
 
-The live image follows the **last 365 days of public GitHub activity**. The first request after an hour refreshes it. [GitHub’s image proxy](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls) can take longer to show a change. As older days leave that window, totals can drop and the street plan can change. You don’t need to upload images, schedule a workflow or grant repository access.
+The live image defaults to the **last 365 days of public GitHub activity**. To pin a particular island, visit it and select its year in **Export → Live README**. A pinned year stays on that calendar even after January 1. The image always uses public counts, which may differ from your saved record.
+
+For a rolling image, dates leave the window as new ones arrive. The first request after an hour refreshes it. [GitHub’s image proxy](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls) can take longer to show a change. Rolling totals can drop and the street plan can change. You don’t need to upload images, schedule a workflow or grant repository access.
 
 [Open Commit Valley](https://commit-valley.vercel.app/?grow=1) to preview the three themes. After generating your valley, open **Export** and choose **Copy live Markdown**. The app wraps the image in a link so readers can explore your valley. For an animated GIF with a still fallback, check **Include a still for reduced motion** before copying.
 
@@ -113,13 +123,14 @@ You can also edit the URL directly. For example, this line shows a still Sakura 
 ![My Commit Valley](https://commit-valley.vercel.app/api/valley?username=octocat&theme=sakura&style=card&format=png)
 ```
 
-| Option           | Default     | Other choices                    |
-| ---------------- | ----------- | -------------------------------- |
-| `biome`          | From handle | `vale`, `dunes`, `frost`, `glow` |
-| `theme`          | `meadow`    | `sakura`, `neon`                 |
-| `style`          | `evolution` | `card`, `world`                  |
-| `format`         | `gif`       | `png`                            |
-| `fps` (GIF only) | `12`        | `6`                              |
+| Option           | Default              | Other choices                               |
+| ---------------- | -------------------- | ------------------------------------------- |
+| `year`           | Last 365 days        | A calendar year from 2008 through this year |
+| `biome`          | From handle and year | `vale`, `dunes`, `frost`, `glow`            |
+| `theme`          | `meadow`             | `sakura`, `neon`                            |
+| `style`          | `evolution`          | `card`, `world`                             |
+| `format`         | `gif`                | `png`                                       |
+| `fps` (GIF only) | `12`                 | `6`                                         |
 
 ## Keep a snapshot
 
@@ -145,5 +156,5 @@ Sakura and Neon use distinct filenames such as `commit-valley-sakura-card.png` a
 
 - The default server reads the public GitHub contribution graph. Changes in GitHub's markup, rate limits or visibility settings can affect results. Counts follow the calendar and can include activity beyond commits. [GitHub's contribution guide](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/viewing-contributions-on-your-profile)
 - For the optional [GraphQL calendar](https://docs.github.com/en/graphql/reference/users), put `COMMIT_VALLEY_GITHUB_TOKEN` in an ignored `.env.local` and restart Vite. Keep the server on loopback. Keep credentials out of `VITE_` variables, files you share and browser code. Review which counts are visible before sharing a snapshot.
-- The first lookup covers 365 days. Earlier activity must be added from History. Counts in your saved record can exceed current public counts after corrections. The world picker identifies examples, live GitHub results, saved records and imports.
+- The first lookup covers 365 days. Load earlier activity from Archipelago. Counts in your saved record can exceed current public counts after corrections. The world picker identifies examples, live GitHub results, saved records and imports.
 - An address like [`?user=octocat&theme=neon`](https://commit-valley.vercel.app/?user=octocat&theme=neon) opens a public calendar in the selected theme. A linked theme applies to that visit. Links do not transfer your saved history. Downloaded pictures are self-contained snapshots. Refresh them in the app or with the [local command](./development.md#refresh-from-the-command-line).

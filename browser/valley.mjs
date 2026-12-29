@@ -133,6 +133,137 @@ async function keyboard(page) {
   }
 }
 
+async function demoIslands(page) {
+  await page.goto(base + '?example=legacy&year=2024&islands=1')
+  const chart = page.locator('.sea-chart')
+  await chart.waitFor()
+  assert.equal(await chart.locator('button').count(), 10)
+  assert.match(await chart.locator('button[aria-pressed=true]').innerText(), /2024/)
+  await chart.locator('button').filter({ hasText: '2023' }).press('Enter')
+  assert.equal(await page.locator('.stats b').first().textContent(), '5')
+  assert.equal(new URL(page.url()).searchParams.has('islands'), false)
+  await button(page, 'Archipelago · 2023').press('Enter')
+  await chart.locator('button').filter({ hasText: '2024' }).press('Enter')
+  assert.equal(await page.locator('.stats b').first().textContent(), '1,048')
+  await button(page, 'Zoom in').click()
+  await page.locator('.site').first().press('Enter')
+  await page.locator('.award-day').click()
+  const date = await page.locator('.detail').innerText()
+  assert.match(date, /2024/)
+  const position = await page.locator('.map').getAttribute('style')
+  for (const theme of ['Sakura', 'Neon', 'Meadow']) {
+    await button(page, theme).click()
+    assert.equal(await page.locator('.detail').innerText(), date)
+    assert.equal(await page.locator('.map').getAttribute('style'), position)
+    assert.equal(new URL(page.url()).searchParams.get('year'), '2024')
+  }
+}
+
+async function archipelago(page) {
+  const calls = []
+  let fail = true
+  await page.route('**/api/valley?*', (route) => route.fulfill({ path: 'public/cottage.png' }))
+  await page.route('**/api/calendar?*', (route) => {
+    const year = new URL(route.request().url()).searchParams.get('year')
+    calls.push(year)
+    if (year === '2024' && fail) {
+      fail = false
+      return route.fulfill({ status: 429, json: { error: 'Try again later.' } })
+    }
+    const start = year ? year + '-01-01' : '2025-01-03'
+    const days = Array.from({ length: year === '2024' ? 366 : 365 }, (_, i) => ({
+      date: new Date(Date.parse(start) + i * 86400000).toISOString().slice(0, 10),
+      count: year === '2024' ? 2 : year || i < 363 ? 1 : 0,
+    }))
+    return route.fulfill({ json: { login: 'valley-test', days } })
+  })
+  await page.goto(base + '?user=valley-test')
+  const open = page.locator('.island-open')
+  const stats = page.locator('.stats .stat b').first()
+  const chart = page.locator('.sea-chart')
+  await button(page, 'Archipelago · 2026').waitFor()
+  assert.equal(await stats.textContent(), '0')
+  await open.press('Enter')
+  assert.equal(
+    await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    true,
+  )
+  assert.equal(await chart.locator('button').count(), 2)
+  await page.getByLabel('Year to add').selectOption('2024')
+  await button(page, 'Add from GitHub').click()
+  await page.getByRole('alert').filter({ hasText: 'Try again' }).waitFor()
+  await button(page, 'Add from GitHub').click()
+  await button(page, 'Archipelago · 2024').waitFor()
+  assert.equal(await stats.textContent(), '732')
+  assert.equal(new URL(page.url()).searchParams.get('year'), '2024')
+  const pixels = () => page.locator('.map canvas').evaluate((c) => c.toDataURL())
+  const original = await pixels()
+  await button(page, 'Export').click()
+  const snippet = page.locator('code.snippet')
+  assert.doesNotMatch(await snippet.textContent(), /year=2024/)
+  await button(page, '2024 island').click()
+  assert.equal((await snippet.textContent()).match(/year=2024/g).length, 2)
+  await button(page, 'Download files').click()
+  const track = page.getByRole('slider', { name: 'Preview position' })
+  await track.press('End')
+  assert.match(await track.getAttribute('aria-valuetext'), /Dec 31, 2024.*732 contributions/)
+  await button(page, 'Pure World').click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    button(page, 'Download PNG').click(),
+  ])
+  assert.equal(download.suggestedFilename(), 'commit-valley-2024.png')
+  const bytes = await readFile(await download.path())
+  assert.equal(
+    await page.evaluate(
+      async (url) => {
+        const img = new Image()
+        img.src = url
+        await img.decode()
+        return img.naturalWidth
+      },
+      'data:image/png;base64,' + bytes.toString('base64'),
+    ),
+    1680,
+  )
+  await page.keyboard.press('Escape')
+  await open.click()
+  await button(page, 'Last 365 days').click()
+  assert.equal(await stats.textContent(), '363')
+  await open.click()
+  await chart.locator('button').filter({ hasText: '2025' }).click()
+  await button(page, 'Archipelago · 2025').waitFor()
+  assert.equal(await stats.textContent(), '365')
+  await open.click()
+  await chart.locator('button').filter({ hasText: '2024' }).click()
+  assert.equal(await pixels(), original)
+  assert.deepEqual(calls, [null, '2024', '2024', '2025'])
+  await page.reload()
+  await button(page, 'Archipelago · 2024').waitFor()
+  assert.equal(await pixels(), original)
+  assert.deepEqual(calls, [null, '2024', '2024', '2025', null])
+  await page.locator('.chronicle-open').click()
+  await button(page, 'History').click()
+  const [copy] = await Promise.all([
+    page.waitForEvent('download'),
+    button(page, 'Save a copy').click(),
+  ])
+  const file = await readFile(await copy.path())
+  await page.keyboard.press('Escape')
+  await page.locator('.selection').click()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'islands.json', mimeType: 'application/json', buffer: file })
+  await page.getByText('Imported world', { exact: true }).waitFor()
+  assert.equal(await pixels(), original)
+  await open.click()
+  assert.equal(await chart.locator('button').count(), 3)
+  assert.equal(await button(page, 'Add from GitHub').count(), 0)
+  await chart.locator('button').filter({ hasText: '2026' }).click()
+  assert.equal(await stats.textContent(), '0')
+  assert.equal(calls.length, 5)
+}
+
 async function chronicle(page) {
   let season = 0
   await page.route('**/api/calendar?*', (route) => {
@@ -151,6 +282,8 @@ async function chronicle(page) {
   assert.match(await page.locator('.welcome-back').innerText(), /Hilltop castle/)
   season++
   await page.reload()
+  await button(page, 'Archipelago · 2026').click()
+  await button(page, 'All years').click()
   await chronicle.filter({ hasText: 'Flourishing Valley' }).click()
   await button(page, 'History').click()
   assert.match(await page.locator('dialog').innerText(), /0 contributions · 0 active days/)
@@ -591,7 +724,9 @@ async function themeRecord(page) {
   assert.equal(file.suggestedFilename(), 'valley-test-valley-sakura.json')
   const buffer = await readFile(await file.path())
   assert.equal(JSON.parse(buffer).theme, 'sakura')
-  const { personal } = JSON.parse(buffer)
+  const saved = JSON.parse(buffer)
+  assert.equal(saved.view, 2025)
+  const personal = saved.islands[2025]
   assert.equal(personal.name, 'Moon Bay')
   assert.equal(personal.motto, 'Every Friday')
   assert.equal(personal.light, 'night')
@@ -765,6 +900,11 @@ for (const engine of [chromium, webkit]) {
     )
     await check('match every opaque pixel on a high-density phone at fit and 1:1', pixels, true, 3)
     await check('preserve keyboard selection and return focus after dialogs', keyboard)
+    await check(
+      'sail between ten demo islands by keyboard and keep the selected date across themes',
+      demoIslands,
+    )
+    await check('add, revisit and export independent islands across New Year', archipelago, true)
     await check('keep a castle through a quiet year and scrub its history', chronicle)
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('invite visitors and open Evolution on the completed valley', invitation, true)

@@ -199,9 +199,6 @@ header form {
     padding-left: 7px;
     gap: 5px;
   }
-  .search > svg {
-    display: none;
-  }
   .search .action {
     padding-inline: 6px;
     font-size: 13px;

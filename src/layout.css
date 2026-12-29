@@ -599,6 +599,7 @@
   }
   .selection .mini,
   .stat svg,
+  .search > svg,
   .search .action svg,
   .export svg {
     display: none;

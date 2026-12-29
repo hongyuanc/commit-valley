@@ -518,6 +518,40 @@ async function replays(page) {
   }
 }
 
+async function headerSpacing(page) {
+  // The rolling period has the widest island button. Check the widths where
+  // it moves into the row and where the theme and navigation labels appear.
+  await page.goto(base + '?example=busy&year=rolling')
+  await button(page, 'Archipelago · Last 365 days').waitFor()
+  const input = page.getByRole('textbox', { name: 'GitHub username' })
+  await input.fill('valley-test')
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [1600, 1000],
+    [1541, 900],
+    [1280, 800],
+    [1260, 840],
+    [980, 680],
+    [750, 400],
+    [706, 375],
+    [540, 320],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const logo = await page.locator('.brand h1').boundingBox()
+    const form = await page.locator('.search').boundingBox()
+    assert.ok(logo.x + logo.width + 5 <= form.x, `logo clears focused search at ${width}px`)
+    const fits = await input.evaluate((field) => {
+      const style = getComputedStyle(field, '::placeholder')
+      const pen = document.createElement('canvas').getContext('2d')
+      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      return pen.measureText(field.placeholder).width <= field.clientWidth
+    })
+    assert.ok(fits, `username placeholder fits at ${width}px`)
+    const repo = await page.getByRole('link', { name: 'GitHub repository' }).boundingBox()
+    assert.ok(repo.x + repo.width <= width, `links stay on screen at ${width}px`)
+  }
+}
+
 async function shortWindow(page) {
   await page.setViewportSize({ width: 960, height: 600 })
   await page.goto(base + '?example=legacy&theme=sakura')
@@ -909,6 +943,7 @@ for (const engine of [chromium, webkit]) {
     await check('visit a bridge from the Chronicle and inspect the day it was earned', pin, true)
     await check('invite visitors and open Evolution on the completed valley', invitation, true)
     await check('seek the dragon and lantern finales out of order on phones', replays, true, 3)
+    await check('keep header controls clear of the logo at responsive breakpoints', headerSpacing)
     await check('keep landmark notes clear of small islands in short windows', shortWindow)
     await check('keep cutouts available and retry an unavailable sky', missingSky)
     await check(

@@ -193,7 +193,7 @@ export function horizon(p: Pen, world: World) {
       !land.depth[x + 38]
     )
       continue
-    const flyway = orbit && Math.abs(orbit.center - x) < orbit.radius + 54
+    const flyway = orbit && Math.abs(orbit.opening.center - x) < orbit.opening.radius + 54
     const h = Math.min(y - (flyway ? (orbit.scale === 2 ? 63 : 48) : 28), rng.int(40, 65))
     if (h < 22) continue
     // A steep bank can drop away under the outermost rock. Extend

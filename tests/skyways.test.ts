@@ -7,6 +7,7 @@ import { dry } from '../src/world/land'
 import { airshipPosition, dragonOrbit, dragonPosition, place } from '../src/world/discovery'
 import { wonders } from '../src/world/wonders'
 import { FPS, LOOP } from '../src/render/ambient'
+import { WIDTH } from '../src/world/model'
 
 function record(active: number, total: number) {
   const days = fixture('busy').days.map(({ date }, i) => ({
@@ -59,7 +60,7 @@ it('adds the second lift without moving the first, a house or a field', () => {
   }
 })
 
-it('keeps the whole patrol clear of the landmark, peak and airship on both banks', () => {
+function flightExamples() {
   const mountain = fixture('stargazer')
   const days = mountain.days.map((day, i) => (i < 75 ? day : { ...day, count: 32 }))
   const { data } = sample('legacy')
@@ -71,17 +72,45 @@ it('keeps the whole patrol clear of the landmark, peak and airship on both banks
   ]
   expect(worlds[2].land.kind).toBe('mountain')
   expect(worlds[3].land.kind).toBe('lake')
-  for (const world of worlds) {
+  return worlds
+}
+
+it('crosses the village on both legs of a full loop, even between a mountain and a castle', () => {
+  for (const world of flightExamples()) {
+    const dock = world.progress.earned.airship ? mooring(world) : null
+    const orbit = dragonOrbit(world, dock)
+    for (const rate of [FPS, FPS / 2]) {
+      const frames = Array.from({ length: LOOP * rate }, (_, i) => dragonPosition(orbit, i / rate))
+      for (const behind of [false, true]) {
+        const xs = frames.filter((frame) => frame.behind === behind).map((frame) => frame.x)
+        expect(Math.max(...xs) - Math.min(...xs), world.land.kind).toBeGreaterThan(WIDTH / 2)
+      }
+      for (const [i, frame] of frames.entries()) {
+        const next = frames[(i + 1) % frames.length]
+        expect(Math.hypot(next.x - frame.x, next.y - frame.y)).toBeLessThan(110 / rate)
+      }
+      expect(dragonPosition(orbit, LOOP)).toEqual(frames[0])
+    }
+  }
+})
+
+it('keeps the cover clear of the skyline and the entire flight clear of the airship', () => {
+  for (const world of flightExamples()) {
     const dock = world.progress.earned.airship ? mooring(world) : null
     const orbit = dragonOrbit(world, dock)
     const summit = world.props.find((p) => p.kind === 'peak')
     for (let i = 0; i < LOOP * FPS; i++) {
       const t = i / FPS
-      const { x, scale } = dragonPosition(orbit, t)
+      const { x, y, scale } = dragonPosition(orbit, t)
       const gap = (u: number) => Math.abs(u - x) - 17 * scale
-      expect(gap(world.land.seat[0])).toBeGreaterThanOrEqual(39)
-      if (summit)
-        expect(gap(summit.at[0])).toBeGreaterThanOrEqual(world.land.kind === 'lake' ? 43 : 24)
+      if (i === 0) {
+        expect(gap(world.land.seat[0])).toBeGreaterThanOrEqual(39)
+        if (summit)
+          expect(gap(summit.at[0])).toBeGreaterThanOrEqual(world.land.kind === 'lake' ? 43 : 24)
+      }
+      expect(y).toBeGreaterThanOrEqual(19 * scale)
+      expect(Math.min(x, WIDTH - x)).toBeGreaterThanOrEqual(17 * scale)
+      expect(place(world, 'dragon', t)?.at).toEqual([x, y + 18 * scale])
       if (dock) expect(gap(airshipPosition(dock, t)[0])).toBeGreaterThan(dock.width / 2)
     }
   }

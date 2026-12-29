@@ -3,6 +3,7 @@ import { frames, type Sprite } from '../art/atlas'
 import { outpostDoor, mooring, type Mooring } from './islets'
 import type { Point, World } from './model'
 import type { Reward } from './progression'
+import { clamp } from './random'
 
 export type Highlight = Reward | 'scaffold'
 export interface Place {
@@ -21,9 +22,12 @@ export function airshipPosition({ at: [x, y], sway, lift }: Mooring, t: number):
   return [x + Math.round(Math.sin(a) * sway), y + Math.round(Math.cos(a * 2) * lift)]
 }
 
-/** Fly in the widest stretch of open sky. The corners belong to the
- * lifts. Measure between the actual summits and the outermost finials,
- * even on the return leg where the dragon passes behind the landscape. */
+// The original cover and the timed Evolution close-up use the same heading.
+export const coverAngle = 0.42
+
+/** Frame the cover in the widest gap between the peaks and the castle.
+ * Only the lifts and the moving airship bound the full flight. The renderer
+ * draws the outward leg in front of the skyline and the return behind it. */
 export function dragonOrbit(world: World, dock: Mooring | null) {
   const { land, props, wonders } = world
   const barriers = [{ x: land.seat[0], half: 39 }]
@@ -34,12 +38,15 @@ export function dragonOrbit(world: World, dock: Mooring | null) {
         half: land.kind === 'lake' ? 43 : land.kind === 'mountain' ? 32 : 24,
       })
   }
-  if (dock) barriers.push({ x: dock.at[0], half: dock.width / 2 + dock.sway + 6 })
-  let left = 88,
+  const west = 88
+  const east = 472
+  const reach = dock ? dock.width / 2 + dock.sway + 6 : 0
+  if (dock) barriers.push({ x: dock.at[0], half: reach })
+  let left = west,
     width = 0,
     center = 0
-  for (const { x, half } of [...barriers, { x: 472, half: 0 }].sort((a, b) => a.x - b.x)) {
-    const gap = Math.min(472, x - half) - left
+  for (const { x, half } of [...barriers, { x: east, half: 0 }].sort((a, b) => a.x - b.x)) {
+    const gap = Math.min(east, x - half) - left
     if (gap > width) {
       width = gap
       center = left + gap / 2
@@ -47,16 +54,29 @@ export function dragonOrbit(world: World, dock: Mooring | null) {
     left = Math.max(left, x + half)
   }
   const scale = wonders.some((w) => w.id === 'elder') ? 2 : 1
-  return { center, radius: Math.min(108, Math.max(0, width / 2 - 18 * scale)), scale }
+  const margin = 18 * scale
+  const opening = { center, radius: Math.min(108, Math.max(0, width / 2 - margin)) }
+  const coverX = center + opening.radius * Math.cos(coverAngle)
+  const from = dock && dock.at[0] < center ? Math.max(west, dock.at[0] + reach) : west
+  const to = dock && dock.at[0] > center ? Math.min(east, dock.at[0] - reach) : east
+  const radius = (to - from) / 2 - margin
+  const middle = (from + to) / 2
+  const start = Math.acos(clamp((coverX - middle) / radius, -1, 1))
+  return { center: middle, radius, start, opening, scale }
 }
 
 export type Orbit = ReturnType<typeof dragonOrbit>
 
-export function dragonFlight({ center, radius, scale }: Orbit, t: number, phase: number) {
-  const angle = (t * Math.PI) / 6 + 0.42 + phase
+export function dragonFlight({ center, radius, scale, start }: Orbit, t: number, phase: number) {
+  const turn = (t * Math.PI) / 6 + phase
+  const angle = turn + start
   const depth = Math.sin(angle)
   const x = center + radius * Math.cos(angle)
-  const height = scale === 2 ? 44 + 4 * depth : 32 + 10 * depth
+  // Keep the still at its original height. Dip over the roofs on the near
+  // leg and climb back to the high line before turning behind the ridge.
+  const wave = Math.sin(turn + coverAngle)
+  const dip = 18 * Math.max(0, depth) * Math.sin(turn) ** 2
+  const height = (scale === 2 ? 44 + 4 * wave : 32 + 10 * wave) + dip
   return { x, height, depth, angle, bob: 2 * Math.sin(t * Math.PI * 3) }
 }
 

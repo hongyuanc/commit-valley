@@ -1,4 +1,4 @@
-import { dragonFlight, dragonPosition, type Orbit } from '../world/discovery'
+import { coverAngle, dragonFlight, dragonPosition, type Orbit } from '../world/discovery'
 import type { Mooring } from '../world/islets'
 import { mix } from '../world/random'
 
@@ -13,14 +13,16 @@ export function flyby(orbit: Orbit, time: number, age: number, dock?: Mooring | 
   const f = age / flightFrames
   const turn = f * f * (3 - 2 * f)
   const phase = 2 * Math.PI * turn
+  const lift = Math.sin(f * Math.PI) ** 1.4
+  // Align the dive with the camera even when the opening gap is on the left.
+  const align = (coverAngle - orbit.start) * lift
   const {
     angle,
     depth,
     x: home,
     height,
     bob,
-  } = dragonFlight(orbit, time, phase + 0.57 * Math.sin(phase))
-  const lift = Math.sin(f * Math.PI) ** 1.4
+  } = dragonFlight(orbit, time, phase + 0.57 * Math.sin(phase) + align)
   // Reserve the full swing of the moored airship on the return leg.
   const reach = dock ? dock.width / 2 + dock.sway + 38 : 0
   const left = dock && dock.at[0] < u ? dock.at[0] + reach : 49

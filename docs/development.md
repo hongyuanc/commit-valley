@@ -130,7 +130,9 @@ The [earned titles](../src/world/titles.ts) carry the date of their first qualif
 
 [Rare discoveries](../src/world/wonders.ts) follow observed UTC dates independently of growth points. The sky observatory needs 12 active dates exactly seven days apart, with all intervening days recorded and quiet. The lantern caverns need three returns after at least 14 observed quiet days each. The sun cathedral needs 60 consecutive active days. A gap in the archive breaks a run. The Chronicle shows the first qualifying date.
 
-Two [sky islands](../src/world/islets.ts) use cumulative contributions and active days in the saved record. Beacon Isle needs 1,000 contributions and 80 active days. The Skyport needs 3,000 and 180. Each lift goes up on the later of its two qualifying dates. A sky observatory can occupy the beacon terrace. The dragon grows to twice its size when the calendar has earned the dragon and reached 5,000 contributions. The [flight path](../src/world/discovery.ts) and Chronicle pin share the same open stretch between peaks, towers and the airship.
+Two [sky islands](../src/world/islets.ts) use cumulative contributions and active days in the saved record. Beacon Isle needs 1,000 contributions and 80 active days. The Skyport needs 3,000 and 180. Each lift goes up on the later of its two qualifying dates. A sky observatory can occupy the beacon terrace.
+
+The dragon doubles in size once the calendar has earned the dragon and reached 5,000 contributions. Its [flight path](../src/world/discovery.ts) starts in the widest gap between peaks and towers, then crosses the village in front of the roofs and returns behind them. The Chronicle pin follows the same path. The airship and lifts stay clear of both passes.
 
 The [growth rules](../src/world/progression.ts) run in chronological order. Each active day earns 5, 6, 7, 8, 9 or 10 points at 1, 2, 4, 8, 16 or 31 contributions respectively. Add 10 for every distinct active week after the first and 20 for every distinct active month after the first. Weeks start at midnight on Monday UTC. A break never costs points. The first date that meets every requirement becomes the discovery date.
 

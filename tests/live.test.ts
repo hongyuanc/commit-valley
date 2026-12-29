@@ -58,11 +58,12 @@ async function creditColumns(bytes: Buffer, y: number) {
   return ink.size
 }
 
-// Read the encoded centisecond delays, skipping color tables and compressed
-// image data so a matching byte sequence inside a frame can't count as a tick.
-function gifDelays(bytes: Buffer) {
+// Inspect the delays and image blocks independently. A full set of timestamps
+// can still describe the same few frames repeated for twelve seconds.
+function gifFrames(bytes: Buffer) {
   const paletteBytes = (flags: number) => (flags & 0x80 ? 3 * (2 << (flags & 7)) : 0)
   const delays: number[] = []
+  const images = new Set<string>()
   let pos = 13 + paletteBytes(bytes[10])
   while (bytes[pos] !== 0x3b) {
     const block = bytes[pos++]
@@ -72,10 +73,12 @@ function gifDelays(bytes: Buffer) {
     } else if (block === 0x2c) {
       pos += 9 + paletteBytes(bytes[pos + 8]) + 1
     } else throw new Error('Unexpected GIF block')
+    const start = pos
     while (bytes[pos]) pos += bytes[pos] + 1
+    if (block === 0x2c) images.add(bytes.toString('latin1', start, pos))
     pos++
   }
-  return delays
+  return { delays, images }
 }
 
 it('rejects invalid parameters and methods without fetching or rendering', async () => {
@@ -176,7 +179,8 @@ it('serves a real looping GIF by default, isolating variants and retrying failed
 }, 15000)
 
 it('serves 12 FPS on existing links and caches a smaller 6 FPS loop separately', async () => {
-  const fetcher = vi.fn().mockResolvedValueOnce(graph(0)).mockResolvedValueOnce(graph(0))
+  // A busy village with an elder dragon, airship and both sky islands.
+  const fetcher = vi.fn().mockResolvedValueOnce(graph(32)).mockResolvedValueOnce(graph(32))
   vi.stubGlobal('fetch', fetcher)
   const handler = liveHandler()
   const card = url + '&style=card&format=gif'
@@ -188,8 +192,9 @@ it('serves 12 FPS on existing links and caches a smaller 6 FPS loop separately',
   ] as const) {
     expect([bytes.readUInt16LE(6), bytes.readUInt16LE(8)]).toEqual([1280, 832])
     expect(await creditColumns(bytes, 27)).toBeGreaterThan(100)
-    const delays = gifDelays(bytes)
+    const { delays, images } = gifFrames(bytes)
     expect(delays).toHaveLength(12 * rate)
+    expect(images.size).toBe(delays.length)
     expect(delays.reduce((sum, delay) => sum + delay, 0)).toBe(1200)
     expect(Math.min(...delays)).toBe(Math.floor(100 / rate))
     expect(Math.max(...delays)).toBe(Math.ceil(100 / rate))

@@ -104,3 +104,17 @@ export async function retrieve(login: string, signal: AbortSignal, year?: number
     throw new Error('The calendar did not match this username.')
   return calendar(body.login, body.days, year)
 }
+
+// Read only a requested year. Another tab may have added dates or
+// customized a different island while the request was in flight.
+export async function addYear(book: RecordBook, year: number, signal: AbortSignal) {
+  const older = await retrieve(book.login, signal, year)
+  signal.throwIfAborted()
+  const latest = fromGitHub(book)
+  return {
+    ...book,
+    ...latest,
+    view: book.view,
+    history: remember(remember(latest.history, book.history), older.days),
+  }
+}

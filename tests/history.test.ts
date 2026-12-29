@@ -1,6 +1,7 @@
 import { expect, it, vi, afterEach } from 'vitest'
 import { calendar, shiftDay } from '../src/data/calendar'
-import { remember, serialize, restore, missingYear } from '../src/data/history'
+import { islands, missingYears } from '../src/data/islands'
+import { remember, serialize, restore } from '../src/data/history'
 import { fixture } from '../src/data/examples'
 import { calendarLookup } from '../server/api'
 import { fetchCalendar } from '../server/github'
@@ -29,8 +30,8 @@ it('unites overlapping high-water counts while leaving the latest calendar intac
   expect(remember(current.days, older)).toEqual(history)
   expect(remember(history, current.days)).toEqual(history)
   expect(current.days).toEqual(year)
-  expect(missingYear({ ...current, history })).toBe(2023)
-  expect(missingYear({ ...current, history: history.slice(1) })).toBe(2024)
+  expect(missingYears(2025, islands({ ...current, history }))[0]).toBe(2023)
+  expect(missingYears(2025, islands({ ...current, history: history.slice(1) }))[0]).toBe(2024)
 })
 
 it('can replay a snapshot with a gap across years and strips unrelated inputs', () => {
@@ -94,7 +95,7 @@ it('separates historical requests in the cache and uses inclusive UTC limits', a
 it('rejects future, fractional and pre-GitHub years before sending a request', async () => {
   const mock = vi.fn()
   vi.stubGlobal('fetch', mock)
-  for (const year of [2007, 2021.5, new Date().getUTCFullYear(), 9999, NaN])
+  for (const year of [2007, 2021.5, new Date().getUTCFullYear() + 1, 9999, NaN])
     await expect(fetchCalendar('alice', undefined, year)).rejects.toMatchObject({ status: 422 })
   expect(mock).not.toHaveBeenCalled()
 })

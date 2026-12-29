@@ -1,6 +1,6 @@
 import { shiftDay, type Day } from './calendar'
 import type { RecordBook, View } from './history'
-import { readPersonal, type Personal } from '../world/personal'
+import type { Personal } from '../world/personal'
 
 export function latestYear({ days }: Pick<RecordBook, 'days'>) {
   return Number(days.at(-1)!.date.slice(0, 4))
@@ -36,6 +36,13 @@ export function viewCalendar({ login, days, history, view }: RecordBook) {
   return { login, days, history: view === 'rolling' ? days : history }
 }
 
+export function missingYears(latest: number, years: ReturnType<typeof islands>) {
+  const complete = new Set(years.filter((i) => !i.partial).map((i) => i.year))
+  return Array.from({ length: latest - 2008 }, (_, i) => latest - 1 - i).filter(
+    (year) => !complete.has(year),
+  )
+}
+
 export function appearance(book: RecordBook) {
   return typeof book.view === 'number' ? book.islands?.[book.view] : book.personal
 }
@@ -43,8 +50,9 @@ export function appearance(book: RecordBook) {
 export function decorate(book: RecordBook, value: Personal): RecordBook {
   if (typeof book.view !== 'number') return { ...book, personal: value }
   const islands = { ...book.islands }
-  const personal = readPersonal(value)
-  if (personal) islands[book.view] = personal
+  // Keep whitespace while a name is being typed. Serialization and
+  // personalization both validate the finished style.
+  if (Object.values(value).some(Boolean)) islands[book.view] = value
   else delete islands[book.view]
   return { ...book, islands }
 }

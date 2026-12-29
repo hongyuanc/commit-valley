@@ -94,7 +94,38 @@ export function exampleHistory(id: Example, days: ReturnType<typeof fixture>['da
   for (let i = 0; ; i++) {
     const date = shiftDay('2016-01-01', i)
     if (date >= days[0].date) break
-    older.push({ date, count: i % 23 === 3 || i % 9 === 4 ? rng.int(1, 6) : 0 })
+    // Keep the founding years, then show different rhythms on the chart,
+    // from a quiet December project to a full year of weekday work.
+    const weekday = new Date(date).getUTCDay()
+    const year = date.slice(0, 4)
+    const day = (Date.parse(date) - Date.parse(year + '-01-01')) / 86400000
+    let count = 0
+    switch (year) {
+      case '2018':
+        if (day < 26) count = 3
+        break
+      case '2019':
+        if (day < 100) count = 2
+        break
+      case '2020':
+        if (day % 46 < 5) count = 8
+        break
+      case '2021':
+        if (weekday === 6 || weekday === 0) count = 2
+        break
+      case '2022':
+        if (weekday === 5) count = 1
+        break
+      case '2023':
+        if (day >= 360) count = 1
+        break
+      case '2024':
+        if (weekday >= 1 && weekday <= 5) count = 4
+        break
+      default:
+        if (i % 23 === 3 || i % 9 === 4) count = rng.int(1, 6)
+    }
+    older.push({ date, count })
   }
   return [...older, ...days]
 }

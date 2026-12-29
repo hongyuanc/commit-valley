@@ -21,6 +21,13 @@ export { VERSION }
 // Preserve each resident's original name, heraldry and local seed.
 const GEOGRAPHY = 2
 
+export function regionSeed(login: string, year?: number) {
+  // A dated island keeps its terrain as new dates arrive. Undated
+  // rolling and combined worlds retain the original handle seed.
+  const homeSeed = ['meadow', GEOGRAPHY, login.toLowerCase()].join(':')
+  return hash(year === undefined ? homeSeed : homeSeed + ':island:' + year)
+}
+
 /** Days belong to the current season. The record already includes those
  * dates and can span multiple years with gaps. Both inputs are immutable. */
 export function generate(
@@ -28,10 +35,7 @@ export function generate(
   history: Day[] = days,
   theme: Theme = 'meadow',
 ): World {
-  // A dated island keeps its terrain as new dates arrive. Undated
-  // rolling and combined worlds retain the original handle seed.
-  const homeSeed = ['meadow', GEOGRAPHY, login.toLowerCase()].join(':')
-  const region = hash(year === undefined ? homeSeed : homeSeed + ':island:' + year)
+  const region = regionSeed(login, year)
   const fingerprint = (d: Day) => d.date + '=' + d.count
   const seed = hash(
     [VERSION, region, ...history.map(fingerprint), 'year', ...days.map(fingerprint)].join('/'),

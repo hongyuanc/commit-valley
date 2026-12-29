@@ -91,9 +91,11 @@ export async function fetchCalendar(
   year?: number,
 ): Promise<Calendar> {
   if (!validLogin(login)) throw new LookupError(400)
+  // On Dec 31 a full leap year includes Jan 1, just outside the rolling window.
+  const today = new Date().toISOString().slice(0, 10)
   if (
     year !== undefined &&
-    (!Number.isInteger(year) || year < 2008 || year >= new Date().getUTCFullYear())
+    (!Number.isInteger(year) || year < 2008 || year > 9999 || year + '-12-31' > today)
   )
     throw new LookupError(422)
   const range = year ? { from: year + '-01-01', to: year + '-12-31' } : undefined

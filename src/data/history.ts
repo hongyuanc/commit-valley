@@ -119,17 +119,3 @@ export function readSnapshot(json: string): { data: RecordBook; theme: Theme } {
     theme: isTheme(data.theme) ? data.theme : 'meadow',
   }
 }
-
-/** Work backwards from the first gap, including across leap years. A
- * partial current year is never sent as a historical request. */
-export function missingYear({ days, history }: RecordBook): number | undefined {
-  const counts = new Map<number, number>()
-  for (const day of history) {
-    const year = Number(day.date.slice(0, 4))
-    counts.set(year, 1 + (counts.get(year) ?? 0))
-  }
-  for (let y = Number(days.at(-1)!.date.slice(0, 4)) - 1; y >= 2008; y--) {
-    const leap = shiftDay(y + '-02-28', 1).endsWith('02-29')
-    if (counts.get(y) !== (leap ? 366 : 365)) return y
-  }
-}

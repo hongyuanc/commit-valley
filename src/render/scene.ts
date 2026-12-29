@@ -202,7 +202,7 @@ export function makeScene(world: World) {
     p: Pen,
     seconds: number,
     layer: 'world' | 'landscape' | 'motion' = 'world',
-    flight = 0,
+    flight?: number,
   ) {
     const t = layer === 'landscape' ? null : seconds % LOOP
     const mask = layer === 'motion'
@@ -213,7 +213,7 @@ export function makeScene(world: World) {
       p.translate(WIDTH, 0)
       p.scale(-1, 1)
     }
-    const pose = t !== null && orbit ? flyby(orbit, t, flight, dock) : undefined
+    const pose = t !== null && orbit ? flyby(orbit, t, flight) : undefined
     if (t !== null) birds(p, t, theme, pose)
     lifts?.(p, t, mask)
     if (t !== null) {
@@ -297,7 +297,7 @@ export function makeScene(world: World) {
     // The return leg reverses the sprite, but still flies above the skyline.
     if (t !== null && orbit && pose) {
       p.globalCompositeOperation = 'source-over'
-      dragon(p, orbit, t, pose, theme, flight, dock)
+      dragon(p, orbit, t, pose, theme, flight)
     }
     shade(p, world.personal?.light)
     if (t !== null) lamplight(p, world, plots, t)

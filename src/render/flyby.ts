@@ -1,48 +1,31 @@
-import { coverAngle, dragonFlight, dragonPosition, type Orbit } from '../world/discovery'
-import type { Mooring } from '../world/islets'
+import { dragonPosition, type Orbit } from '../world/discovery'
 import { mix } from '../world/random'
+import { FPS } from './ambient'
 
-export const flightFrames = 32
+export const flightFrames = 3 * FPS
 
-/** One extra orbit, timed to rejoin the village's normal flight exactly.
- * The dragon climbs above the hill, dives to the rooftops and banks
- * past the camera. */
-export function flyby(orbit: Orbit, time: number, age: number, dock?: Mooring | null) {
-  if (age <= 0 || age >= flightFrames) return dragonPosition(orbit, time)
-  const u = orbit.center
-  const f = age / flightFrames
-  const turn = f * f * (3 - 2 * f)
-  const phase = 2 * Math.PI * turn
-  const lift = Math.sin(f * Math.PI) ** 1.4
-  // Align the dive with the camera even when the opening gap is on the left.
-  const align = (coverAngle - orbit.start) * lift
-  const {
-    angle,
-    depth,
-    x: home,
-    height,
-    bob,
-  } = dragonFlight(orbit, time, phase + 0.57 * Math.sin(phase) + align)
-  // Reserve the full swing of the moored airship on the return leg.
-  const reach = dock ? dock.width / 2 + dock.sway + 38 : 0
-  const left = dock && dock.at[0] < u ? dock.at[0] + reach : 49
-  const right = dock && dock.at[0] > u ? dock.at[0] - reach : 511
-  const turnX = mix(left, right, (1 + Math.cos(angle)) / 2)
-  const x = Math.round(mix(home, turnX, lift))
-  const arc = 90 + depth * (depth > 0 ? 151 : 64)
-  const y = Math.round(mix(height, arc, lift) + bob)
-  const near = Math.max(0, depth) * lift
-  // Draw the intermediate depths on their own pixel grids. The whole
-  // size classes still bound the sprite for collision and clearance.
-  const baseScale = (orbit.scale - 1) * Math.max(0, 1 - lift / 0.26)
-  const approaching = Math.max(0, Math.min(1, (near - 0.09) / 0.44))
-  const close = Math.max(0, Math.min(1, (near - 0.53) / 0.31))
-  const halfWidth = Math.round(17 * (1 + Math.max(baseScale, approaching + close)))
-  return {
-    x,
-    y,
-    returning: depth < 0,
-    halfWidth,
-    scale: Math.ceil(halfWidth / 17),
-  }
+/** The replay approaches the cover position, then makes one round trip.
+ * Keep both legs equally long even when the cover is far off center. */
+export function flyby(orbit: Orbit, time: number, age?: number) {
+  if (age === undefined || age >= flightFrames) return dragonPosition(orbit, time)
+  if (age <= 0) return dragonPosition(orbit, age / FPS)
+  const home = dragonPosition(orbit, 0)
+  // Bank at the far end of the village orbit, inside the floating islands.
+  // Even a small dragon needs the elder's clearance as it approaches.
+  const radius = orbit.radius - (orbit.scale === 1 ? 18 : 0)
+  const east = home.x < orbit.center
+  const turn = orbit.center + (east ? radius : -radius)
+  const phase = (age / flightFrames) * Math.PI
+  const across = Math.sin(phase) ** 2
+  const outbound = age < flightFrames / 2
+  const x = Math.round(mix(home.x, turn, across))
+
+  // Dive close to the viewer, bank, then take a higher arc back over the roofs.
+  const swoop = Math.sin(2 * phase) ** 2
+  const base = mix(17 * home.scale, 17, across)
+  const halfWidth = Math.round(mix(base, outbound ? 51 : 34, swoop))
+  const scale = Math.ceil(halfWidth / 17)
+  const height = mix(mix(home.y, 40, across), outbound ? 192 : 43, swoop)
+  const y = Math.max(19 * scale, Math.round(height + 2 * Math.sin(time * Math.PI * 3)))
+  return { x, y, returning: outbound === east, halfWidth, scale }
 }

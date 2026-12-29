@@ -22,8 +22,7 @@ export function airshipPosition({ at: [x, y], sway, lift }: Mooring, t: number):
   return [x + Math.round(Math.sin(a) * sway), y + Math.round(Math.cos(a * 2) * lift)]
 }
 
-// The original cover and the timed Evolution close-up use the same heading.
-export const coverAngle = 0.42
+const coverAngle = 0.42
 
 /** Frame the cover in the widest gap between the peaks and the castle.
  * Only the lifts and the moving airship bound the full flight. */
@@ -66,8 +65,8 @@ export function dragonOrbit(world: World, dock: Mooring | null) {
 
 export type Orbit = ReturnType<typeof dragonOrbit>
 
-export function dragonFlight({ center, radius, scale, start }: Orbit, t: number, phase: number) {
-  const turn = (t * Math.PI) / 6 + phase
+export function dragonPosition({ center, radius, scale, start }: Orbit, t: number) {
+  const turn = (t * Math.PI) / 6
   const angle = turn + start
   const depth = Math.sin(angle)
   const x = center + radius * Math.cos(angle)
@@ -76,12 +75,8 @@ export function dragonFlight({ center, radius, scale, start }: Orbit, t: number,
   const wave = Math.sin(turn + coverAngle)
   const dip = 18 * Math.max(0, depth) * Math.sin(turn) ** 2
   const height = (scale === 2 ? 44 + 4 * wave : 32 + 10 * wave) + dip
-  return { x, height, depth, angle, bob: 2 * Math.sin(t * Math.PI * 3) }
-}
-
-export function dragonPosition(orbit: Orbit, t: number) {
-  const { x, height, depth, bob } = dragonFlight(orbit, t, 0)
-  return { x: Math.round(x), y: Math.round(height + bob), returning: depth < 0, scale: orbit.scale }
+  const bob = 2 * Math.sin(t * Math.PI * 3)
+  return { x: Math.round(x), y: Math.round(height + bob), returning: depth < 0, scale }
 }
 
 /** Where the achievement is visible right now. Earlier forms such as a

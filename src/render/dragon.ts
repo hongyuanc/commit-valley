@@ -1,7 +1,6 @@
 import { flyby, flightFrames } from './flyby'
 import { FPS } from './ambient'
 import type { Orbit } from '../world/discovery'
-import type { Mooring } from '../world/islets'
 import type { Theme } from '../world/themes'
 import { dragonFrame } from '../art/dragons'
 import { sheets } from './artwork'
@@ -15,12 +14,12 @@ export function dragon(
   flight: ReturnType<typeof flyby>,
   theme: Theme,
   age = 0,
-  dock?: Mooring | null,
 ) {
   const { x, y, returning } = flight
   const travel = returning ? 1 : -1
   const halfWidth = 'halfWidth' in flight ? flight.halfWidth : 17 * flight.scale
   if (age > 0 && age < flightFrames) {
+    const outbound = age < flightFrames / 2
     const [rim, core] =
       theme === 'neon'
         ? ['#fa68de', '#99ffff']
@@ -32,14 +31,14 @@ export function dragon(
     for (let i = 1; i <= 36; i++) {
       const lag = i / 6
       if (lag > age || lag > flightFrames - age) break
-      const a = flyby(orbit, t - lag / FPS, age - lag, dock)
+      const a = flyby(orbit, t - lag / FPS, age - lag)
       if (a.returning !== returning) break
-      const size = returning || i > 15 ? 1 : 2
+      const size = !outbound || i > 15 ? 1 : 2
       const dy = Math.sin(i * 0.49 + age) * i * 0.47
       const cx = a.x + travel * Math.cos(i) * i * 0.19
       box(p, cx, a.y + dy, size + 1, size, rim)
       box(p, cx, a.y + dy - 1, size, 1, core)
-      if (i % 9 === 0 && !returning) {
+      if (i % 9 === 0 && outbound) {
         box(p, cx - 3, a.y - dy, 7, 1, core)
         box(p, cx, a.y - dy - 3, 1, 7, core)
       }

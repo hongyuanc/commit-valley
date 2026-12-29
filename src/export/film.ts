@@ -1,7 +1,8 @@
 import { skyFor } from '../render/skies'
 import { loadFonts } from '#canvas'
 import { place } from '../world/discovery'
-import { FPS } from '../render/ambient'
+import { FPS, LOOP } from '../render/ambient'
+import { flightFrames } from '../render/flyby'
 import { box, surface, type Pen } from '../render/pixels'
 import { makeScene, type Scene } from '../render/scene'
 import { atMoment, evolution, type Moment } from '../world/evolution'
@@ -111,7 +112,13 @@ export async function film(
       scenes.set(step, current)
     }
     const age = moments.length > 1 ? frame - track.stops[moments.length - 1] : -Infinity
-    current.draw(tile, frame / FPS, 'world', age)
+    // Count down to takeoff during the replay only. The opening cover,
+    // single-checkpoint replays and other export styles use the ordinary orbit.
+    const flight =
+      moments.length > 1 && frame >= track.stops[0]
+        ? frame - (LOOP * FPS - flightFrames)
+        : undefined
+    current.draw(tile, frame / FPS, 'world', flight)
     if (skyY) p.drawImage(sky, 0, 0, width, 1, 0, 0, width, skyY)
     p.drawImage(sky, 0, skyY)
     if (style === 'evolution') p.drawImage(sky, 0, 359, width, 1, 0, height - skyY, width, skyY)
@@ -126,7 +133,13 @@ export async function film(
       painted = step
     }
     if (moment && step > 0 && step < moments.length - 1 && age <= -5)
-      discovery(p, current.world, moment, frame - track.stops[step], frame / FPS)
+      discovery(
+        p,
+        current.world,
+        moment,
+        frame - track.stops[step],
+        (moment.highlight === 'dragon' ? (flight ?? frame) : frame) / FPS,
+      )
     finale(p, current.world, age, origin)
     p.drawImage(layer.canvas, 0, 0)
   }

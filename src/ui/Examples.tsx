@@ -7,6 +7,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type ChangeEvent } from 'r
 import { CheckIcon, UploadIcon } from '@primer/octicons-react'
 import { examples, type Example } from '../data/examples'
 import { sample, savedHandles, stored, type WorldSelection } from '../data/books'
+import { viewCalendar, viewName } from '../data/islands'
 import { readSnapshot } from '../data/history'
 import { generate } from '../world/generate'
 import { makeScene } from '../render/scene'
@@ -169,7 +170,10 @@ export function Examples({
                 }
               >
                 <strong>@{data.login}</strong>
-                <small>{countLabel(data.history.reduce((n, d) => n + d.count, 0))}</small>
+                <small>
+                  {viewName(data.view ?? 'all')} ·{' '}
+                  {countLabel(viewCalendar(data).history.reduce((n, d) => n + d.count, 0))}
+                </small>
               </button>
             ))}
           </div>

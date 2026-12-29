@@ -1,6 +1,23 @@
 import type { Theme } from '../world/themes'
 
 export const art = {
+  ship: [
+    '       d        ',
+    '       drrr     ',
+    '       dhh      ',
+    '      dd        ',
+    '     dwdd       ',
+    '    dwwdwd      ',
+    '   dwwwdwwd     ',
+    '  dwwwwdwyyd    ',
+    '  dwwyydydddd   ',
+    ' ddddddd     dd ',
+    '       d  dddod ',
+    ' dddddddddoooad ',
+    '  daaoooooaaad  ',
+    '   ddaaaaaddd   ',
+    '     ddddd      ',
+  ],
   sprout: [
     '          dddddd',
     '         dllllgd',

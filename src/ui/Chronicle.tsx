@@ -7,6 +7,7 @@ import {
   PlayIcon,
   LocationIcon,
 } from '@primer/octicons-react'
+import { viewName } from '../data/islands'
 import { provenance, type WorldSelection } from '../data/books'
 import type { World } from '../world/model'
 import {
@@ -249,7 +250,7 @@ interface Props {
   discoveries: Unlock[]
   name: string
   close: () => void
-  update: (value: WorldSelection) => void
+  explore: () => void
   onForget: () => void
   watch: () => void
   visit: (site: Visit) => void
@@ -261,14 +262,17 @@ export function Chronicle({
   discoveries,
   name,
   close,
-  update,
+  explore,
   onForget,
   watch,
   visit,
 }: Props) {
   const [section, setSection] = useState<Section>('Overview')
   const p = world.progress
-  const next = upcoming(p)
+  const view = selection.data.view ?? 'all'
+  const available = (goal: Unlock) =>
+    view === 'all' || (goal.id !== 'library' && goal.id !== 'ancient')
+  const next = upcoming(p).filter(available)
   const earned = catalog
     .filter((g) => p.earned[g.id])
     .sort((a, b) => p.earned[b.id]!.localeCompare(p.earned[a.id]!))
@@ -298,7 +302,7 @@ export function Chronicle({
               {s}
               {s === 'Collection' && (
                 <span>
-                  {earned.length}/{catalog.length}
+                  {earned.length}/{catalog.filter(available).length}
                 </span>
               )}
             </button>
@@ -308,7 +312,11 @@ export function Chronicle({
     >
       {section === 'Overview' ? (
         <>
-          <Territory world={world} source={provenance[selection.source]} name={name} />
+          <Territory
+            world={world}
+            source={provenance[selection.source] + ' · ' + viewName(view)}
+            name={name}
+          />
           {discoveries.length > 0 && (
             <section className="welcome-back">
               <h3>New since your last visit</h3>
@@ -340,8 +348,8 @@ export function Chronicle({
       ) : section === 'Collection' ? (
         <>
           <p className="journal-caption">
-            Your {themeName[world.theme]} collection shares its dates with every theme. Choose a pin
-            to find the reward in your valley.
+            {viewName(view)} · Your {themeName[world.theme]} collection shares its dates with every
+            theme. Choose a pin to find the reward in your valley.
           </p>
           {next.length > 0 && (
             <section>
@@ -360,7 +368,7 @@ export function Chronicle({
         <RecordHistory
           world={world}
           selection={selection}
-          update={update}
+          explore={explore}
           onForget={onForget}
           name={name}
         />

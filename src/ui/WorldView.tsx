@@ -144,7 +144,12 @@ export function WorldView({ scene, focus, onFocus, covered, ref: control }: View
   const { ref, size } = useSize()
   const { playing, toggle } = useMotion()
   const [camera, setCamera] = useState(home)
-  const [selected, select] = useState<Visit | null>(null)
+  const [selection, select] = useState<Visit | null>(null)
+  // A newly visited island may have fewer chapters than the previous one.
+  const selected =
+    selection && scene.world.periods[selection.chapter.index] === selection.chapter
+      ? selection
+      : null
   useImperativeHandle(
     control,
     () => ({

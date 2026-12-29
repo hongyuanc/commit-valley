@@ -23,9 +23,13 @@ import {
   MarkGithubIcon,
   XIcon,
 } from '@primer/octicons-react'
+import { Archipelago } from './ui/Archipelago'
+import { appearance, decorate, islands, latestYear, viewCalendar, viewName } from './data/islands'
+import type { RecordBook, View } from './data/history'
 import { validLogin } from './data/calendar'
 import { examples } from './data/examples'
 import {
+  addYear,
   fromGitHub,
   keep,
   provenance,
@@ -49,10 +53,17 @@ import { repository } from './export/profile'
 const params = new URLSearchParams(location.search)
 const initial = examples.find((e) => e.id === params.get('example'))?.id ?? 'steady'
 const initialUser = params.get('user') ?? ''
+const yearParam = params.get('year')
+const initialView =
+  yearParam === 'rolling' || yearParam === 'all'
+    ? yearParam
+    : yearParam && /^\d{4}$/.test(yearParam) && Number(yearParam) >= 2008
+      ? Number(yearParam)
+      : undefined
 const requested = params.get('biome')
 const initialBiome = isBiome(requested) ? requested : undefined
 const visitor = params.get('grow') === '1'
-type Dialog = 'examples' | 'guide' | 'export' | 'chronicle' | 'growth' | null
+type Dialog = 'islands' | 'examples' | 'guide' | 'export' | 'chronicle' | 'growth' | null
 
 function Stat({
   icon,
@@ -78,11 +89,19 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   const [theme, setTheme] = useState(initialTheme)
   const [selection, setSelection] = useState<WorldSelection>(() => {
     const value = sample(initial)
-    if (initialBiome) value.data.personal = { biome: initialBiome }
+    if (
+      !initialUser &&
+      initialView &&
+      (typeof initialView !== 'number' || islands(value.data).some((i) => i.year === initialView))
+    )
+      value.data.view = initialView
+    if (initialBiome) value.data = decorate(value.data, { biome: initialBiome })
     return value
   })
   const [username, setUsername] = useState(initialUser)
-  const [modal, setModal] = useState<Dialog>(null)
+  const [modal, setModal] = useState<Dialog>(
+    !initialUser && params.get('islands') === '1' ? 'islands' : null,
+  )
   const [busy, setBusy] = useState(false)
   const [discoveries, celebrate] = useState<Unlock[]>([])
   const [error, setError] = useState('')
@@ -92,8 +111,12 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   const input = useRef<HTMLInputElement>(null)
   // The calendar, milestones and hit targets stay identical during a
   // theme change. Only the artwork needs to be prepared again.
-  const { login, days, history: record, personal } = selection.data
-  const layout = useMemo(() => generate({ login, days }, record), [login, days, record])
+  const { login, days, history: record, view = 'all' } = selection.data
+  const personal = appearance(selection.data)
+  const layout = useMemo(() => {
+    const calendar = viewCalendar({ login, days, history: record, view })
+    return generate(calendar, calendar.history)
+  }, [login, days, record, view])
   const scene = useMemo(
     () => makeScene(personalize({ ...layout, theme }, personal)),
     [layout, theme, personal],
@@ -132,7 +155,14 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   const next = nextStage(world.progress)
   const example = examples.find((e) => e.id === selection.example)
   const name = example?.name ?? '@' + world.login
-  const close = () => setModal(null)
+  function close() {
+    const query = new URLSearchParams(location.search)
+    if (query.has('islands')) {
+      query.delete('islands')
+      history.replaceState(null, '', location.pathname + (query.size ? '?' + query : ''))
+    }
+    setModal(null)
+  }
 
   function openDialog(dialog: NonNullable<Dialog>) {
     return (event: MouseEvent<HTMLButtonElement>) => {
@@ -155,16 +185,29 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
     close()
   }
 
+  const local = selection.source === 'github' || selection.source === 'saved'
   function customize(value: Personal) {
-    const data = { ...selection.data, personal: value }
-    if (selection.source === 'github' || selection.source === 'saved') {
+    if (local) {
       const latest = stored(login)
-      if (latest) keep({ ...latest, personal: value })
+      if (latest) keep(decorate({ ...latest, view }, value))
     }
-    setSelection({ ...selection, data })
+    setSelection({ ...selection, data: decorate(selection.data, value) })
   }
 
-  async function lookup(raw: string, biome?: Biome) {
+  function visit(target: View, updated?: RecordBook) {
+    const book = updated ?? selection.data
+    if (local) keep({ ...(updated ?? stored(login) ?? book), view: target })
+    setSelection({ ...selection, data: { ...book, view: target } })
+    celebrate([])
+    const query = new URLSearchParams(location.search)
+    if (query.has('user') || selection.example) {
+      query.set('year', String(target))
+      history.replaceState(null, '', '?' + query)
+    }
+    close()
+  }
+
+  async function lookup(raw: string, biome?: Biome, requestedView?: View) {
     const login = raw.trim().replace(/^@/, '')
     if (!validLogin(login)) {
       setError('Enter a GitHub username using 1–39 letters, numbers or single hyphens.')
@@ -179,18 +222,30 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
     try {
       const snapshot = await retrieve(login, controller.signal)
       const previous = stored(snapshot.login)
-      const data = fromGitHub(snapshot, previous)
+      let data = fromGitHub(snapshot, previous)
+      const current = latestYear(data)
+      const target = requestedView ?? current
+      if (typeof target === 'number') {
+        if (target > current) throw new Error('That year is not in the GitHub calendar yet.')
+        if (!islands(data).some((i) => i.year === target && !i.partial))
+          data = await addYear(data, target, controller.signal)
+      }
       if (controller.signal.aborted) return
-      if (previous) {
-        const before = progression(previous.history)
-        const now = progression(data.history)
+      data = { ...data, view: target }
+      if (previous && target === current && latestYear(previous) === current) {
+        const before = progression(viewCalendar({ ...previous, view: current }).history)
+        const now = progression(viewCalendar(data).history)
         celebrate(catalog.filter((g) => now.earned[g.id] && !before.earned[g.id]))
       } else celebrate([])
       keep(data)
-      if (biome) data.personal = { ...data.personal, biome }
+      if (biome) data = decorate(data, { ...appearance(data), biome })
       setSelection({ source: 'github', example: null, data })
       setUsername(data.login)
-      history.replaceState(null, '', '?user=' + data.login)
+      history.replaceState(
+        null,
+        '',
+        '?user=' + data.login + (requestedView ? '&year=' + requestedView : ''),
+      )
       input.current?.blur()
     } catch (err) {
       if (!controller.signal.aborted)
@@ -203,8 +258,8 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
   }
 
   useEffect(() => {
-    if (initialUser) void lookup(initialUser, initialBiome)
-    else if (visitor) input.current?.focus({ preventScroll: true })
+    if (initialUser) void lookup(initialUser, initialBiome, initialView)
+    else if (visitor && !modal) input.current?.focus({ preventScroll: true })
     return () => request.current?.abort()
   }, [])
   const submit = (e: FormEvent) => {
@@ -310,7 +365,23 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
               </div>
             )}
           </form>
-          <ThemeSwitch pick={switchTheme} />
+          <div className="world-options">
+            <button
+              className="island-open paper"
+              aria-label={'Archipelago · ' + viewName(view)}
+              aria-haspopup="dialog"
+              onClick={openDialog('islands')}
+              disabled={busy}
+            >
+              <Pixel name="ship" size={30} />
+              <span>
+                <small>Archipelago</small>
+                <strong>{viewName(view)}</strong>
+              </span>
+              <ChevronDownIcon size={16} />
+            </button>
+            <ThemeSwitch pick={switchTheme} />
+          </div>
         </header>
         <WorldView
           ref={map}
@@ -365,7 +436,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
                 </i>
               </span>
             </button>
-            <div className="stats" role="group" aria-label="All recorded activity">
+            <div className="stats" role="group" aria-label={viewName(view) + ' activity'}>
               <Stat icon="sprout" value={stats.total} label="Contributions" />
               <Stat icon="sun" value={stats.active} label="Active days" />
               <Stat icon="flame" value={stats.weeks} label="Active weeks" />
@@ -392,12 +463,28 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
               ' ' +
               name +
               ', ' +
+              viewName(view) +
+              ', ' +
               stats.total +
               ' recorded contributions in the ' +
               stage.name +
               ' · ' +
               themeName[theme]}
         </p>
+        {modal === 'islands' && (
+          <Archipelago
+            selection={selection}
+            name={name}
+            visit={visit}
+            close={close}
+            demo={() => {
+              const value = sample('legacy')
+              history.replaceState(null, '', '?example=legacy')
+              setSelection(value)
+              celebrate([])
+            }}
+          />
+        )}
         {modal === 'guide' && <Guide close={close} />}
         {modal === 'examples' && (
           <Examples
@@ -421,7 +508,7 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
               close()
             }}
             discoveries={discoveries}
-            update={setSelection}
+            explore={() => setModal('islands')}
             onForget={() => choose(sample('steady'))}
             watch={() => setModal('growth')}
             visit={(site) => {
@@ -440,7 +527,9 @@ export default function App({ initialTheme }: { initialTheme: Theme }) {
             close={close}
             source={selection.source}
             owner={
-              name + (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')
+              name +
+              (world.year ? ' · ' + world.year : '') +
+              (example ? ' · Example' : selection.source === 'file' ? ' · Imported' : '')
             }
           />
         )}

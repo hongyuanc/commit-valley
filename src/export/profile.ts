@@ -135,7 +135,11 @@ export function profile(
   title = '',
 ): Profile {
   const prefix =
-    source === 'example' ? 'Fictional example · ' : source === 'file' ? 'Imported calendar · ' : ''
+    (source === 'example'
+      ? 'Fictional example · '
+      : source === 'file'
+        ? 'Imported calendar · '
+        : '') + (world.year ? world.year + ' · ' : '')
   const { total, active } = world.progress.scores
   return {
     caption: prefix + milestone(world),

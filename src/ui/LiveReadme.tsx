@@ -46,11 +46,13 @@ function LiveImage({ path, alt, style }: { path: string; alt: string; style: Sty
 
 export function LiveReadme({
   biome,
+  year,
   login,
   theme,
   style,
 }: {
   biome?: Biome
+  year?: number
   login: string
   theme: Theme
   style: Style
@@ -58,6 +60,7 @@ export function LiveReadme({
   const [choice, setChoice] = useState<(typeof formats)[number]>(() =>
     matchMedia('(prefers-reduced-motion: reduce)').matches ? png : smooth,
   )
+  const [pinned, pin] = useState(false)
   const [still, setStill] = useState(false)
   const [copied, setCopied] = useState('')
   const [failed, setFailed] = useState('')
@@ -71,6 +74,7 @@ export function LiveReadme({
     still,
     choice.fps,
     biome,
+    pinned ? year : undefined,
   )
   async function copy() {
     setFailed('')
@@ -84,6 +88,16 @@ export function LiveReadme({
   }
   return (
     <>
+      {year && (
+        <div className="chart-views" role="group" aria-label="README calendar">
+          <button className="bare" aria-pressed={!pinned} onClick={() => pin(false)}>
+            Last 365 days
+          </button>
+          <button className="bare" aria-pressed={pinned} onClick={() => pin(true)}>
+            {year} island
+          </button>
+        </div>
+      )}
       <LiveImage key={path} path={path} alt={alt} style={style} />
       <div className="formats live-formats" role="group" aria-label="Live image format">
         {formats.map((option) => (
@@ -108,8 +122,14 @@ export function LiveReadme({
           {copied === markdown ? 'Copied' : 'Copy live Markdown'}
         </button>
         <p>
-          Paste once into your README. Your valley follows @{login}’s last 365 days of public GitHub
-          activity.
+          Paste once into your README.{' '}
+          {pinned ? (
+            <>
+              This island shows only @{login}’s public GitHub activity in {year}.
+            </>
+          ) : (
+            <>Your valley follows @{login}’s last 365 days of public GitHub activity.</>
+          )}
         </p>
         <details ref={snippet}>
           <summary>View Markdown</summary>

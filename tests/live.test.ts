@@ -1,3 +1,4 @@
+import { shiftDay } from '../src/data/calendar'
 import { liveEmbed } from '../src/export/live'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
@@ -32,8 +33,7 @@ async function request(url: string, method = 'GET', handler = endpoint) {
   }
 }
 
-function graph(count: number) {
-  const { days } = fixture('new')
+function graph(count: number, days = fixture('new').days) {
   const html = days
     .map(
       ({ date }, i) =>
@@ -88,7 +88,11 @@ it('rejects invalid parameters and methods without fetching or rendering', async
     '/api/valley',
     url + '%2Ftest',
     url + '&username=alice',
-    url + '&year=2024',
+    url + '&year=2024&year=2025',
+    url + '&year=2007',
+    url + '&year=9999',
+    url + '&year=2024.0',
+    url + '&year=',
     url + '&theme=unknown',
     url + '&biome=constructor',
     url + '&biome=dunes&biome=frost',
@@ -224,7 +228,7 @@ it('keeps README Markdown stable across growth, with matching public links for r
   const pair = liveEmbed(origin, 'user-1', 'sakura', 'world', 'gif', true)
   expect(gif.path).toBe('/api/valley?username=user-1&theme=sakura&style=world&format=gif')
   expect(gif.markdown).toBe(
-    `[![${gif.alt}](${origin}${gif.path})](${origin}/?user=user-1&theme=sakura)`,
+    `[![${gif.alt}](${origin}${gif.path})](${origin}/?user=user-1&theme=sakura&year=rolling)`,
   )
   expect(png.markdown).toContain(origin + png.path)
   expect(png.markdown).not.toContain('gif')
@@ -260,4 +264,60 @@ it('uses the chosen landscape in the image, still fallback, visit link and rende
   expect(first.bytes!.equals(second.bytes!)).toBe(false)
   expect((await image('frost')).bytes).toBe(first.bytes)
   expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('pins a calendar year across public image variants and isolates the rolling image cache', async () => {
+  const link = liveEmbed(
+    'https://valley.example.org',
+    'alice',
+    'meadow',
+    'world',
+    'gif',
+    true,
+    6,
+    undefined,
+    2024,
+  )
+  expect(link.markdown.match(/year=2024/g)).toHaveLength(3)
+  expect(link.path).toContain('year=2024')
+  const leap = Array.from({ length: 366 }, (_, i) => ({
+    date: shiftDay('2024-01-01', i),
+    count: 1,
+  }))
+  const fetcher = vi.fn().mockImplementation(() => graph(1, leap))
+  vi.stubGlobal('fetch', fetcher)
+  const handler = liveHandler()
+  const path = url + '&style=world&format=png'
+  const rolling = await request(path, 'GET', handler)
+  const island = await request(path + '&year=2024', 'GET', handler)
+  expect(island.res.statusCode).toBe(200)
+  expect(fetcher.mock.calls[1][0]).toBe(
+    'https://github.com/users/alice/contributions?from=2024-01-01&to=2024-12-31',
+  )
+  expect(rolling.bytes!.equals(island.bytes!)).toBe(false)
+  expect((await request(path + '&year=2024', 'GET', handler)).bytes).toBe(island.bytes)
+  expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('renders the current island from January 1 and only requests a full year when complete', async () => {
+  const graphEnding = (end: string) =>
+    Array.from({ length: 365 }, (_, i) => ({ date: shiftDay(end, i - 364), count: 0 }))
+  const fetcher = vi.fn().mockImplementation(() => graph(2, graphEnding('2028-01-01')))
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date('2028-01-01T05:00:00Z'))
+    vi.stubGlobal('fetch', fetcher)
+    const path = url + '&style=world&format=png&year=2028'
+    const handler = liveHandler()
+    const island = await request(path, 'GET', handler)
+    expect(island.res.statusCode).toBe(200)
+    expect(fetcher.mock.calls[0][0]).toBe('https://github.com/users/alice/contributions')
+    vi.setSystemTime(new Date('2028-12-31T05:00:00Z'))
+    const full = [{ date: '2028-01-01', count: 1 }, ...graphEnding('2028-12-31')]
+    fetcher.mockImplementation(() => graph(2, full))
+    expect((await request(path, 'GET', handler)).res.statusCode).toBe(200)
+    expect(fetcher.mock.calls[1][0]).toContain('from=2028-01-01&to=2028-12-31')
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -63,9 +63,11 @@ export function embed(
   includeStill = false,
   theme: Theme = 'meadow',
   story?: Profile,
+  year?: number,
 ) {
   const suffix = style === 'world' ? '' : '-' + style
-  const stem = 'commit-valley' + (theme === 'meadow' ? '' : '-' + theme) + suffix
+  const stem =
+    'commit-valley' + (year ? '-' + year : '') + (theme === 'meadow' ? '' : '-' + theme) + suffix
   const image = stem + '.' + format
   const caption = story
     ? '\n\n' + story.caption + '\n\n[' + invitation + '](' + story.href + ')'
@@ -112,7 +114,7 @@ export async function render(
   story?: Profile,
 ) {
   const file = await encode(scene, format, job, movie)
-  const names = embed(format, movie.style, includeStill, scene.world.theme, story)
+  const names = embed(format, movie.style, includeStill, scene.world.theme, story, scene.world.year)
   if (!names.still) return file
   job.signal.throwIfAborted()
   const still = png(movie, 2)

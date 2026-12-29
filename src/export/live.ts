@@ -17,19 +17,26 @@ export function liveEmbed(
   still: boolean,
   fps: LiveFPS = 12,
   biome?: Biome,
+  year?: number,
 ) {
   const path = (format: LiveFormat) => {
     const params = new URLSearchParams({ username: login, theme, style, format })
     if (biome) params.set('biome', biome)
+    if (year) params.set('year', String(year))
     // Existing links use the full frame rate. Only the smaller GIF needs a parameter.
     if (format === 'gif' && fps === 6) params.set('fps', '6')
     return '/api/valley?' + params
   }
   const target = new URLSearchParams({ user: login, theme })
   if (biome) target.set('biome', biome)
+  // The app opens on this year's island. README visitors should land
+  // on the same timeline as the image they clicked.
+  target.set('year', year ? String(year) : 'rolling')
   const visit = origin + '/?' + target
   const image = origin + path(format)
-  const alt = `@${login}’s GitHub contributions in Commit Valley · ${themeName[theme]}`
+  const alt =
+    `@${login}’s GitHub contributions in Commit Valley · ${themeName[theme]}` +
+    (year ? ' · ' + year : '')
   const html = (url: string) => url.replaceAll('&', '&amp;')
   const markdown =
     format === 'gif' && still

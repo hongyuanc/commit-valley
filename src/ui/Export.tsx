@@ -45,7 +45,14 @@ export function Export({ scene, owner, source, replay, close, personal, customiz
   const snippet = useRef<HTMLDetailsElement>(null)
   const [captioned, setCaptioned] = useState(true)
   const story = captioned ? profile(scene.world, source, __VALLEY_ORIGIN__, title) : undefined
-  const { filename, markdown, still } = embed(format, style, pair, scene.world.theme, story)
+  const { filename, markdown, still } = embed(
+    format,
+    style,
+    pair,
+    scene.world.theme,
+    story,
+    scene.world.year,
+  )
   const { label, info, size } = details(style, format)
   const working = progress !== null
   const options = choices[style]
@@ -298,6 +305,7 @@ export function Export({ scene, owner, source, replay, close, personal, customiz
       {live ? (
         <LiveReadme
           biome={scene.world.personal?.biome}
+          year={scene.world.year}
           login={scene.world.login}
           theme={scene.world.theme}
           style={style}

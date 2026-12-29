@@ -5,7 +5,7 @@ import { isTheme } from '../src/world/themes.ts'
 import { fetchCalendar, LookupError } from './github.ts'
 
 const lifetime = 3600
-const allowed = ['username', 'theme', 'style', 'format', 'fps', 'biome']
+const allowed = ['username', 'theme', 'style', 'format', 'fps', 'biome', 'year']
 
 function options(url: string) {
   const params = new URL(url, 'http://localhost').searchParams
@@ -17,6 +17,13 @@ function options(url: string) {
   const format = params.get('format') ?? 'gif'
   const biome = params.get('biome') ?? undefined
   const fps = params.get('fps') ?? '12'
+  const value = params.get('year')
+  const year = value === null ? undefined : Number(value)
+  if (
+    value !== null &&
+    (!/^\d{4}$/.test(value) || Number(value) < 2008 || Number(value) > new Date().getUTCFullYear())
+  )
+    throw new LookupError(400)
   if (
     (biome !== undefined && !isBiome(biome)) ||
     !validLogin(username) ||
@@ -29,6 +36,7 @@ function options(url: string) {
     throw new LookupError(400)
   return {
     login: username.toLowerCase(),
+    year,
     biome,
     theme,
     style,
@@ -39,16 +47,26 @@ function options(url: string) {
 
 type Frame = (bytes: Uint8Array) => void
 
+async function publicCalendar(login: string, year?: number) {
+  const today = new Date().toISOString().slice(0, 10)
+  if (year === undefined || year + '-12-31' <= today) return fetchCalendar(login, undefined, year)
+  // The ordinary public graph already contains the whole year so far.
+  const calendar = await fetchCalendar(login)
+  const days = calendar.days.filter((day) => day.date.startsWith(year + '-') && day.date <= today)
+  if (days[0]?.date !== year + '-01-01') throw new LookupError(502)
+  return { login, days }
+}
+
 async function draw(
-  { login, biome, theme, style, format, fps }: ReturnType<typeof options>,
+  { login, year, biome, theme, style, format, fps }: ReturnType<typeof options>,
   onFrame: Frame,
 ) {
   // Always fetch anonymously, even on a local server with a GraphQL credential.
   const [calendar, { render }] = await Promise.all([
-    fetchCalendar(login),
+    publicCalendar(login, year),
     import('../output/renderer/valley.mjs'),
   ])
-  const image = await render(calendar, theme, style, format, onFrame, fps, biome)
+  const image = await render({ ...calendar, year }, theme, style, format, onFrame, fps, biome)
   const bytes = Buffer.from(await image.arrayBuffer())
   return { bytes, until: Date.now() + lifetime * 1000 }
 }

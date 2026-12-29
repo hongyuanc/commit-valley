@@ -18,7 +18,11 @@ export function remember(previous: Day[], incoming: Day[]): Day[] {
   )
 }
 
+export type View = 'all' | 'rolling' | number
+
 export interface RecordBook extends Calendar {
+  view?: View
+  islands?: Record<number, Personal>
   history: Day[]
   personal?: Personal
 }
@@ -56,7 +60,23 @@ function unpack(runs: Run[]): Day[] {
   return result
 }
 
-export function serialize({ login, days, history, personal }: RecordBook, theme?: Theme) {
+// Only restore preferences for years that actually occur in this record.
+function islandStyles(value: unknown, years: Set<number>) {
+  if (!value || typeof value !== 'object') return
+  const styles: Record<number, Personal> = {}
+  for (const year of years) {
+    const style = readPersonal((value as Record<number, unknown>)[year])
+    if (style) styles[year] = style
+  }
+  if (Object.keys(styles).length) return styles
+}
+
+const recordedYears = (history: Day[]) => new Set(history.map((d) => Number(d.date.slice(0, 4))))
+
+export function serialize(
+  { login, days, history, personal, view, islands }: RecordBook,
+  theme?: Theme,
+) {
   return JSON.stringify({
     format: signature,
     generator: VERSION,
@@ -65,6 +85,8 @@ export function serialize({ login, days, history, personal }: RecordBook, theme?
     calendar: pack(days),
     record: pack(history),
     personal: readPersonal(personal),
+    view,
+    islands: islandStyles(islands, recordedYears(history)),
   })
 }
 
@@ -82,8 +104,18 @@ export function readSnapshot(json: string): { data: RecordBook; theme: Theme } {
   const record = unpack(data.record)
   if (record.length && record.at(-1)!.date > present.at(-1)!.date)
     throw new Error('Record is newer than this calendar')
+  const history = remember(record, present)
+  const years = recordedYears(history)
+  const view =
+    data.view === 'all' || data.view === 'rolling' || years.has(data.view) ? data.view : undefined
   return {
-    data: { ...current, history: remember(record, present), personal: readPersonal(data.personal) },
+    data: {
+      ...current,
+      history,
+      view,
+      islands: islandStyles(data.islands, years),
+      personal: readPersonal(data.personal),
+    },
     theme: isTheme(data.theme) ? data.theme : 'meadow',
   }
 }

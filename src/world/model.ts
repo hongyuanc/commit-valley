@@ -61,6 +61,7 @@ interface Landscape {
 }
 
 export interface World extends Landscape {
+  year?: number
   personal?: Personal
   wonders: Wonder[]
   settlement: ReturnType<typeof settlement>

@@ -132,6 +132,12 @@ export function evolution({ history, progress }: Pick<World, 'history' | 'progre
 export function atMoment(world: World, moment: Moment): World {
   if (moment.index === world.history.length - 1) return world
   const history = world.history.slice(0, moment.index + 1)
+  if (world.year !== undefined)
+    return generate(
+      { login: world.login, year: world.year, days: history, personal: world.personal },
+      history,
+      world.theme,
+    )
   const recent = new Map(history.slice(-YEAR).map((d) => [d.date, d.count]))
   const days: Day[] = Array.from({ length: YEAR }, (_, i) => {
     const date = shiftDay(moment.date, i + 1 - YEAR)

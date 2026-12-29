@@ -24,11 +24,14 @@ const GEOGRAPHY = 2
 /** Days belong to the current season. The record already includes those
  * dates and can span multiple years with gaps. Both inputs are immutable. */
 export function generate(
-  { login, days, personal }: Calendar & { personal?: Personal },
+  { login, days, personal, year }: Calendar & { personal?: Personal; year?: number },
   history: Day[] = days,
   theme: Theme = 'meadow',
 ): World {
-  const region = hash(['meadow', GEOGRAPHY, login.toLowerCase()].join(':'))
+  // A dated island keeps its terrain as new dates arrive. Undated
+  // rolling and combined worlds retain the original handle seed.
+  const homeSeed = ['meadow', GEOGRAPHY, login.toLowerCase()].join(':')
+  const region = hash(year === undefined ? homeSeed : homeSeed + ':island:' + year)
   const fingerprint = (d: Day) => d.date + '=' + d.count
   const seed = hash(
     [VERSION, region, ...history.map(fingerprint), 'year', ...days.map(fingerprint)].join('/'),
@@ -61,6 +64,7 @@ export function generate(
   const world = populate(
     {
       version: VERSION,
+      year,
       wonders: wonders(history, progress),
       theme,
       login: login.toLowerCase(),

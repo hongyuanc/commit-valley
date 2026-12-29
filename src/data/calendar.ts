@@ -79,9 +79,13 @@ export function stats(days: Day[]) {
 export type Stats = ReturnType<typeof stats>
 
 export function chapters(days: Day[]) {
-  // Thirteen four-week spans. The last span absorbs the extra day.
-  return Array.from({ length: 13 }, (_, i) => {
-    const slice = days.slice(i * 28, i === 12 ? days.length : (i + 1) * 28)
+  // A full year has thirteen four-week spans plus the extra day(s).
+  // A shorter island shares only observed days across nonempty chapters.
+  const count = Math.min(13, days.length)
+  const boundary = (i: number) =>
+    days.length >= 364 ? i * 28 : Math.floor((i * days.length) / count)
+  return Array.from({ length: count }, (_, i) => {
+    const slice = days.slice(boundary(i), i === count - 1 ? days.length : boundary(i + 1))
     return { index: i, days: slice, ...stats(slice) }
   })
 }

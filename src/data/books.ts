@@ -82,10 +82,10 @@ export function fromGitHub(snapshot: Calendar, last = stored(snapshot.login)): R
   const { login, days } = snapshot
   if (!last || last.login !== login) return { login, days, history: days }
   return {
+    ...last,
     login,
     days: last.days.at(-1)!.date > days.at(-1)!.date ? last.days : days,
     history: remember(last.history, days),
-    personal: last.personal,
   }
 }
 

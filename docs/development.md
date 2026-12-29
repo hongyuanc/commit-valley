@@ -132,7 +132,7 @@ The [earned titles](../src/world/titles.ts) carry the date of their first qualif
 
 Two [sky islands](../src/world/islets.ts) use cumulative contributions and active days in the saved record. Beacon Isle needs 1,000 contributions and 80 active days. The Skyport needs 3,000 and 180. Each lift goes up on the later of its two qualifying dates. A sky observatory can occupy the beacon terrace.
 
-The dragon doubles in size once the calendar has earned the dragon and reached 5,000 contributions. Its [flight path](../src/world/discovery.ts) starts in the widest gap between peaks and towers, then crosses the village in front of the roofs and returns behind them. The Chronicle pin follows the same path. The airship and lifts stay clear of both passes.
+The dragon doubles in size once the calendar has earned the dragon and reached 5,000 contributions. Its [flight path](../src/world/discovery.ts) starts in the widest gap between peaks and towers, then crosses the village above the rooftops in both directions. The Chronicle pin follows the same path. The airship and lifts stay clear of both passes.
 
 The [growth rules](../src/world/progression.ts) run in chronological order. Each active day earns 5, 6, 7, 8, 9 or 10 points at 1, 2, 4, 8, 16 or 31 contributions respectively. Add 10 for every distinct active week after the first and 20 for every distinct active month after the first. Weeks start at midnight on Monday UTC. A break never costs points. The first date that meets every requirement becomes the discovery date.
 

@@ -213,14 +213,12 @@ export function makeScene(world: World) {
       p.translate(WIDTH, 0)
       p.scale(-1, 1)
     }
-    if (t !== null) {
-      birds(p, t, theme, orbit ? flyby(orbit, t, flight, dock) : undefined)
-    }
+    const pose = t !== null && orbit ? flyby(orbit, t, flight, dock) : undefined
+    if (t !== null) birds(p, t, theme, pose)
     lifts?.(p, t, mask)
     if (t !== null) {
       shrine?.(p, t)
       if (dock) airship(p, dock, t, theme)
-      if (orbit) dragon(p, orbit, t, true, theme, flight, dock)
     }
     if (mask) p.globalCompositeOperation = 'destination-out'
     p.drawImage(base, 0, 0)
@@ -296,9 +294,10 @@ export function makeScene(world: World) {
       fireflies(p, world, t)
       weather(p, world, t / LOOP)
     }
-    if (t !== null && orbit) {
+    // The return leg reverses the sprite, but still flies above the skyline.
+    if (t !== null && orbit && pose) {
       p.globalCompositeOperation = 'source-over'
-      dragon(p, orbit, t, false, theme, flight, dock)
+      dragon(p, orbit, t, pose, theme, flight, dock)
     }
     shade(p, world.personal?.light)
     if (t !== null) lamplight(p, world, plots, t)

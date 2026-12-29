@@ -26,8 +26,7 @@ export function airshipPosition({ at: [x, y], sway, lift }: Mooring, t: number):
 export const coverAngle = 0.42
 
 /** Frame the cover in the widest gap between the peaks and the castle.
- * Only the lifts and the moving airship bound the full flight. The renderer
- * draws the outward leg in front of the skyline and the return behind it. */
+ * Only the lifts and the moving airship bound the full flight. */
 export function dragonOrbit(world: World, dock: Mooring | null) {
   const { land, props, wonders } = world
   const barriers = [{ x: land.seat[0], half: 39 }]
@@ -73,7 +72,7 @@ export function dragonFlight({ center, radius, scale, start }: Orbit, t: number,
   const depth = Math.sin(angle)
   const x = center + radius * Math.cos(angle)
   // Keep the still at its original height. Dip over the roofs on the near
-  // leg and climb back to the high line before turning behind the ridge.
+  // leg and climb back to the high line on the return.
   const wave = Math.sin(turn + coverAngle)
   const dip = 18 * Math.max(0, depth) * Math.sin(turn) ** 2
   const height = (scale === 2 ? 44 + 4 * wave : 32 + 10 * wave) + dip
@@ -82,7 +81,7 @@ export function dragonFlight({ center, radius, scale, start }: Orbit, t: number,
 
 export function dragonPosition(orbit: Orbit, t: number) {
   const { x, height, depth, bob } = dragonFlight(orbit, t, 0)
-  return { x: Math.round(x), y: Math.round(height + bob), behind: depth < 0, scale: orbit.scale }
+  return { x: Math.round(x), y: Math.round(height + bob), returning: depth < 0, scale: orbit.scale }
 }
 
 /** Where the achievement is visible right now. Earlier forms such as a

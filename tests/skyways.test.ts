@@ -81,8 +81,8 @@ it('crosses the village on both legs of a full loop, even between a mountain and
     const orbit = dragonOrbit(world, dock)
     for (const rate of [FPS, FPS / 2]) {
       const frames = Array.from({ length: LOOP * rate }, (_, i) => dragonPosition(orbit, i / rate))
-      for (const behind of [false, true]) {
-        const xs = frames.filter((frame) => frame.behind === behind).map((frame) => frame.x)
+      for (const returning of [false, true]) {
+        const xs = frames.filter((frame) => frame.returning === returning).map((frame) => frame.x)
         expect(Math.max(...xs) - Math.min(...xs), world.land.kind).toBeGreaterThan(WIDTH / 2)
       }
       for (const [i, frame] of frames.entries()) {

@@ -7,20 +7,18 @@ import { dragonFrame } from '../art/dragons'
 import { sheets } from './artwork'
 import { box, type Pen } from './pixels'
 
-/** Two depth passes for one orbit. Mirror the same cel on the return pass. */
+/** Mirror the painted cel and its trail together on the return pass. */
 export function dragon(
   p: Pen,
   orbit: Orbit,
   t: number,
-  behind: boolean,
+  flight: ReturnType<typeof flyby>,
   theme: Theme,
   age = 0,
   dock?: Mooring | null,
 ) {
-  const flight = flyby(orbit, t, age, dock)
-  const { x, y, behind: far } = flight
-  if (far !== behind) return
-  const travel = far ? 1 : -1
+  const { x, y, returning } = flight
+  const travel = returning ? 1 : -1
   const halfWidth = 'halfWidth' in flight ? flight.halfWidth : 17 * flight.scale
   if (age > 0 && age < flightFrames) {
     const [rim, core] =
@@ -35,13 +33,13 @@ export function dragon(
       const lag = i / 6
       if (lag > age || lag > flightFrames - age) break
       const a = flyby(orbit, t - lag / FPS, age - lag, dock)
-      if (a.behind !== behind) break
-      const size = behind || i > 15 ? 1 : 2
+      if (a.returning !== returning) break
+      const size = returning || i > 15 ? 1 : 2
       const dy = Math.sin(i * 0.49 + age) * i * 0.47
       const cx = a.x + travel * Math.cos(i) * i * 0.19
       box(p, cx, a.y + dy, size + 1, size, rim)
       box(p, cx, a.y + dy - 1, size, 1, core)
-      if (i % 9 === 0 && !behind) {
+      if (i % 9 === 0 && !returning) {
         box(p, cx - 3, a.y - dy, 7, 1, core)
         box(p, cx, a.y - dy - 3, 1, 7, core)
       }
